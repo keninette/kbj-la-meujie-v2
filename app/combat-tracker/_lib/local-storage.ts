@@ -14,6 +14,7 @@ import {
 } from "../../_lib/types/combat-action.type";
 import { CombatPassive } from "../../_lib/types/combat-passive.type";
 import { CombatStatusEnum } from "../../_lib/enums/combat-status.enum";
+import type { Feature, FeatureKind } from "./feature.type";
 
 const STORAGE_KEY = "scratchie-combat-tracker";
 
@@ -79,7 +80,7 @@ const isCombatAction = (value: unknown): value is CombatAction =>
   isOptional(value.iconUrl, "string") &&
   isOptional(value.wikiLink, "string");
 
-const isCombatPassive = (value: unknown): value is CombatPassive =>
+export const isCombatPassive = (value: unknown): value is CombatPassive =>
   isRecord(value) &&
   typeof value.name === "string" &&
   isOptional(value.bg3PassiveId, "string") &&
@@ -256,28 +257,35 @@ export function clearCombat(): void {
   }
 }
 
-const PASSIVES_STORAGE_KEY = `${STORAGE_KEY}-passives`;
+/** The key of a kind's list: "scratchie-combat-tracker-passives" */
+const getFeaturesStorageKey = (kind: { id: string }) =>
+  `${STORAGE_KEY}-${kind.id}s`;
 
 /**
- * The passives added by hand or imported from the wiki, offered in the
- * passives list of the form. An invalid one is left out.
+ * The features (passives, actions) added by hand or imported from the wiki,
+ * offered in the list of their fieldset. An invalid one is left out.
  */
-export function loadCustomPassives(): CombatPassive[] {
+export function loadCustomFeatures<T extends Feature>(
+  kind: FeatureKind<T>,
+): T[] {
   try {
     const parsed: unknown = JSON.parse(
-      localStorage.getItem(PASSIVES_STORAGE_KEY) ?? "[]",
+      localStorage.getItem(getFeaturesStorageKey(kind)) ?? "[]",
     );
-    return Array.isArray(parsed) ? parsed.filter(isCombatPassive) : [];
+    return Array.isArray(parsed) ? parsed.filter(kind.isValid) : [];
   } catch (error) {
-    console.error("Erreur chargement passifs:", error);
+    console.error("Erreur chargement de la liste:", error);
     return [];
   }
 }
 
-export function saveCustomPassives(passives: CombatPassive[]): void {
+export function saveCustomFeatures<T extends Feature>(
+  kind: FeatureKind<T>,
+  features: T[],
+): void {
   try {
-    localStorage.setItem(PASSIVES_STORAGE_KEY, JSON.stringify(passives));
+    localStorage.setItem(getFeaturesStorageKey(kind), JSON.stringify(features));
   } catch (error) {
-    console.error("Erreur sauvegarde passifs:", error);
+    console.error("Erreur sauvegarde de la liste:", error);
   }
 }

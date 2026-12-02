@@ -1,16 +1,23 @@
 import { DamageTypeEnum } from "@/app/_lib/enums/damage-type.enum";
 import {
   loadCombat,
-  loadCustomPassives,
-  saveCustomPassives,
+  loadCustomFeatures,
+  saveCustomFeatures,
   saveCombat,
 } from "@/app/combat-tracker/_lib/local-storage";
 import { CombatCharacter } from "@lib/types/combat-character.type";
 import { NpcAttitudeEnum } from "@/app/_lib/enums/npc-attitude.enum";
+import { PASSIVE_FEATURE } from "@/app/combat-tracker/_lib/passive-feature.config";
 import {
   buildCharacter,
   buildCombat,
 } from "./_fixtures/combat-tracker.fixtures";
+
+// dictionnary.ts uses top-level await, unsupported by Jest's CJS environment.
+jest.mock("../../app/_dictionaries/dictionnary", () => ({
+  translate: (key: string) => key,
+  hasTranslation: () => false,
+}));
 
 describe("loadCombat", () => {
   afterEach(() => {
@@ -192,7 +199,7 @@ describe("loadCombat", () => {
   });
 });
 
-describe("loadCustomPassives", () => {
+describe("loadCustomFeatures", () => {
   beforeEach(() => {
     localStorage.clear();
   });
@@ -206,9 +213,9 @@ describe("loadCustomPassives", () => {
         wikiLink: "https://bg3.wiki/wiki/Relentless_Endurance",
       },
     ];
-    saveCustomPassives(passives);
+    saveCustomFeatures(PASSIVE_FEATURE, passives);
 
-    expect(loadCustomPassives()).toEqual(passives);
+    expect(loadCustomFeatures(PASSIVE_FEATURE)).toEqual(passives);
   });
 
   it.each([
@@ -221,7 +228,7 @@ describe("loadCustomPassives", () => {
       localStorage.setItem("scratchie-combat-tracker-passives", raw);
     }
 
-    expect(loadCustomPassives()).toEqual([]);
+    expect(loadCustomFeatures(PASSIVE_FEATURE)).toEqual([]);
   });
 
   it("leaves out an invalid passive, and keeps the others", () => {
@@ -230,6 +237,6 @@ describe("loadCustomPassives", () => {
       JSON.stringify([{ name: "Rage" }, { name: 3 }, "Darkvision"]),
     );
 
-    expect(loadCustomPassives()).toEqual([{ name: "Rage" }]);
+    expect(loadCustomFeatures(PASSIVE_FEATURE)).toEqual([{ name: "Rage" }]);
   });
 });

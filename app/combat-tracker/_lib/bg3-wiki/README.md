@@ -54,7 +54,7 @@ In the passives of the edit form, "Importer un passif depuis le wiki" opens the 
 
 Only the API is used: no Cargo request, so no rate limit (see the troubleshooting).
 
-**Already in the list.** The form's list offers our 200 passives, plus every passive the game master added by hand or from the wiki (kept in the local storage, `loadCustomPassives`). An imported passive already there (same id, or same wiki page: `isSamePassive`) doesn't fill the fields: a dialog shows its chip, with a button to add it to the character, unless the character already has it.
+**Already in the list.** The form's list offers our 200 passives, plus every passive the game master added by hand or from the wiki (kept in the local storage, `loadCustomFeatures`). An imported passive already there (same id, or same wiki page: `isSameFeature`) doesn't fill the fields: a dialog shows its chip, with a button to add it to the character, unless the character already has it.
 
 ### Cargo tables
 
