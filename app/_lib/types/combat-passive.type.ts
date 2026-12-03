@@ -1,4 +1,4 @@
-import { Bg3PassiveId } from "@/app/combat-tracker/_lib/bg3-passives";
+import { Bg3PassiveId } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-passives";
 
 export type CombatPassive = {
   name: string;

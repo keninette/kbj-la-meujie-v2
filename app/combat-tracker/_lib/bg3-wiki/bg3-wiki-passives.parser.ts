@@ -4,12 +4,12 @@ import {
   cleanDescription,
   definedOnly,
 } from "./bg3-wiki-combat-actions.parser";
-import { findBg3Passive } from "@/app/combat-tracker/_lib/bg3-passives";
+import { findBg3Passive } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-passives";
 import {
   getResistanceIconFile,
   getResistanceName,
   parseResistance,
-} from "@/app/combat-tracker/_lib/bg3-resistances";
+} from "@/app/combat-tracker/_lib/bg3-wiki/bg3-resistances";
 
 const RESISTANCES_PAGE = "Resistances";
 

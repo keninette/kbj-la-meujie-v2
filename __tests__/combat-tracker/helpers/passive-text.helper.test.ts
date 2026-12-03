@@ -1,4 +1,4 @@
-import { findBg3Passive } from "@/app/combat-tracker/_lib/bg3-passives";
+import { findBg3Passive } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-passives";
 import { getPassiveText } from "@/app/combat-tracker/_lib/passive-text.helper";
 
 // Only Darkvision's name is translated

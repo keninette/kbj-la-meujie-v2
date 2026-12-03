@@ -13,7 +13,7 @@ import {
   stripWikiMarkup,
   toFileTitle,
 } from "./bg3-wiki.parser";
-import { normalizeActionResourceId } from "@/app/combat-tracker/_lib/bg3-action-resources";
+import { normalizeActionResourceId } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-action-resources";
 
 /**
  * A "{{Feature box|Moonbeam}}" from a character page: the page of an action

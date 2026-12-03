@@ -5,7 +5,7 @@ import CharacterPortrait from "@/app/combat-tracker/_components/character-portra
 import TranslatedTooltip from "@/app/combat-tracker/_components/translated-tooltip/TranslatedTooltip";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { isDisplayableImageUrl } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki.images";
-import { findBg3Passive } from "@/app/combat-tracker/_lib/bg3-passives";
+import { findBg3Passive } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-passives";
 import { getPassiveText } from "@/app/combat-tracker/_lib/passive-text.helper";
 import styles from "./passive-chip.module.scss";
 

@@ -2,7 +2,7 @@ import { CombatActionDamage } from "@/app/_lib/types/combat-action.type";
 import { cx } from "@/app/_lib/class-names";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import CharacterPortrait from "@/app/combat-tracker/_components/character-portrait/CharacterPortrait";
-import { DAMAGE_TYPE_ICON_URLS } from "@/app/combat-tracker/_lib/bg3-damage-types";
+import { DAMAGE_TYPE_ICON_URLS } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-damage-types";
 import { describeDamage } from "@/app/combat-tracker/_lib/combat-action.helper";
 import styles from "./damage-text.module.scss";
 

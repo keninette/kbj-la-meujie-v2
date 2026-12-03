@@ -4,7 +4,7 @@ import {
   getResistanceName,
   parseResistance,
   Resistance,
-} from "@/app/combat-tracker/_lib/bg3-resistances";
+} from "@/app/combat-tracker/_lib/bg3-wiki/bg3-resistances";
 
 const parse = (value: string): Resistance => {
   const resistance = parseResistance(value);

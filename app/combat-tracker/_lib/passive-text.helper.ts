@@ -1,8 +1,8 @@
 import { hasTranslation, translate } from "@/app/_dictionaries/dictionnary";
 import type { TextLanguage } from "@/app/_lib/types/text-language.type";
 import { CombatPassive } from "@/app/_lib/types/combat-passive.type";
-import { findBg3Passive } from "./bg3-passives";
-import { findResistanceByName } from "./bg3-resistances";
+import { findBg3Passive } from "./bg3-wiki/bg3-passives";
+import { findResistanceByName } from "./bg3-wiki/bg3-resistances";
 
 /**
  * French name of a resistance passive, built from its kind and damage type:

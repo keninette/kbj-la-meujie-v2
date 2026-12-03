@@ -40,7 +40,7 @@ import {
   getResistanceIconFile,
   parseResistance,
   Resistance,
-} from "@/app/combat-tracker/_lib/bg3-resistances";
+} from "@/app/combat-tracker/_lib/bg3-wiki/bg3-resistances";
 
 type WikiParseResponse = {
   parse?: { title: string; wikitext: string };

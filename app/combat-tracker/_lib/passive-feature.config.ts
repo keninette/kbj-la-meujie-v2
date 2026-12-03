@@ -1,5 +1,5 @@
 import { CombatPassive } from "@/app/_lib/types/combat-passive.type";
-import { BG3_PASSIVES } from "./bg3-passives";
+import { BG3_PASSIVES } from "./bg3-wiki/bg3-passives";
 import { getPassiveText } from "./passive-text.helper";
 import { isCombatPassive } from "./local-storage";
 import { createPassiveFromWiki } from "./bg3-wiki/bg3-wiki.actions";
