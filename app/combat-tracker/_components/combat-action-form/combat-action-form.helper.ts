@@ -1,3 +1,4 @@
+import { translate } from "@/app/_dictionaries/dictionnary";
 import { findCharacterIndexById } from "@/app/_lib/combat/combat.helper";
 import type { CombatCharacter } from "@/app/_lib/types/combat-character.type";
 import type { CombatAction } from "@/app/_lib/types/combat-action.type";
@@ -11,6 +12,7 @@ import {
   parseActionCost,
 } from "@/app/combat-tracker/_lib/combat-action.helper";
 import {
+  getActionResourceName,
   getSpellSlotsFrom,
   isSpellSlot,
 } from "@/app/combat-tracker/_lib/action-resource.helper";
@@ -176,6 +178,110 @@ export const spellUsedFromAction = (
     spellUsedLevel: resource ?? null,
     spellUsedAmount: resource ? amount : 1,
   };
+};
+
+/**
+ * The history lines of a turn: one per fieldset whose required fields are
+ * filled, in the order of the form. What saving it will apply.
+ */
+export const describeCombatActionFormValues = (
+  values: CombatActionFormValues,
+  characters: CombatCharacter[],
+  characterName: string,
+): string[] => {
+  const targetName = (id: string) =>
+    characters.find((character) => character.id === id)?.name;
+  const character = characterName;
+  const entries: string[] = [];
+
+  const revived = targetName(values.reviveTargetId);
+  if (revived) {
+    entries.push(
+      translate("history.revive", "combatTracker", {
+        character,
+        target: revived,
+      }),
+    );
+  }
+
+  const reanimated = targetName(values.reanimateTargetId);
+  if (reanimated) {
+    entries.push(
+      translate("history.reanimate", "combatTracker", {
+        character,
+        target: reanimated,
+      }),
+    );
+  }
+
+  // A miss is recorded too: 0 damage
+  const attacked = targetName(values.attackTargetId);
+  if (attacked) {
+    entries.push(
+      translate("history.attack", "combatTracker", {
+        character,
+        target: attacked,
+        damage: String(values.attackDamage),
+      }),
+    );
+  }
+
+  const healed = targetName(values.healTargetId);
+  if (healed && values.healAmount > 0) {
+    entries.push(
+      translate("history.heal", "combatTracker", {
+        character,
+        target: healed,
+        heal: String(values.healAmount),
+      }),
+    );
+  }
+
+  const { spellUsedName, spellUsedLevel, spellUsedAmount } = values;
+  const resource =
+    spellUsedLevel !== null
+      ? `${getActionResourceName(spellUsedLevel)}${spellUsedAmount > 1 ? ` ×${spellUsedAmount}` : ""}`
+      : undefined;
+  if (spellUsedName || resource) {
+    entries.push(
+      translate(
+        !spellUsedName
+          ? "history.spellLeveled"
+          : resource
+            ? "history.spell"
+            : "history.spellNamed",
+        "combatTracker",
+        {
+          character,
+          ...(spellUsedName ? { spell: spellUsedName } : {}),
+          ...(resource ? { resource } : {}),
+        },
+      ),
+    );
+  }
+
+  const condition = conditionFromDraft(values.inflictedCondition);
+  const conditionTarget = targetName(values.inflictedConditionTargetId);
+  if (condition && conditionTarget) {
+    entries.push(
+      translate(
+        condition.numberOfTurns !== undefined
+          ? "history.condition"
+          : "history.conditionWithoutDuration",
+        "combatTracker",
+        {
+          character,
+          condition: condition.name,
+          target: conditionTarget,
+          ...(condition.numberOfTurns !== undefined
+            ? { duration: String(condition.numberOfTurns) }
+            : {}),
+        },
+      ),
+    );
+  }
+
+  return entries;
 };
 
 export const applyCombatActionFormValues = (

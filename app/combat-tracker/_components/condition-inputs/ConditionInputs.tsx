@@ -16,8 +16,9 @@ type ConditionInputsProps = {
   draft: ConditionDraft;
   onDraftChange: (draft: ConditionDraft) => void;
   /** Enter in an input, instead of submitting the whole form */
-  onEnter: () => void;
-  children: React.ReactNode;
+  onEnter?: () => void;
+  /** After the inputs, e.g. an add button */
+  children?: React.ReactNode;
 };
 
 /**
@@ -68,7 +69,7 @@ const ConditionInputs = ({
       });
 
   const enterOnKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter") {
+    if (event.key === "Enter" && onEnter) {
       event.preventDefault();
       onEnter();
     }

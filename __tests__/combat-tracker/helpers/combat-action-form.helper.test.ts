@@ -3,6 +3,7 @@ import {
   CombatActionFormValues,
   applyDamageToCharacter,
   applyHealToCharacter,
+  describeCombatActionFormValues,
   resetRevivedCharacter,
   spellUsedFromAction,
 } from "@/app/combat-tracker/_components/combat-action-form/combat-action-form.helper";
@@ -293,5 +294,65 @@ describe("applyCombatActionFormValues spell used", () => {
     );
 
     expect(characters[0].actionResourcesLeft).toEqual({ layonh: 1 });
+  });
+});
+
+describe("describeCombatActionFormValues", () => {
+  const empty: CombatActionFormValues = {
+    attackTargetId: "",
+    attackDamage: 0,
+    healTargetId: "",
+    healAmount: 0,
+    spellUsedName: "",
+    spellUsedLevel: null,
+    spellUsedAmount: 1,
+    inflictedConditionTargetId: "",
+    inflictedCondition: EMPTY_CONDITION_DRAFT,
+    reviveTargetId: "",
+    reanimateTargetId: "",
+  };
+  const characters = [buildCharacter({ id: "goblin", name: "Goblin" })];
+  const entriesOf = (values: Partial<CombatActionFormValues>) =>
+    describeCombatActionFormValues({ ...empty, ...values }, characters, "Hero");
+
+  it.each<{ case: string; values: Partial<CombatActionFormValues> }>([
+    { case: "a revive with its target", values: { reviveTargetId: "goblin" } },
+    {
+      case: "a reanimation with its target",
+      values: { reanimateTargetId: "goblin" },
+    },
+    {
+      case: "a miss: an attack without damage",
+      values: { attackTargetId: "goblin" },
+    },
+    {
+      case: "a heal with its target and amount",
+      values: { healTargetId: "goblin", healAmount: 3 },
+    },
+    { case: "a spell with its name only", values: { spellUsedName: "Hex" } },
+    { case: "a spell with its slot only", values: { spellUsedLevel: "1" } },
+    {
+      case: "a condition with its target",
+      values: {
+        inflictedConditionTargetId: "goblin",
+        inflictedCondition: { ...EMPTY_CONDITION_DRAFT, name: "Poisoned" },
+      },
+    },
+  ])("records $case", ({ values }) => {
+    expect(entriesOf(values)).toHaveLength(1);
+  });
+
+  it.each<{ case: string; values: Partial<CombatActionFormValues> }>([
+    { case: "nothing filled in", values: {} },
+    { case: "a heal without amount", values: { healTargetId: "goblin" } },
+    { case: "an attack without target", values: { attackDamage: 4 } },
+    {
+      case: "a condition without target",
+      values: {
+        inflictedCondition: { ...EMPTY_CONDITION_DRAFT, name: "Poisoned" },
+      },
+    },
+  ])("records nothing for $case", ({ values }) => {
+    expect(entriesOf(values)).toEqual([]);
   });
 });

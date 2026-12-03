@@ -3,9 +3,6 @@ import Fieldset, {
   FieldsetRow,
 } from "@/app/_components/_basics/form/fieldset/Fieldset";
 import NumberInput from "@/app/_components/_basics/form/number-input/NumberInput";
-import ButtonWithIcon from "@/app/_components/_basics/button-with-icon/ButtonWithIcon";
-import { ButtonVariant } from "@/app/_lib/enums/button-variant.enum";
-import { FaIconStyleEnum } from "@/app/_lib/enums/fa-icon.style.enum";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { useFormContext } from "react-hook-form";
 import type { CombatActionFormValues } from "../combat-action-form.helper";
@@ -13,15 +10,9 @@ import TargetInput from "./TargetInput";
 
 type AttackFieldsetProps = {
   characters: CombatCharacter[];
-  disabled: boolean;
-  onAddHistory: () => void;
 };
 
-const AttackFieldset = ({
-  characters,
-  disabled,
-  onAddHistory,
-}: AttackFieldsetProps) => {
+const AttackFieldset = ({ characters }: AttackFieldsetProps) => {
   const { register } = useFormContext<CombatActionFormValues>();
 
   return (
@@ -43,15 +34,6 @@ const AttackFieldset = ({
             setValueAs: (value) => (value === "" ? 0 : Number(value)),
           })}
           data-testid="attackDamage"
-        />
-        <ButtonWithIcon
-          variant={ButtonVariant.SECONDARY}
-          label={translate("combatAction.validate", "combatTracker")}
-          faIcon="check"
-          faIconStyle={FaIconStyleEnum.SOLID}
-          iconPosition="left"
-          disabled={disabled}
-          onClick={onAddHistory}
         />
       </FieldsetRow>
     </Fieldset>

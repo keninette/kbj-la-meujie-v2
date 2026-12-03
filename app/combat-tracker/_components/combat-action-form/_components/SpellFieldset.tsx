@@ -4,9 +4,6 @@ import Fieldset, {
 } from "@/app/_components/_basics/form/fieldset/Fieldset";
 import SelectInput from "@/app/_components/_basics/form/select-input/SelectInput";
 import TextInput from "@/app/_components/_basics/form/text-input/TextInput";
-import ButtonWithIcon from "@/app/_components/_basics/button-with-icon/ButtonWithIcon";
-import { ButtonVariant } from "@/app/_lib/enums/button-variant.enum";
-import { FaIconStyleEnum } from "@/app/_lib/enums/fa-icon.style.enum";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { useFormContext } from "react-hook-form";
 import type { CombatActionFormValues } from "../combat-action-form.helper";
@@ -19,15 +16,11 @@ type SpellFieldsetProps = {
     CombatActionFormValues,
     "spellUsedLevel" | "spellUsedAmount"
   >;
-  disabled: boolean;
-  onAddHistory: () => void;
 };
 
 const SpellFieldset = ({
   selectedCharacter,
   spellUsed,
-  disabled,
-  onAddHistory,
 }: SpellFieldsetProps) => {
   const { register, setValue } = useFormContext<CombatActionFormValues>();
   const actionResources = Object.entries(
@@ -73,15 +66,6 @@ const SpellFieldset = ({
           id="spellUsedName"
           label={translate("form.name", "combatTracker")}
           {...register("spellUsedName")}
-        />
-        <ButtonWithIcon
-          variant={ButtonVariant.SECONDARY}
-          label={translate("combatAction.validate", "combatTracker")}
-          faIcon="check"
-          faIconStyle={FaIconStyleEnum.SOLID}
-          iconPosition="left"
-          disabled={disabled}
-          onClick={onAddHistory}
         />
       </FieldsetRow>
     </Fieldset>
