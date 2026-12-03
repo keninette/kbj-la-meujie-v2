@@ -5,6 +5,7 @@ import type { CombatAction } from "@/app/_lib/types/combat-action.type";
 import { getMaxAlternativeHp } from "@/app/combat-tracker/_lib/hp.helper";
 import {
   conditionFromDraft,
+  describeConditionSave,
   type ConditionDraft,
 } from "@/app/combat-tracker/_lib/combat-condition.helper";
 import {
@@ -263,21 +264,26 @@ export const describeCombatActionFormValues = (
   const condition = conditionFromDraft(values.inflictedCondition);
   const conditionTarget = targetName(values.inflictedConditionTargetId);
   if (condition && conditionTarget) {
+    const save = describeConditionSave(condition);
+    const line = translate(
+      condition.numberOfTurns !== undefined
+        ? "history.condition"
+        : "history.conditionWithoutDuration",
+      "combatTracker",
+      {
+        character,
+        condition: condition.name,
+        target: conditionTarget,
+        ...(condition.numberOfTurns !== undefined
+          ? { duration: String(condition.numberOfTurns) }
+          : {}),
+      },
+    );
+    // "… pendant 3 tours (sauvegarde CON DD 13)", as in the condition's chip
     entries.push(
-      translate(
-        condition.numberOfTurns !== undefined
-          ? "history.condition"
-          : "history.conditionWithoutDuration",
-        "combatTracker",
-        {
-          character,
-          condition: condition.name,
-          target: conditionTarget,
-          ...(condition.numberOfTurns !== undefined
-            ? { duration: String(condition.numberOfTurns) }
-            : {}),
-        },
-      ),
+      save
+        ? `${line} ${translate("history.conditionSave", "combatTracker", { save })}`
+        : line,
     );
   }
 

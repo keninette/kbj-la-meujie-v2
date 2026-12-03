@@ -342,6 +342,20 @@ describe("describeCombatActionFormValues", () => {
     expect(entriesOf(values)).toHaveLength(1);
   });
 
+  it("adds the saving throw of a condition, as in its chip", () => {
+    expect(
+      entriesOf({
+        inflictedConditionTargetId: "goblin",
+        inflictedCondition: {
+          ...EMPTY_CONDITION_DRAFT,
+          name: "Poisoned",
+          saveThrowStat: "CON",
+          saveThrowDc: "13",
+        },
+      }),
+    ).toEqual(["history.conditionWithoutDuration history.conditionSave"]);
+  });
+
   it.each<{ case: string; values: Partial<CombatActionFormValues> }>([
     { case: "nothing filled in", values: {} },
     { case: "a heal without amount", values: { healTargetId: "goblin" } },

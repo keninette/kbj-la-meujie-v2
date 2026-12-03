@@ -184,6 +184,7 @@
   "history.spellLeveled": "{{character}} utilise : {{resource}}",
   "history.condition": "{{character}} donne l'état {{condition}} à {{target}} pendant {{duration}} tours",
   "history.conditionWithoutDuration": "{{character}} donne l'état {{condition}} à {{target}}",
+  "history.conditionSave": "(sauvegarde {{save}})",
   "history.revive": "{{character}} a relevé {{target}}",
   "history.reanimate": "{{character}} a réanimé {{target}}",
   "history.removeCondition": "{{character}} perd l'état {{condition}}",

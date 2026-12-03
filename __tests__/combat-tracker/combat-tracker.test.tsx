@@ -1618,7 +1618,11 @@ describe("CombatActionForm isDying/isDead behavior", () => {
   });
 
   it("applies and records nothing from fieldsets not filled in", async () => {
-    const attacker = buildCharacter({ id: "attacker", name: "Attacker" });
+    const attacker = buildCharacter({
+      id: "attacker",
+      name: "Attacker",
+      actionResourcesLeft: { "1": 2 },
+    });
     const target = buildCharacter({ id: "target", name: "Target", hp: 5 });
     const onCharactersChange = jest.fn();
     const onHistoryEdited = jest.fn();

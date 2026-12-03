@@ -38,7 +38,8 @@ const SpellFieldset = ({
             id="spellUsedLevel"
             label={translate("form.nameOrLevel", "combatTracker")}
             {...register("spellUsedLevel", {
-              setValueAs: (value) => (value === "" ? null : String(value)),
+              // Also run on the default null: kept null, not "null"
+              setValueAs: (value) => value || null,
               onChange: (event) =>
                 setValue(
                   "spellUsedAmount",
