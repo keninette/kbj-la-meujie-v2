@@ -703,7 +703,9 @@ describe("EditCharacterForm passives", () => {
   };
   // Focused like in the browser: MUI keeps a focused input's text
   const searchBg3Passive = (text: string) => {
-    const search = screen.getByRole("combobox", { name: "form.passive" });
+    const search = screen.getByRole("combobox", {
+      name: "feature.passive.search",
+    });
     act(() => search.focus());
     fireEvent.change(search, { target: { value: text } });
   };
@@ -733,9 +735,9 @@ describe("EditCharacterForm passives", () => {
     searchBg3Passive("Fey");
     fireEvent.click(screen.getByRole("option", { name: "Fey Ancestry" }));
 
-    expect(screen.getByRole("combobox", { name: "form.passive" })).toHaveValue(
-      "",
-    );
+    expect(
+      screen.getByRole("combobox", { name: "feature.passive.search" }),
+    ).toHaveValue("");
     expect(savedPassives(onSubmit)).toEqual([
       { name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" },
     ]);
@@ -752,8 +754,8 @@ describe("EditCharacterForm passives", () => {
     fireEvent.click(screen.getByRole("option", { name: "Fey Ancestry" }));
 
     expect(
-      screen.getByRole("dialog", { name: "form.existingPassive.title" }),
-    ).toHaveTextContent("form.existingPassive.onCharacter");
+      screen.getByRole("dialog", { name: "feature.passive.existing.title" }),
+    ).toHaveTextContent("feature.passive.existing.onCharacter");
     expect(savedPassives(onSubmit)).toEqual([
       { name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" },
     ]);
@@ -770,7 +772,7 @@ describe("EditCharacterForm passives", () => {
     addPassive();
 
     expect(
-      screen.getByRole("dialog", { name: "form.existingPassive.title" }),
+      screen.getByRole("dialog", { name: "feature.passive.existing.title" }),
     ).toBeInTheDocument();
     expect(screen.getByTestId("passiveName")).toHaveValue("rage");
     expect(savedPassives(onSubmit)).toEqual([{ name: "Rage" }]);
@@ -865,14 +867,14 @@ describe("EditCharacterForm passives", () => {
 
     await importFromWiki("https://bg3.wiki/wiki/Fey_Ancestry");
     const dialog = await screen.findByRole("dialog", {
-      name: "form.existingPassive.title",
+      name: "feature.passive.existing.title",
     });
 
     expect(within(dialog).getByTestId("passive-chip")).toHaveTextContent(
       "Fey Ancestry",
     );
     expect(screen.getByTestId("passiveName")).toHaveValue("");
-    fireEvent.click(within(dialog).getByTestId("existing-passive-add"));
+    fireEvent.click(within(dialog).getByTestId("existing-feature-add"));
 
     expect(savedPassives(onSubmit)).toEqual([
       { name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" },
@@ -891,12 +893,12 @@ describe("EditCharacterForm passives", () => {
 
     await importFromWiki("https://bg3.wiki/wiki/Fey_Ancestry");
     const dialog = await screen.findByRole("dialog", {
-      name: "form.existingPassive.title",
+      name: "feature.passive.existing.title",
     });
 
-    expect(dialog).toHaveTextContent("form.existingPassive.onCharacter");
+    expect(dialog).toHaveTextContent("feature.passive.existing.onCharacter");
     expect(
-      within(dialog).queryByTestId("existing-passive-add"),
+      within(dialog).queryByTestId("existing-feature-add"),
     ).not.toBeInTheDocument();
   });
 

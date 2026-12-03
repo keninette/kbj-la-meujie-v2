@@ -29,7 +29,9 @@ import AbilitiesFieldset from "./_components/AbilitiesFieldset";
 import ActionResourcesFieldset from "./_components/ActionResourcesFieldset";
 import TextListFieldset from "./_components/TextListFieldset";
 import ActionsFieldset from "./_components/ActionsFieldset";
-import PassivesFieldset from "./_components/passives-fieldset/PassivesFieldset";
+import FeaturesFieldset from "./_components/features-fieldset/FeaturesFieldset";
+import PassiveChip from "@/app/combat-tracker/_components/passive-chip/PassiveChip";
+import { PASSIVE_FEATURE } from "@/app/combat-tracker/_lib/passive-feature.config";
 import ConditionsFieldset from "./_components/conditions-fieldset/ConditionsFieldset";
 import { createId } from "@/app/combat-tracker/_lib/create-id";
 import { getInitiativeBonus } from "@/app/combat-tracker/_lib/ability.helper";
@@ -347,9 +349,14 @@ const EditCharacterForm = ({
           }
           isHighlighted={highlightedFields.includes("actionResourcesLeft")}
         />
-        <PassivesFieldset
-          passives={character?.passives ?? []}
+        <FeaturesFieldset
+          kind={PASSIVE_FEATURE}
+          features={character?.passives ?? []}
           onChange={(passives) => updateCharacter({ passives }, "passives")}
+          renderChip={(passive, onRemove) => (
+            <PassiveChip passive={passive} onRemove={onRemove} />
+          )}
+          titleIcon="book-open"
           isHighlighted={highlightedFields.includes("passives")}
         />
         <ActionsFieldset
