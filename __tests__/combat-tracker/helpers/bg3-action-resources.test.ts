@@ -1,4 +1,4 @@
-import { normalizeActionResourceId } from "@/app/combat-tracker/_lib/bg3-action-resources";
+import { normalizeActionResourceId } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-action-resources";
 
 describe("normalizeActionResourceId", () => {
   it.each([

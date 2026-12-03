@@ -14,12 +14,18 @@ import { DamageTypeEnum } from "@/app/_lib/enums/damage-type.enum";
 import EditCharacterForm from "@/app/combat-tracker/_components/edit-character-form/EditCharacterForm";
 import CombatActionForm from "@/app/combat-tracker/_components/combat-action-form/CombatActionForm";
 import {
+  createActionFromWiki,
   createCharacterFromWiki,
   createPassiveFromWiki,
 } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki.actions";
 import { Bg3WikiErrorEnum } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki.parser";
 import CharacterStats from "@/app/combat-tracker/_components/character-stats/CharacterStats";
+import { BG3_ACTIONS } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-actions";
 import { buildCharacter } from "./_fixtures/combat-tracker.fixtures";
+import { findBg3Passive } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-passives";
+
+const feyAncestry = findBg3Passive("fey-ancestry")!;
+const darkvision = findBg3Passive("darkvision")!;
 
 // dictionnary.ts uses top-level await, unsupported by Jest's CJS environment.
 // Only the Fire Bolt action and the Darkvision passive are translated
@@ -34,9 +40,11 @@ jest.mock("../../app/_dictionaries/dictionnary", () => ({
 jest.mock("../../app/combat-tracker/_lib/bg3-wiki/bg3-wiki.actions", () => ({
   createCharacterFromWiki: jest.fn(),
   createPassiveFromWiki: jest.fn(),
+  createActionFromWiki: jest.fn(),
 }));
 const mockedCreateFromWiki = jest.mocked(createCharacterFromWiki);
 const mockedCreatePassiveFromWiki = jest.mocked(createPassiveFromWiki);
+const mockedCreateActionFromWiki = jest.mocked(createActionFromWiki);
 
 // The forms are shown in their own drawer, opened here
 const drawerProps = { isOpened: true, onClose: jest.fn(), title: "Drawer" };
@@ -500,6 +508,47 @@ describe("EditCharacterForm import from wiki", () => {
     expect(screen.getByTestId("imported-fields")).toHaveTextContent(
       "form.noImportedFields",
     );
+    expect(screen.getByTestId("imported-fields")).not.toHaveTextContent(
+      "form.missingData",
+    );
+  });
+
+  it("tells to import again later when the wiki couldn't give some data", async () => {
+    mockedCreateFromWiki.mockResolvedValue({
+      character: kaghaFromWiki,
+      hasMissingData: true,
+    });
+    render(<EditCharacterForm {...drawerProps} initialCharacter={null} />);
+
+    await runImport(false);
+
+    expect(screen.getByTestId("imported-fields")).toHaveTextContent(
+      "form.missingData",
+    );
+  });
+
+  it("keeps the character's actions when the wiki couldn't give them all, even to replace them", async () => {
+    const ownActions = [
+      { name: "Moonbeam", costs: ["action", "2"] },
+      { name: "Misty Step", costs: ["bonus", "2"] },
+    ];
+    mockedCreateFromWiki.mockResolvedValue({
+      character: { ...kaghaFromWiki, actions: [{ name: "Dash", costs: [] }] },
+      hasMissingData: true,
+    });
+    const onSubmit = jest.fn();
+    render(
+      <EditCharacterForm
+        {...drawerProps}
+        initialCharacter={buildCharacter({ actions: ownActions })}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    await runImport(true);
+    fireEvent.submit(screen.getByTestId("edit-character-form"));
+
+    expect(onSubmit.mock.calls[0][0].actions).toEqual(ownActions);
   });
 });
 
@@ -738,15 +787,13 @@ describe("EditCharacterForm passives", () => {
     expect(
       screen.getByRole("combobox", { name: "feature.passive.search" }),
     ).toHaveValue("");
-    expect(savedPassives(onSubmit)).toEqual([
-      { name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" },
-    ]);
+    expect(savedPassives(onSubmit)).toEqual([feyAncestry]);
   });
 
   it("tells when the character already has the picked passive, without adding it again", () => {
     const onSubmit = renderForm(
       buildCharacter({
-        passives: [{ name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" }],
+        passives: [feyAncestry],
       }),
     );
 
@@ -756,9 +803,7 @@ describe("EditCharacterForm passives", () => {
     expect(
       screen.getByRole("dialog", { name: "feature.passive.existing.title" }),
     ).toHaveTextContent("feature.passive.existing.onCharacter");
-    expect(savedPassives(onSubmit)).toEqual([
-      { name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" },
-    ]);
+    expect(savedPassives(onSubmit)).toEqual([feyAncestry]);
   });
 
   it("keeps a typed passive the character already has in the fields", () => {
@@ -861,7 +906,7 @@ describe("EditCharacterForm passives", () => {
 
   it("tells when the imported passive is already in the list, and adds it from there", async () => {
     mockedCreatePassiveFromWiki.mockResolvedValue({
-      passive: { name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" },
+      passive: feyAncestry,
     });
     const onSubmit = renderForm();
 
@@ -876,18 +921,16 @@ describe("EditCharacterForm passives", () => {
     expect(screen.getByTestId("passiveName")).toHaveValue("");
     fireEvent.click(within(dialog).getByTestId("existing-feature-add"));
 
-    expect(savedPassives(onSubmit)).toEqual([
-      { name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" },
-    ]);
+    expect(savedPassives(onSubmit)).toEqual([feyAncestry]);
   });
 
   it("doesn't offer to add an imported passive the character already has", async () => {
     mockedCreatePassiveFromWiki.mockResolvedValue({
-      passive: { name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" },
+      passive: feyAncestry,
     });
     renderForm(
       buildCharacter({
-        passives: [{ name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" }],
+        passives: [feyAncestry],
       }),
     );
 
@@ -934,7 +977,7 @@ describe("EditCharacterForm actions", () => {
     fireEvent.change(screen.getByTestId("actionName"), {
       target: { value: "Dodge" },
     });
-    fireEvent.click(screen.getByTestId("addAction"));
+    fireEvent.click(screen.getByTestId("actionName-add-button"));
     fireEvent.change(screen.getByTestId("initiativeRoll"), {
       target: { name: "initiativeRoll", value: "10" },
     });
@@ -943,11 +986,11 @@ describe("EditCharacterForm actions", () => {
     expect(onSubmit.mock.calls[0][0]).toMatchObject({
       id: expect.any(String),
       hp: expect.any(Number),
-      actions: [{ name: "Dodge", costs: [] }],
+      actions: [{ name: "Dodge", costs: ["action"] }],
     });
   });
 
-  it("adds an action by name, without details", () => {
+  it("adds an action by name, as an action by default", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
@@ -960,11 +1003,64 @@ describe("EditCharacterForm actions", () => {
     fireEvent.change(screen.getByTestId("actionName"), {
       target: { value: "  Dodge  " },
     });
-    fireEvent.click(screen.getByTestId("addAction"));
+    fireEvent.click(screen.getByTestId("actionName-add-button"));
     submit();
 
     expect(onSubmit.mock.calls[0][0].actions).toEqual([
-      { name: "Dodge", costs: [] },
+      { name: "Dodge", costs: ["action"] },
+    ]);
+  });
+
+  it("adds a typed action with its type and the character's resource it spends", () => {
+    const onSubmit = jest.fn();
+    render(
+      <EditCharacterForm
+        {...drawerProps}
+        initialCharacter={buildCharacter({
+          actionResourcesLeft: { "2": 3, rage: 2 },
+        })}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    fireEvent.change(screen.getByTestId("actionName"), {
+      target: { value: "Healing Word" },
+    });
+    fireEvent.change(screen.getByTestId("actionType"), {
+      target: { value: "bonus" },
+    });
+    fireEvent.change(screen.getByTestId("actionResource"), {
+      target: { value: "2" },
+    });
+    fireEvent.click(screen.getByTestId("actionName-add-button"));
+    submit();
+
+    expect(onSubmit.mock.calls[0][0].actions).toEqual([
+      { name: "Healing Word", costs: ["bonus", "2"] },
+    ]);
+  });
+
+  it("keeps the default action type when only a resource is picked", () => {
+    const onSubmit = jest.fn();
+    render(
+      <EditCharacterForm
+        {...drawerProps}
+        initialCharacter={buildCharacter({ actionResourcesLeft: { rage: 2 } })}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    fireEvent.change(screen.getByTestId("actionName"), {
+      target: { value: "Rage" },
+    });
+    fireEvent.change(screen.getByTestId("actionResource"), {
+      target: { value: "rage" },
+    });
+    fireEvent.click(screen.getByTestId("actionName-add-button"));
+    submit();
+
+    expect(onSubmit.mock.calls[0][0].actions).toEqual([
+      { name: "Rage", costs: ["action", "rage"] },
     ]);
   });
 
@@ -986,7 +1082,7 @@ describe("EditCharacterForm actions", () => {
     fireEvent.change(screen.getByTestId("actionName"), {
       target: { value: "   " },
     });
-    fireEvent.click(screen.getByTestId("addAction"));
+    fireEvent.click(screen.getByTestId("actionName-add-button"));
     fireEvent.click(
       within(screen.getAllByTestId("action-chip")[0]).getByRole("button", {
         name: "form.remove",
@@ -997,6 +1093,152 @@ describe("EditCharacterForm actions", () => {
     expect(onSubmit.mock.calls[0][0].actions).toEqual([
       { name: "Misty Step", costs: ["bonus", "2"] },
     ]);
+  });
+
+  describe("from our list and the wiki", () => {
+    const mistyStep = BG3_ACTIONS.find(
+      (action) => action.wikiLink === "https://bg3.wiki/wiki/Misty_Step",
+    )!;
+    const renderForm = (character = buildCharacter()) => {
+      const onSubmit = jest.fn();
+      render(
+        <EditCharacterForm
+          {...drawerProps}
+          initialCharacter={character}
+          onSubmit={onSubmit}
+        />,
+      );
+      return onSubmit;
+    };
+    const savedActions = (onSubmit: jest.Mock) => {
+      submit();
+      return onSubmit.mock.calls[0][0].actions;
+    };
+    // Focused like in the browser: MUI keeps a focused input's text. Picked
+    // by its wiki page: several actions share a name.
+    const pickBg3Action = (text: string, wikiLink: string) => {
+      const search = screen.getByRole("combobox", {
+        name: "feature.action.search",
+      });
+      act(() => search.focus());
+      fireEvent.change(search, { target: { value: text } });
+      fireEvent.click(screen.getByTestId(`actionSearch-option-${wikiLink}`));
+    };
+    const importFromWiki = async (url: string) => {
+      fireEvent.click(screen.getByTestId("import-action-from-wiki"));
+      fireEvent.change(screen.getByTestId("wiki-url"), {
+        target: { value: url },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "wiki.import" }));
+    };
+
+    beforeEach(() => {
+      localStorage.clear();
+    });
+
+    afterEach(() => {
+      mockedCreateActionFromWiki.mockReset();
+    });
+
+    it("adds a whole action of our list as soon as it's picked", () => {
+      const onSubmit = renderForm();
+
+      pickBg3Action("Misty", mistyStep.wikiLink!);
+
+      expect(savedActions(onSubmit)).toEqual([mistyStep]);
+    });
+
+    it("adds an attack of our list when the character makes it with a weapon", () => {
+      const daggerAttack = {
+        name: "Main Hand Attack",
+        costs: ["action"],
+        item: "Dagger",
+        wikiLink: "https://bg3.wiki/wiki/Main_Hand_Attack",
+      };
+      const onSubmit = renderForm(buildCharacter({ actions: [daggerAttack] }));
+
+      pickBg3Action("Main Hand", "https://bg3.wiki/wiki/Main_Hand_Attack");
+
+      expect(savedActions(onSubmit)).toEqual([
+        daggerAttack,
+        expect.objectContaining({
+          name: "Main Hand Attack",
+          damages: [{ dice: "weapon" }],
+        }),
+      ]);
+    });
+
+    it("fills the fields from the wiki to check them, then keeps its costs, icon and link", async () => {
+      // Not in our list
+      const meteorSwarm = {
+        name: "Meteor Swarm",
+        costs: ["action", "9"],
+        description: "Blazing orbs of fire plummet to the ground.",
+        iconUrl: "https://bg3.wiki/w/images/icon.webp",
+        wikiLink: "https://bg3.wiki/wiki/Meteor_Swarm",
+      };
+      mockedCreateActionFromWiki.mockResolvedValue({ action: meteorSwarm });
+      const onSubmit = renderForm();
+
+      await importFromWiki("https://bg3.wiki/wiki/Meteor_Swarm");
+      await waitFor(() =>
+        expect(screen.queryByTestId("wiki-url")).not.toBeInTheDocument(),
+      );
+
+      expect(screen.getByTestId("actionName")).toHaveValue("Meteor Swarm");
+      expect(screen.getByTestId("actionDescription")).toHaveValue(
+        "Blazing orbs of fire plummet to the ground.",
+      );
+      fireEvent.click(screen.getByTestId("actionName-add-button"));
+
+      expect(savedActions(onSubmit)).toEqual([meteorSwarm]);
+    });
+
+    it("shows the costs of an imported action, to change them before adding it", async () => {
+      mockedCreateActionFromWiki.mockResolvedValue({
+        action: {
+          name: "Meteor Swarm",
+          costs: ["action", "9", "movement:half"],
+          wikiLink: "https://bg3.wiki/wiki/Meteor_Swarm",
+        },
+      });
+      const onSubmit = renderForm();
+
+      await importFromWiki("https://bg3.wiki/wiki/Meteor_Swarm");
+      await waitFor(() =>
+        expect(screen.getByTestId("actionName")).toHaveValue("Meteor Swarm"),
+      );
+
+      // Its resource is shown, though the character doesn't have it
+      expect(screen.getByTestId("actionResource")).toHaveValue("9");
+      fireEvent.change(screen.getByTestId("actionType"), {
+        target: { value: "reaction" },
+      });
+      fireEvent.click(screen.getByTestId("actionName-add-button"));
+
+      expect(savedActions(onSubmit)).toEqual([
+        {
+          name: "Meteor Swarm",
+          costs: ["reaction", "9", "movement:half"],
+          wikiLink: "https://bg3.wiki/wiki/Meteor_Swarm",
+        },
+      ]);
+    });
+
+    it("tells when the imported action is already in our list, and adds it from there", async () => {
+      mockedCreateActionFromWiki.mockResolvedValue({ action: mistyStep });
+      const onSubmit = renderForm();
+
+      await importFromWiki("https://bg3.wiki/wiki/Misty_Step");
+      const dialog = await screen.findByRole("dialog", {
+        name: "feature.action.existing.title",
+      });
+
+      expect(screen.getByTestId("actionName")).toHaveValue("");
+      fireEvent.click(within(dialog).getByTestId("existing-feature-add"));
+
+      expect(savedActions(onSubmit)).toEqual([mistyStep]);
+    });
   });
 });
 
@@ -1063,7 +1305,7 @@ describe("CharacterStats action tooltip and short description", () => {
   it("shows one of our passives in french with its icon, and its english description on demand", async () => {
     renderStats(
       buildCharacter({
-        passives: [{ name: "Darkvision", bg3PassiveId: "darkvision" }],
+        passives: [darkvision],
       }),
     );
 
@@ -1089,6 +1331,22 @@ describe("CharacterStats action tooltip and short description", () => {
     );
   });
 
+  it("shows a passive typed by hand with its name, without an english description", async () => {
+    renderStats(
+      buildCharacter({
+        passives: [{ name: "Rage", description: "Hits harder." }],
+      }),
+    );
+
+    fireEvent.mouseOver(screen.getByTestId("passive-chip"));
+    const tooltip = await screen.findByRole("tooltip");
+
+    expect(tooltip).toHaveTextContent("RageHits harder.");
+    expect(
+      within(tooltip).queryByTestId("language-switch"),
+    ).not.toBeInTheDocument();
+  });
+
   it("links a passive we don't know to the wiki, with its name only", async () => {
     renderStats(
       buildCharacter({
@@ -1106,9 +1364,24 @@ describe("CharacterStats action tooltip and short description", () => {
     );
     fireEvent.mouseOver(screen.getByTestId("passive-chip"));
     const tooltip = await screen.findByRole("tooltip");
+    expect(tooltip).toHaveTextContent("Bone Chill Aura");
     expect(within(tooltip).getByTestId("wiki-link")).toHaveAttribute(
       "href",
       "https://bg3.wiki/wiki/Bone_Chill_Aura",
+    );
+  });
+
+  it("shows the name of an action named after its resource in its tooltip, even with nothing else", async () => {
+    renderStats(
+      buildCharacter({
+        actions: [{ name: "Wild Shape: Bear", costs: ["bonus", "wldshp"] }],
+      }),
+    );
+
+    fireEvent.mouseOver(screen.getByTestId("action-chip"));
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Wild Shape: Bear",
     );
   });
 

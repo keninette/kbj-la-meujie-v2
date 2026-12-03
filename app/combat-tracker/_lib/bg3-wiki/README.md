@@ -2,23 +2,24 @@
 
 The combat tracker can fill a character from its [bg3.wiki](https://bg3.wiki) page: paste the page URL in the edit form, and the import fills its stats, resources, portrait, passives and actions. The game master then reviews the highlighted fields before saving.
 
-A single passive can also be imported from its page, in the passives of the edit form (see "How a passive import works").
+A single passive or action can also be imported from its page, in the passives or actions of the edit form (see "How a passive import works" and "How an action import works").
 
 This folder holds everything that reads the wiki. The rest of the app only knows `CombatCharacter`, `CombatAction` and `CombatPassive`.
 
 ## Files
 
-| File                                | Role                                                                                                                                                                                                                   |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bg3-wiki.actions.ts`               | **Server action** (`"use server"`): every request to the wiki. bg3.wiki doesn't allow cross-origin requests, so the browser can't call it. Entry points: `createCharacterFromWiki(url)`, `createPassiveFromWiki(url)`. |
-| `bg3-wiki.parser.ts`                | Pure functions reading the character page: URL → title, the `{{Infobox creature}}` fields, abilities, saving throws, resources, portrait candidates, wiki links.                                                       |
-| `bg3-wiki-combat-actions.parser.ts` | Pure functions reading the actions: the feature boxes of the page, the rows of the `actions` and `weapons` Cargo tables, costs, damages, descriptions.                                                                 |
-| `bg3-wiki-passives.parser.ts`       | Pure functions turning the infobox's passives and resistances, or a passive's own page, into `CombatPassive`s.                                                                                                         |
-| `bg3-wiki.images.ts`                | The wiki host and image path. Shared with `next.config.ts` (allowed image host), so **it keeps relative imports only**.                                                                                                |
-| `merge-wiki-character.ts`           | Merges an imported character into the edited one, and lists the fields that changed, so the form can highlight them. Combat state (initiative, conditions, death saves…) is never touched.                             |
+| File                                | Role                                                                                                                                                                                                                                                |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bg3-wiki.actions.ts`               | **Server action** (`"use server"`): every request to the wiki. bg3.wiki doesn't allow cross-origin requests, so the browser can't call it. Entry points: `createCharacterFromWiki(url)`, `createPassiveFromWiki(url)`, `createActionFromWiki(url)`. |
+| `bg3-wiki.parser.ts`                | Pure functions reading the character page: URL → title, the `{{Infobox creature}}` fields, abilities, saving throws, resources, portrait candidates, wiki links.                                                                                    |
+| `bg3-wiki-combat-actions.parser.ts` | Pure functions reading the actions: the feature boxes of the page, the rows of the `actions` and `weapons` Cargo tables, costs, damages, descriptions.                                                                                              |
+| `bg3-wiki-passives.parser.ts`       | Pure functions turning the infobox's passives and resistances, or a passive's own page, into `CombatPassive`s.                                                                                                                                      |
+| `bg3-wiki.images.ts`                | The wiki host and image path. Shared with `next.config.ts` (allowed image host), so **it keeps relative imports only**.                                                                                                                             |
+| `merge-wiki-character.ts`           | Merges an imported character into the edited one, and lists the fields that changed, so the form can highlight them. Combat state (initiative, conditions, death saves…) is never touched.                                                          |
 
-Related data, outside this folder, in `app/combat-tracker/_lib/`:
+Our Baldur's Gate 3 data, read from the wiki once:
 
+- `bg3-actions.ts`: the 319 actions most used by the wiki's creatures, with their costs, damages, description, icon and link (see "Which actions are in the list" below).
 - `bg3-action-resources.ts`: spell slots and class resources (rage, wild shape…), with the wiki's aliases and icons.
 - `bg3-conditions.ts`: the game's conditions.
 - `bg3-passives.ts`: the 200 passives most used by the wiki's creatures, with their description, icon and link (see "Passives" below).
@@ -32,10 +33,10 @@ Translations are in `app/_dictionaries/fr/`: `dnd-conditions.fr.json`, `dnd-acti
 1. **The page.** `action=parse&prop=wikitext` on the MediaWiki API, following redirects.
 2. **The fight subpage.** Bosses keep their fight stats and actions on a "/Combat" subpage (`{{Main|Minthara/Combat}}`). When there's one, its infobox is merged over the main one, and its actions win.
 3. **The infobox.** `{{Infobox creature}}` gives HP, AC, abilities, movement, level, resources and passives. Fields can exist per difficulty (`h hp`, `t hp`, `hp`): we take Honour, then Tactician, then the plain field.
-4. **The actions**, in four steps (`fetchActions`):
+4. **The actions**, in four steps (`fetchActions`, then `fetchBoxActions` for the last two):
    1. **Feature boxes.** We list the `{{Feature box|…}}` and `{{Reaction box|…}}` of the "Attacks and actions" section (or of the whole page if it has none), with their `item=`, `cost=` and `recharge=` overrides.
    2. **Redirects.** We resolve each box's page title (`Firebolt` → `Fire Bolt`), since the Cargo tables only know the real titles.
-   3. **The `actions` table.** We read its rows through `Special:CargoExport` (see below): costs, damages, save, concentration, description, icon.
+   3. **The `actions` table.** A box of our list (`findBg3Action`, without case) that doesn't change its action (no `item=`, `cost=` or `recharge=`) is our copy from `bg3-actions.ts`, with no request. For the other boxes, we read the rows through `Special:CargoExport` (see below): costs, damages, save, concentration, description, icon. The actions keep the page's order.
    4. **Icons and weapons, in parallel.** We find the URLs of the action icons. For an attack dealing "weapon" damage with an `item=`, we read the `weapons` table for that weapon's damage (see below).
 5. **The passives,** without any request: their names are looked up in `bg3-passives.ts` (see below).
 6. **The resistances.** We find the URLs of their icons.
@@ -49,12 +50,25 @@ In the passives of the edit form, "Importer un passif depuis le wiki" opens the 
 
 1. **The page,** like a character's (`action=parse&prop=wikitext`, following redirects).
 2. **The template.** Every passive page starts with `{{Passive feature page|…}}` (`parseTemplate`, the same reading as the infobox). Without it, the error is "noPassive".
-3. **A passive of our list** (matched by its page title, like the infobox's passives) only keeps its id, so it gets our French texts and icon.
+3. **A passive of our list** (matched by its page title, like the infobox's passives) is copied whole from `bg3-passives.ts`, with its icon: no other request.
 4. **Another passive** gets the page title as name, its `description` (or its `brief` when it has none), its wiki link, and the URL of its `icon` file. The icon request never makes the import fail. Its texts stay in English: there's no translation for it.
 
 Only the API is used: no Cargo request, so no rate limit (see the troubleshooting).
 
-**Already in the list.** The form's list offers our 200 passives, plus every passive the game master added by hand or from the wiki (kept in the local storage, `loadCustomFeatures`). An imported passive already there (same id, or same wiki page: `isSameFeature`) doesn't fill the fields: a dialog shows its chip, with a button to add it to the character, unless the character already has it.
+**Already in the list.** The form's list offers our 200 passives, plus every passive the game master added by hand or from the wiki (kept in the local storage, `loadCustomFeatures`). An imported passive already there (same wiki page, else same name: `isSameFeature`) doesn't fill the fields: a dialog shows its chip, with a button to add it to the character, unless the character already has it.
+
+## How an action import works
+
+In the actions of the edit form, "Importer une action depuis le wiki" works like the passive import: a new action fills the form's action fields to be checked, and joins the actions list of the form once added.
+
+1. **The page,** like a character's, following redirects: its title is the actual page, the one the Cargo table knows.
+2. **The template.** Every action page starts with `{{Feature page|…}}` (`ACTION_PAGE_TEMPLATE`). Without it, the error is "noAction". A passive page (`{{Passive feature page}}`) isn't one.
+3. **An action of our list** (same wiki link) is copied whole from `bg3-actions.ts`: no other request.
+4. **Another action** is read in the `actions` table, then gets its icon, like a character's actions (`fetchBoxActions`, with a box holding only the page, so no item). Its texts stay in English.
+
+**What may fail:** unlike a character's actions, the Cargo request makes the import fail when it's refused ("fetchFailed", often a 429: see the rate limits). Only actions outside our list depend on it. We don't use the fields of the action page: they write the damage differently (`2d4 + Dexterity mod`), so an action read in the table is the same as one from a character or our list.
+
+**Already in the list.** As for passives: an imported action already in the form's list (our 319 actions, plus the ones added by hand or from the wiki) opens a dialog instead of filling the fields. Two actions are the same one by wiki page, else name, **and** item: a "Main Hand Attack" with a dagger isn't the plain one of our list (`ACTION_FEATURE.getKey`).
 
 ### Cargo tables
 
@@ -82,19 +96,19 @@ We read them with `index.php?title=Special:CargoExport&format=json&tables=…&fi
 
 ### Passives and resistances
 
-**Passives** are stored like conditions: a passive of our list keeps only its name and `bg3PassiveId`, and `PassiveChip` reads its icon, description and link from `bg3-passives.ts` (French texts with `getPassiveText`). This avoids a `passives` Cargo request at each import, often refused by the rate limit (see the troubleshooting).
+**Passives** are stored like actions: a passive of our list is a full copy of the one in `bg3-passives.ts` (name, description, icon, link), and gets its French texts from its wiki page (`getPassiveText`, through `getWikiText`). Reading the list avoids a `passives` Cargo request at each import, often refused by the rate limit (see the troubleshooting).
 
 - **Matching.** The infobox lists page names (the wiki's own infobox needs exact names too). `buildPassives` turns the name into our id (`toWikiPageId`: `Hunter's Prey` → `hunter-s-prey`), so the case doesn't matter.
 - **Item passives.** `Tenacity @ Maul` is the `Tenacity` passive, given by an item. The item is dropped.
 - **Unknown passive.** It keeps its name, and a wiki link built from it.
-- **Their own texts win.** A passive typed by hand, or imported before the list existed, keeps its own description, icon and link.
+- **Saved with only an id.** Passives of our list used to be saved with only their `bg3PassiveId`. When the combat is loaded, they get their description, icon and link back from the list (`normalizeStoredPassive`); their own texts win.
 
-**Which passives are in the list.** The 200 most used in the infoboxes, most used first: 96 % of the uses, on 2,446 creature pages. They're counted like the actions (see "Which actions are translated" below), with the `passives` field instead of the feature boxes, and `@ item` removed. To regenerate or extend the list:
+**Which passives are in the list.** The 200 most used in the infoboxes, most used first: 96 % of the uses, on 2,446 creature pages. They're counted like the actions (see "Which actions are in the list" below), with the `passives` field instead of the feature boxes, and `@ item` removed. To regenerate or extend the list:
 
 1. Read the rows of these pages in the `passives` table (`_pageName`, `name`, `icon`, `brief`, `description`), in batches of 50, slowly (see the rate limits).
 2. Find the URLs of their icons (`prop=imageinfo`). Some passives have no icon on the wiki.
 3. Clean them through the parser itself, in a temporary Jest test: `decodeHtmlEntities` for the names, `cleanDescription` for the descriptions (the `brief` when there's no description), `buildWikiLink` for the links.
-4. Write `bg3-passives.ts`, and add the French `<id>.name` and `<id>.description` keys to `dnd-passives.fr.json`.
+4. Write `bg3-passives.ts`, and add the French `<id>.name` and `<id>.description` keys to `dnd-passives.fr.json`. The `id` is the wiki page's (`toWikiPageId`): it matches the infobox names whatever their case, and keys the French texts.
 
 **Resistances** (`resistances = fire resistance nm, poison immunity`) aren't pages, but keywords: `<damage type> <kind>`, read like the wiki's [Template:Resistance](https://bg3.wiki/wiki/Template:Resistance) does (`bg3-resistances.ts`, with the wiki's spelling variants). They become passives named like on the wiki ("Resistant to Non-Magical Fire"), with their icon (`Fire Resistance NM.png`) and a link to the Resistances page. Their French name is built from the kind and the damage type ("Résistance : Feu (non magique)"), so every one is translated. An unknown value keeps its raw name.
 
@@ -103,19 +117,23 @@ We read them with `index.php?title=Special:CargoExport&format=json&tables=…&fi
 The wiki is in English only. The French texts are ours, in dictionaries keyed by our own ids:
 
 - **Conditions:** `dnd-conditions.fr.json`, keyed by the condition id in `bg3-conditions.ts`.
-- **Passives:** `dnd-passives.fr.json`, keyed by the passive id in `bg3-passives.ts`.
+- **Passives:** `dnd-passives.fr.json`, keyed by the passive's wiki page, like the actions (the ids of `bg3-passives.ts` are the same).
 - **Actions:** `dnd-actions.fr.json`, keyed by the action's wiki page, from its `wikiLink`: `.../wiki/Lay_on_Hands:_Greater_Healing` → `lay-on-hands-greater-healing` (`getWikiTextId` in `wiki-text.helper.ts`). We key by page, not by name, because two pages may share a name (several "Fly"). Already imported characters get new translations without a re-import.
 
 **Fallback.** When there's no translation, the original English text is shown. The tooltip's switch shows the English description either way.
 
-**Which actions are translated.** The 200 actions most used by the wiki's characters, monster abilities left out. They cover 95 % of the uses by non-monster characters. To find them:
+**Which actions are in the list.** `bg3-actions.ts` holds every action used by at least 3 of the wiki's creatures (2,446 pages, 973 different actions, 4,993 uses): 319 actions, 85 % of the uses. Monster abilities are included, since they're what the enemies of a fight use. They're all translated. To regenerate or extend the list:
 
 1. List the pages using `{{Infobox creature}}` (`list=embeddedin`).
 2. Read their wikitext in batches of 50 (`prop=revisions&rvprop=content`).
-3. Count the feature boxes.
-4. Drop the monster abilities (Claws, Multiattack, Bite (…), creature-specific variants…).
+3. Count the feature boxes, once per page, by page id (`toWikiPageId`), and keep the actions used at least 3 times, most used first.
+4. Read their rows in the `actions` table (`ACTION_FIELDS`, `buildPagesWhere`), in batches of 50, slowly (see the rate limits), and the URLs of their icons (`prop=imageinfo`).
+5. Build them through the parser itself, in a temporary Jest test: `buildCombatActions`, with boxes holding only the page, so an attack keeps its `"weapon"` damage.
+6. Write `bg3-actions.ts` (damage types as `DamageTypeEnum` values), and add the French `<page id>.name` and `<page id>.description` of the new ones to `dnd-actions.fr.json`. `bg3-actions.test.ts` checks that none is missing.
 
-The order in `dnd-actions.fr.json` is the order of use.
+Several actions share a name ("Bite", "Claws", "Multiattack"): their French name holds the creature, "Morsure (loup)", to tell them apart in the form's list.
+
+In `dnd-actions.fr.json`, the first 200 actions (translated first) are in their order of use, then the 119 others in theirs.
 
 **Adding translations.** To translate more actions:
 
@@ -144,7 +162,7 @@ These all happened, and each one has a regression test in `__tests__/combat-trac
 - **Several rows for one page.** A page can store several rows (variants of the same action). We prefer the row named after the page.
 - **Feature boxes outside the actions.** A page may use feature boxes for other things (allies, summons). When it has an "Attacks and actions" section, only that section is read.
 - **Damage types.** Rows may use a type that isn't one: `"Weapon"` when the weapon's own damage applies. The Cargo `weapons` table only uses the 13 real types.
-- **Rate limits.** `Special:CargoExport` is rate-limited for anonymous users ("due to bot activity"): it answers `429 Too Many Requests` with an HTML page instead of JSON, with no `Retry-After`. It happens **during a normal import**: two exports a few seconds apart can be refused. That's why the passives no longer use Cargo (Arron and Karlach had lost their descriptions and icons). The actions and weapons still do, so a 429 leaves a character without its actions. The API (`api.php`) isn't limited the same way. When scripting many requests, batch them, pause between them, retry after a 429, and send a generic `User-Agent`.
+- **Rate limits.** `Special:CargoExport` is rate-limited for anonymous users ("due to bot activity"): it answers `429 Too Many Requests` with an HTML page instead of JSON, with no `Retry-After`. It happens **during a normal import**: two exports a few seconds apart can be refused. That's why the passives no longer use Cargo (Arron and Karlach had lost their descriptions and icons). The actions and weapons still do, for the actions outside our list or changed by their box, so a 429 then leaves a character with only the copies of our actions, and the form says the others are missing (`hasMissingData`), to import it again later. A refused `weapons` request keeps the actions, dealing "weapon" damage, and the form says so too. The API (`api.php`) isn't limited the same way. When scripting many requests, batch them, pause between them, retry after a 429, and send a generic `User-Agent`.
 - **Query size.** The MediaWiki API accepts at most 50 titles per request for anonymous users (`MAX_TITLES_PER_REQUEST`). Titles containing a double quote can't be written in a Cargo `where`, so `buildPagesWhere` leaves them out.
 - **Images.** Wiki images go through Next's image optimisation (allowed in `next.config.ts` via `BG3_WIKI_IMAGE_PATTERN`). A URL from another host is shown as is (`unoptimized`). A URL still being typed is not displayed (`isDisplayableImageUrl`).
 

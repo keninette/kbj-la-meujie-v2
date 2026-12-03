@@ -1,8 +1,10 @@
+import { CombatPassive } from "@/app/_lib/types/combat-passive.type";
+
 /**
  * The 200 passives most used by bg3.wiki's creatures, most used first: 96 % of
  * the passives listed in the infoboxes. "name" and "description" are the
  * original english texts. The french ones are in the "dndPassives" dictionary,
- * under "<id>.name" and "<id>.description": use getPassiveText() to read them.
+ * keyed by their wiki page, which is their id: use getPassiveText() to read them.
  * Generated once from the wiki's "passives" table, see the bg3-wiki README.
  */
 type Bg3PassiveData = {
@@ -1576,11 +1578,26 @@ const PASSIVES = [
   },
 ] as const satisfies readonly Bg3PassiveData[];
 
-export type Bg3PassiveId = (typeof PASSIVES)[number]["id"];
+/** A passive of our list, as a character holds it: a full copy, without id */
+const toCombatPassive = ({
+  name,
+  description,
+  iconUrl,
+  wikiLink,
+}: Bg3PassiveData): CombatPassive => ({
+  name,
+  description,
+  ...(iconUrl && { iconUrl }),
+  wikiLink,
+});
 
-export type Bg3Passive = Bg3PassiveData & { id: Bg3PassiveId };
+export const BG3_PASSIVES: readonly CombatPassive[] =
+  PASSIVES.map(toCombatPassive);
 
-export const BG3_PASSIVES: readonly Bg3Passive[] = PASSIVES;
-
-export const findBg3Passive = (id: string | null | undefined) =>
-  BG3_PASSIVES.find((passive) => passive.id === id);
+/** Our passive of a wiki page, by its id: "Hunter's Prey" -> "hunter-s-prey" */
+export const findBg3Passive = (
+  pageId: string | null | undefined,
+): CombatPassive | undefined => {
+  const passive = PASSIVES.find((bg3Passive) => bg3Passive.id === pageId);
+  return passive && toCombatPassive(passive);
+};

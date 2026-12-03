@@ -9,7 +9,7 @@ import { translate } from "@/app/_dictionaries/dictionnary";
 import AddItemButton from "./AddItemButton";
 import { useNewItem } from "../_hooks/use-new-item.hook";
 import { getActionResourceName } from "@/app/combat-tracker/_lib/action-resource.helper";
-import { normalizeActionResourceId } from "@/app/combat-tracker/_lib/bg3-action-resources";
+import { normalizeActionResourceId } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-action-resources";
 
 type ActionResourcesFieldsetProps = {
   /** Uses left, by id: level ("1") or resource ("rage") */

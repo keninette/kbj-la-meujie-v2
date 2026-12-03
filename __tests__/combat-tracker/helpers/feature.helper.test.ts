@@ -86,7 +86,7 @@ describe("addCustomFeature", () => {
     expect(
       addCustomFeature(PASSIVE_FEATURE, customFeatures, {
         name: "Darkvision",
-        bg3PassiveId: "darkvision",
+        wikiLink: "https://bg3.wiki/wiki/Darkvision",
       }),
     ).toBe(customFeatures);
   });

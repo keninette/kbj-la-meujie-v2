@@ -1,4 +1,4 @@
-import { Bg3ConditionId } from "@/app/combat-tracker/_lib/bg3-conditions";
+import { Bg3ConditionId } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-conditions";
 
 export type CombatCondition = {
   id: string;

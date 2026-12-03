@@ -1,4 +1,4 @@
-import { BG3_CONDITIONS } from "../../../app/combat-tracker/_lib/bg3-conditions";
+import { BG3_CONDITIONS } from "../../../app/combat-tracker/_lib/bg3-wiki/bg3-conditions";
 import { getConditionText } from "../../../app/combat-tracker/_lib/condition-text.helper";
 
 const frenchConditions: Record<string, string> = {

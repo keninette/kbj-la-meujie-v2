@@ -6,7 +6,7 @@ import { translate } from "@/app/_dictionaries/dictionnary";
 import {
   BG3_CONDITIONS,
   findBg3Condition,
-} from "@/app/combat-tracker/_lib/bg3-conditions";
+} from "@/app/combat-tracker/_lib/bg3-wiki/bg3-conditions";
 import { getConditionText } from "@/app/combat-tracker/_lib/condition-text.helper";
 import type { ConditionDraft } from "@/app/combat-tracker/_lib/combat-condition.helper";
 import ConditionChip from "@/app/combat-tracker/_components/condition-chip/ConditionChip";

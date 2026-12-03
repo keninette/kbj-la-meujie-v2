@@ -1,6 +1,6 @@
 import { hasTranslation, translate } from "@/app/_dictionaries/dictionnary";
 import type { TextLanguage } from "@/app/_lib/types/text-language.type";
-import type { Bg3Condition } from "./bg3-conditions";
+import type { Bg3Condition } from "./bg3-wiki/bg3-conditions";
 
 /**
  * Name and description of a condition. In french, falls back on the original

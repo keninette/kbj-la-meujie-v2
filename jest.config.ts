@@ -11,7 +11,12 @@ const config: Config = {
   coverageProvider: "v8",
   testEnvironment: "jsdom",
   // Test fixtures live in _fixtures/ folders under __tests__ but aren't test suites themselves.
-  testPathIgnorePatterns: ["/node_modules/", "/__tests__/(.+/)?_fixtures/"],
+  // .history/ holds the editor's local history: old copies of the tests.
+  testPathIgnorePatterns: [
+    "/node_modules/",
+    "/__tests__/(.+/)?_fixtures/",
+    "/\\.history/",
+  ],
   // Add more setup options before each test is run
   // setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
 };

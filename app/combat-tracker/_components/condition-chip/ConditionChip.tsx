@@ -3,7 +3,7 @@ import FontAwesomeIcon from "@/app/_components/_basics/font-awesome-icon/FontAwe
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { FaIconStyleEnum } from "@/app/_lib/enums/fa-icon.style.enum";
 import { CombatCondition } from "@/app/_lib/types/combat-condition.type";
-import { findBg3Condition } from "@/app/combat-tracker/_lib/bg3-conditions";
+import { findBg3Condition } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-conditions";
 import {
   describeConditionDuration,
   describeConditionSave,

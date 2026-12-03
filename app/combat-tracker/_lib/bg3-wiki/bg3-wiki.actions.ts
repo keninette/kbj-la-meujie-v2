@@ -19,9 +19,12 @@ import {
 } from "./bg3-wiki.parser";
 import {
   ACTION_FIELDS,
+  ACTION_PAGE_TEMPLATE,
   buildCombatActions,
   buildPagesWhere,
   extractFeatureBoxes,
+  FeatureBox,
+  findBg3Action,
   findCombatSubpage,
   findWeaponItems,
   getActionIconFile,
@@ -40,7 +43,7 @@ import {
   getResistanceIconFile,
   parseResistance,
   Resistance,
-} from "@/app/combat-tracker/_lib/bg3-resistances";
+} from "@/app/combat-tracker/_lib/bg3-wiki/bg3-resistances";
 
 type WikiParseResponse = {
   parse?: { title: string; wikitext: string };
@@ -60,12 +63,22 @@ type WikiImageInfoResponse = {
 };
 
 export type CreateCharacterFromWikiResult =
-  | { character: WikiCharacter; error?: never }
-  | { character?: never; error: Bg3WikiErrorEnum };
+  | {
+      character: WikiCharacter;
+      /** Some actions or weapon damages couldn't be read (often the rate
+       * limit): to import the character again later */
+      hasMissingData?: boolean;
+      error?: never;
+    }
+  | { character?: never; hasMissingData?: never; error: Bg3WikiErrorEnum };
 
 export type CreatePassiveFromWikiResult =
   | { passive: CombatPassive; error?: never }
   | { passive?: never; error: Bg3WikiErrorEnum };
+
+export type CreateActionFromWikiResult =
+  | { action: CombatAction; error?: never }
+  | { action?: never; error: Bg3WikiErrorEnum };
 
 const USER_AGENT = "kbj-la-meujie-combat-tracker";
 
@@ -279,8 +292,11 @@ const parseOptionalInfobox = (
 /**
  * The weapons the actions are made with ("Club"), for their damage.
  * Never throws: the actions are still imported, dealing "weapon" damage.
+ * Null when they couldn't be read.
  */
-const fetchWeapons = async (items: string[]): Promise<WikiWeaponRow[]> => {
+const fetchWeapons = async (
+  items: string[],
+): Promise<WikiWeaponRow[] | null> => {
   const where = buildPagesWhere(items);
   if (!where) {
     return [];
@@ -294,57 +310,99 @@ const fetchWeapons = async (items: string[]): Promise<WikiWeaponRow[]> => {
     });
   } catch (error) {
     console.error(error);
-    return [];
+    return null;
   }
 };
 
+type FetchedActions = {
+  actions: CombatAction[];
+  /** Some actions or weapon damages couldn't be read */
+  hasMissingData?: boolean;
+};
+
 /**
- * Actions listed on the first page having some ("Attacks and actions"),
- * with their details from the actions table, and the damage of the weapons
+ * Our copy of a box's action (bg3-actions.ts), when the box doesn't change it
+ * (no item, cost or recharge): it needs no request, while the actions table
+ * is often refused by the rate limit
+ */
+const findCopy = (box: FeatureBox): CombatAction | undefined =>
+  box.item || box.cost || box.recharge ? undefined : findBg3Action(box.page);
+
+/**
+ * The actions of feature boxes holding actual pages (not redirects: the
+ * actions table doesn't know them): our copy when there's one (findCopy),
+ * else their details from the actions table, and the damage of the weapons
  * they're made with (the character's abilities choose the one of a finesse
  * weapon).
- * Never throws: the character is still imported without its actions.
+ * Throws when the actions table can't be read.
+ */
+const fetchBoxActions = async (
+  boxes: FeatureBox[],
+  abilities: Partial<Record<AbilityEnum, number>>,
+): Promise<FetchedActions> => {
+  const where = buildPagesWhere(
+    boxes.filter((box) => !findCopy(box)).map((box) => box.page),
+  );
+
+  const rows = where
+    ? await callCargoExport<WikiActionRow[]>({
+        tables: "actions",
+        fields: ACTION_FIELDS,
+        where,
+        limit: "500",
+      })
+    : [];
+  const [iconUrls, weapons] = await Promise.all([
+    findImageUrls(
+      rows.map(getActionIconFile).filter((file): file is string => !!file),
+    ),
+    fetchWeapons(findWeaponItems(boxes, rows)),
+  ]);
+
+  // In the page's order
+  const actions = boxes.flatMap((box) => {
+    const copy = findCopy(box);
+    return copy
+      ? [copy]
+      : buildCombatActions([box], rows, {
+          iconUrls,
+          weapons: weapons ?? [],
+          abilities,
+        });
+  });
+  return weapons ? { actions } : { actions, hasMissingData: true };
+};
+
+/**
+ * Actions listed on the first page having some ("Attacks and actions").
+ * Never throws: when the wiki can't give them, the character is still
+ * imported with our copies only, and the others are missing.
  */
 const fetchActions = async (
   wikitexts: string[],
   abilities: Partial<Record<AbilityEnum, number>>,
-): Promise<CombatAction[]> => {
+): Promise<FetchedActions> => {
+  const listedBoxes =
+    wikitexts.map(extractFeatureBoxes).find((found) => found.length) ?? [];
+  if (!listedBoxes.length) {
+    return { actions: [] };
+  }
+  // With their actual pages once the redirects are read ("Firebolt" ->
+  // "Fire Bolt"), for our copies too
+  let boxes = listedBoxes;
   try {
-    const listedBoxes =
-      wikitexts.map(extractFeatureBoxes).find((found) => found.length) ?? [];
-    if (!listedBoxes.length) {
-      return [];
-    }
-    // The actions table only knows the actual pages, not their redirects
     const pages = await resolveRedirects(listedBoxes.map((box) => box.page));
-    const boxes = uniqueFeatureBoxes(
+    boxes = uniqueFeatureBoxes(
       listedBoxes.map((box) => ({
         ...box,
         page: pages.get(box.page) ?? box.page,
       })),
     );
-    const where = buildPagesWhere(boxes.map((box) => box.page));
-    if (!where) {
-      return [];
-    }
-
-    const rows = await callCargoExport<WikiActionRow[]>({
-      tables: "actions",
-      fields: ACTION_FIELDS,
-      where,
-      limit: "500",
-    });
-    const [iconUrls, weapons] = await Promise.all([
-      findImageUrls(
-        rows.map(getActionIconFile).filter((file): file is string => !!file),
-      ),
-      fetchWeapons(findWeaponItems(boxes, rows)),
-    ]);
-
-    return buildCombatActions(boxes, rows, { iconUrls, weapons, abilities });
+    return await fetchBoxActions(boxes, abilities);
   } catch (error) {
     console.error(error);
-    return [];
+    const actions = boxes.flatMap((box) => findCopy(box) ?? []);
+    return { actions, hasMissingData: actions.length < boxes.length };
   }
 };
 
@@ -391,16 +449,17 @@ export const createCharacterFromWiki = async (
         ? mergeCombatInfobox(pageFields, combatFields)
         : (combatFields ?? pageFields)!;
     const character = buildCharacterFromInfobox(fields, title);
-    const [imageUrl, actions, resistances] = await Promise.all([
-      findImageUrl(getImageFileCandidates(fields)),
-      // The subpage is the one about the fight: its actions win. The
-      // character's abilities choose the one of a finesse weapon.
-      fetchActions(
-        combatWikitext ? [combatWikitext, wikitext] : [wikitext],
-        character.abilities ?? {},
-      ),
-      fetchResistances(getInfoboxList(fields, "resistances")),
-    ]);
+    const [imageUrl, { actions, hasMissingData }, resistances] =
+      await Promise.all([
+        findImageUrl(getImageFileCandidates(fields)),
+        // The subpage is the one about the fight: its actions win. The
+        // character's abilities choose the one of a finesse weapon.
+        fetchActions(
+          combatWikitext ? [combatWikitext, wikitext] : [wikitext],
+          character.abilities ?? {},
+        ),
+        fetchResistances(getInfoboxList(fields, "resistances")),
+      ]);
     const passives = [
       ...buildPassives(getInfoboxList(fields, "passives")),
       ...resistances,
@@ -413,6 +472,7 @@ export const createCharacterFromWiki = async (
         ...(actions.length ? { actions } : {}),
         ...(passives.length ? { passives } : {}),
       },
+      ...(hasMissingData && { hasMissingData }),
     };
   } catch (error) {
     return { error: toErrorCode(error) };
@@ -439,10 +499,40 @@ export const createPassiveFromWiki = async (
     const passive = buildPassiveFromPage(title, fields);
     // A passive of our list already has its icon
     const iconUrl =
-      !passive.bg3PassiveId && fields.icon
+      !passive.iconUrl && fields.icon
         ? await findImageUrl([toFileTitle(fields.icon)])
         : undefined;
     return { passive: iconUrl ? { ...passive, iconUrl } : passive };
+  } catch (error) {
+    return { error: toErrorCode(error) };
+  }
+};
+
+/**
+ * The action of a wiki page. Runs on the server, like
+ * createCharacterFromWiki. One of our list is copied from it; another one is
+ * read in the actions table, like a character's.
+ */
+export const createActionFromWiki = async (
+  url: string,
+): Promise<CreateActionFromWikiResult> => {
+  try {
+    // The page title, with its redirect followed: the actions table's page
+    const { wikitext, title } = await fetchWikiPageByTitle(
+      extractPageTitleFromUrl(url),
+    );
+    if (!parseTemplate(wikitext, ACTION_PAGE_TEMPLATE)) {
+      throw new Bg3WikiError(Bg3WikiErrorEnum.NO_ACTION);
+    }
+
+    const bg3Action = findBg3Action(title);
+    const [action] = bg3Action
+      ? [bg3Action]
+      : (await fetchBoxActions([{ page: title }], {})).actions;
+    if (!action) {
+      throw new Bg3WikiError(Bg3WikiErrorEnum.NO_ACTION);
+    }
+    return { action };
   } catch (error) {
     return { error: toErrorCode(error) };
   }

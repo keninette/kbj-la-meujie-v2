@@ -16,7 +16,8 @@ type TranslatedTooltipProps = {
 
 /**
  * The description of something from the game (a condition, an action), in
- * french or in english with the switch in the corner, and its wiki link
+ * french or in english with the switch in the corner (only when it's
+ * translated), and its wiki link
  */
 const TranslatedTooltip = ({
   title,
@@ -24,25 +25,28 @@ const TranslatedTooltip = ({
   wikiLink,
 }: TranslatedTooltipProps) => {
   const [language, setLanguage] = useState<TextLanguage>("fr");
+  const isTranslated = descriptions.fr !== descriptions.en;
 
   return (
     <span className={styles["translated-tooltip"]}>
-      <IconButton
-        variant={ButtonVariant.TERTIARY}
-        faIcon="right-left"
-        faIconStyle={FaIconStyleEnum.SOLID}
-        size="small"
-        tooltip={translate(
-          language === "fr"
-            ? "stats.showEnglishDescription"
-            : "stats.showFrenchDescription",
-          "combatTracker",
-        )}
-        showTooltip={false}
-        onClick={() => setLanguage(language === "fr" ? "en" : "fr")}
-        className={styles["translated-tooltip__switch"]}
-        data-testid="language-switch"
-      />
+      {isTranslated && (
+        <IconButton
+          variant={ButtonVariant.TERTIARY}
+          faIcon="right-left"
+          faIconStyle={FaIconStyleEnum.SOLID}
+          size="small"
+          tooltip={translate(
+            language === "fr"
+              ? "stats.showEnglishDescription"
+              : "stats.showFrenchDescription",
+            "combatTracker",
+          )}
+          showTooltip={false}
+          onClick={() => setLanguage(language === "fr" ? "en" : "fr")}
+          className={styles["translated-tooltip__switch"]}
+          data-testid="language-switch"
+        />
+      )}
       {title && (
         <strong className={styles["translated-tooltip__title"]}>{title}</strong>
       )}

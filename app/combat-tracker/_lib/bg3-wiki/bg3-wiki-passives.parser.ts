@@ -4,12 +4,12 @@ import {
   cleanDescription,
   definedOnly,
 } from "./bg3-wiki-combat-actions.parser";
-import { findBg3Passive } from "@/app/combat-tracker/_lib/bg3-passives";
+import { findBg3Passive } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-passives";
 import {
   getResistanceIconFile,
   getResistanceName,
   parseResistance,
-} from "@/app/combat-tracker/_lib/bg3-resistances";
+} from "@/app/combat-tracker/_lib/bg3-wiki/bg3-resistances";
 
 const RESISTANCES_PAGE = "Resistances";
 
@@ -18,16 +18,18 @@ export const PASSIVE_PAGE_TEMPLATE = "Passive feature page";
 
 /**
  * The infobox's passives, in its order. A passive of our list (bg3-passives.ts)
- * gets its id, the others their wiki link. "Tenacity @ Maul" (a passive given
+ * is copied from it, the others get their wiki link. "Tenacity @ Maul" (a passive given
  * by an item) is the "Tenacity" page.
  */
 export const buildPassives = (values: string[]): CombatPassive[] =>
   values.map((value) => {
     const page = value.split("@")[0].trim();
-    const bg3Passive = findBg3Passive(toWikiPageId(page));
-    return bg3Passive
-      ? { name: bg3Passive.name, bg3PassiveId: bg3Passive.id }
-      : { name: page, wikiLink: buildWikiLink(page) };
+    return (
+      findBg3Passive(toWikiPageId(page)) ?? {
+        name: page,
+        wikiLink: buildWikiLink(page),
+      }
+    );
   });
 
 /**
@@ -70,8 +72,7 @@ const renderDescriptionTemplates = (value: string): string =>
 
 /**
  * The passive of a wiki page, from the fields of its {{Passive feature page}}.
- * A passive of our list only keeps its id: its texts, icon and link are in
- * bg3-passives.ts. Another one gets its description (or its brief, when it
+ * A passive of our list is copied from bg3-passives.ts. Another one gets its description (or its brief, when it
  * has none) and its link; its icon is looked up by the server action.
  */
 export const buildPassiveFromPage = (
@@ -80,7 +81,7 @@ export const buildPassiveFromPage = (
 ): CombatPassive => {
   const bg3Passive = findBg3Passive(toWikiPageId(pageTitle));
   if (bg3Passive) {
-    return { name: bg3Passive.name, bg3PassiveId: bg3Passive.id };
+    return bg3Passive;
   }
 
   const description = cleanDescription(

@@ -5,7 +5,7 @@ import {
   getAbilityModifier,
   getProficiencyBonus,
 } from "@/app/combat-tracker/_lib/ability.helper";
-import { normalizeActionResourceId } from "@/app/combat-tracker/_lib/bg3-action-resources";
+import { normalizeActionResourceId } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-action-resources";
 
 export { BG3_WIKI_HOST, isBg3WikiImage } from "./bg3-wiki.images";
 
@@ -25,6 +25,7 @@ export enum Bg3WikiErrorEnum {
   PAGE_NOT_FOUND = "pageNotFound",
   NO_INFOBOX = "noInfobox",
   NO_PASSIVE = "noPassive",
+  NO_ACTION = "noAction",
   FETCH_FAILED = "fetchFailed",
 }
 

@@ -4,7 +4,7 @@ import { CombatAction } from "@/app/_lib/types/combat-action.type";
 import {
   findBg3ActionResource,
   normalizeActionResourceId,
-} from "./bg3-action-resources";
+} from "./bg3-wiki/bg3-action-resources";
 import { ActionCostKind, parseActionCost } from "./combat-action.helper";
 
 /**

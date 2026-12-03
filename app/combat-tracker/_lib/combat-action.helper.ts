@@ -90,9 +90,12 @@ export const ACTION_GROUPS: ActionGroup[] = [
   ActionCostKind.REACTION,
 ];
 
-/** Bonus actions, then reactions apart; everything else with the actions */
-export const getActionGroup = (action: CombatAction): ActionGroup => {
-  const kinds = action.costs.map((cost) => parseActionCost(cost).kind);
+/**
+ * What an action costs of the turn: a bonus action, a reaction, else an
+ * action (also when it costs nothing of the turn)
+ */
+export const getActionType = (costs: string[]): ActionGroup => {
+  const kinds = costs.map((cost) => parseActionCost(cost).kind);
   if (kinds.includes(ActionCostKind.BONUS)) {
     return ActionCostKind.BONUS;
   }
@@ -101,3 +104,36 @@ export const getActionGroup = (action: CombatAction): ActionGroup => {
   }
   return ActionCostKind.ACTION;
 };
+
+/** Bonus actions, then reactions apart; everything else with the actions */
+export const getActionGroup = (action: CombatAction): ActionGroup =>
+  getActionType(action.costs);
+
+/** The costs with this type first, instead of the other ones */
+export const withActionType = (
+  costs: string[],
+  type: ActionGroup,
+): string[] => [
+  type,
+  ...costs.filter(
+    (cost) =>
+      !ACTION_GROUPS.some((group) => group === parseActionCost(cost).kind),
+  ),
+];
+
+/** The first resource used ("2" for a level 2 slot, "rage"), if any */
+export const getActionResource = (costs: string[]): string | undefined =>
+  costs
+    .map(parseActionCost)
+    .find((cost) => cost.kind === ActionCostKind.ACTION_RESOURCE)?.resource;
+
+/** The costs with this resource instead of the others, or none */
+export const withActionResource = (
+  costs: string[],
+  resource: string | undefined,
+): string[] => [
+  ...costs.filter(
+    (cost) => parseActionCost(cost).kind !== ActionCostKind.ACTION_RESOURCE,
+  ),
+  ...(resource ? [resource] : []),
+];

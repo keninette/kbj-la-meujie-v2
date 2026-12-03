@@ -15,6 +15,7 @@ import {
 import { CombatPassive } from "../../_lib/types/combat-passive.type";
 import { CombatStatusEnum } from "../../_lib/enums/combat-status.enum";
 import type { Feature, FeatureKind } from "./feature.type";
+import { findBg3Passive } from "./bg3-wiki/bg3-passives";
 
 const STORAGE_KEY = "scratchie-combat-tracker";
 
@@ -62,7 +63,7 @@ const isCombatActionDamage = (value: unknown): value is CombatActionDamage =>
   (value.type === undefined ||
     DAMAGE_TYPES.includes(value.type as DamageTypeEnum));
 
-const isCombatAction = (value: unknown): value is CombatAction =>
+export const isCombatAction = (value: unknown): value is CombatAction =>
   isRecord(value) &&
   typeof value.name === "string" &&
   Array.isArray(value.costs) &&
@@ -83,7 +84,6 @@ const isCombatAction = (value: unknown): value is CombatAction =>
 export const isCombatPassive = (value: unknown): value is CombatPassive =>
   isRecord(value) &&
   typeof value.name === "string" &&
-  isOptional(value.bg3PassiveId, "string") &&
   isOptional(value.description, "string") &&
   isOptional(value.iconUrl, "string") &&
   isOptional(value.wikiLink, "string");
@@ -168,6 +168,22 @@ const isCombat = (value: unknown): value is Combat => {
   );
 };
 
+/**
+ * A passive of our list saved with only its id ("bg3PassiveId"), before the
+ * passives were full copies: it gets its texts, icon and link back. Its own
+ * ones win.
+ */
+const normalizeStoredPassive = (passive: unknown): unknown => {
+  if (!isRecord(passive) || passive.bg3PassiveId === undefined) {
+    return passive;
+  }
+  const { bg3PassiveId, ...ownPassive } = passive;
+  return {
+    ...findBg3Passive(String(bg3PassiveId)),
+    ...ownPassive,
+  };
+};
+
 const normalizeStoredCombat = (value: unknown): unknown => {
   if (!isRecord(value)) {
     return value;
@@ -183,6 +199,9 @@ const normalizeStoredCombat = (value: unknown): unknown => {
             id: character.id || createId(),
             ...(character.initiativeRoll === undefined && {
               initiativeRoll: character.initiativeScore,
+            }),
+            ...(Array.isArray(character.passives) && {
+              passives: character.passives.map(normalizeStoredPassive),
             }),
           }
         : character,

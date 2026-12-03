@@ -1,6 +1,6 @@
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { CombatCondition } from "@/app/_lib/types/combat-condition.type";
-import { Bg3ConditionId, findBg3Condition } from "./bg3-conditions";
+import { Bg3ConditionId, findBg3Condition } from "./bg3-wiki/bg3-conditions";
 import { getConditionText } from "./condition-text.helper";
 
 /** The name of a condition: in french for a Baldur's Gate 3 one */

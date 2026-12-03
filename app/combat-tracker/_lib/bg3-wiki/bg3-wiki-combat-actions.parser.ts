@@ -7,13 +7,18 @@ import {
   DAMAGE_TYPES,
   DamageTypeEnum,
 } from "@/app/_lib/enums/damage-type.enum";
+import { BG3_ACTIONS } from "./bg3-actions";
 import {
   buildWikiLink,
+  extractPageTitleFromUrl,
   splitTopLevelParams,
   stripWikiMarkup,
   toFileTitle,
 } from "./bg3-wiki.parser";
-import { normalizeActionResourceId } from "@/app/combat-tracker/_lib/bg3-action-resources";
+import { normalizeActionResourceId } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-action-resources";
+
+/** The template every action page starts with */
+export const ACTION_PAGE_TEMPLATE = "Feature page";
 
 /**
  * A "{{Feature box|Moonbeam}}" from a character page: the page of an action
@@ -129,6 +134,12 @@ const normalizePageName = (page: string): string =>
 const isSamePage = (page: string, otherPage: string): boolean =>
   normalizePageName(page).toLowerCase() ===
   normalizePageName(otherPage).toLowerCase();
+
+/** Our action of a page (bg3-actions.ts), compared without case like the rows */
+export const findBg3Action = (page: string): CombatAction | undefined =>
+  BG3_ACTIONS.find((action) =>
+    isSamePage(extractPageTitleFromUrl(action.wikiLink!), page),
+  );
 
 /**
  * The row of a page in a Cargo table. A page may store several rows

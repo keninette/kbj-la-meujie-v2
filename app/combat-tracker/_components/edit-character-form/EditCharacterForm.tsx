@@ -28,10 +28,12 @@ import CombatFieldset from "./_components/CombatFieldset";
 import AbilitiesFieldset from "./_components/AbilitiesFieldset";
 import ActionResourcesFieldset from "./_components/ActionResourcesFieldset";
 import TextListFieldset from "./_components/TextListFieldset";
-import ActionsFieldset from "./_components/ActionsFieldset";
 import FeaturesFieldset from "./_components/features-fieldset/FeaturesFieldset";
 import PassiveChip from "@/app/combat-tracker/_components/passive-chip/PassiveChip";
 import { PASSIVE_FEATURE } from "@/app/combat-tracker/_lib/passive-feature.config";
+import ActionChip from "@/app/combat-tracker/_components/action-chip/ActionChip";
+import { ACTION_FEATURE } from "@/app/combat-tracker/_lib/action-feature.config";
+import ActionCostInputs from "./_components/action-cost-inputs/ActionCostInputs";
 import ConditionsFieldset from "./_components/conditions-fieldset/ConditionsFieldset";
 import { createId } from "@/app/combat-tracker/_lib/create-id";
 import { getInitiativeBonus } from "@/app/combat-tracker/_lib/ability.helper";
@@ -97,6 +99,9 @@ const EditCharacterForm = ({
   const [importedFields, setImportedFields] = useState<
     WikiImportedField[] | null
   >(null);
+  // The last import couldn't read some actions or weapon damages: to
+  // import it again later
+  const [hasMissingData, setHasMissingData] = useState(false);
   const [highlightedFields, setHighlightedFields] = useState<
     WikiImportedField[]
   >([]);
@@ -111,9 +116,17 @@ const EditCharacterForm = ({
   const importFromWiki = (
     fetched: WikiCharacter,
     overrideFields: WikiImportedField[],
+    hasMissingFetchedData: boolean,
   ) => {
     const current = character ?? createEmptyCharacter();
-    const merged = mergeWikiCharacter(current, fetched, overrideFields);
+    // Some actions are missing: they only fill the character's if it has none
+    const merged = mergeWikiCharacter(
+      current,
+      fetched,
+      hasMissingFetchedData
+        ? overrideFields.filter((field) => field !== "actions")
+        : overrideFields,
+    );
     const updatedFields = listUpdatedFields(current, merged);
 
     setCharacter(
@@ -121,6 +134,7 @@ const EditCharacterForm = ({
     );
     setImportedFields(updatedFields);
     setHighlightedFields(updatedFields);
+    setHasMissingData(hasMissingFetchedData);
   };
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -305,6 +319,8 @@ const EditCharacterForm = ({
           {importedFields.length
             ? translate("form.importedFields", "combatTracker")
             : translate("form.noImportedFields", "combatTracker")}
+          {hasMissingData &&
+            ` ${translate("form.missingData", "combatTracker")}`}
         </p>
       )}
       {/* The buttons are in the drawer actions: they submit it by its id */}
@@ -359,9 +375,21 @@ const EditCharacterForm = ({
           titleIcon="book-open"
           isHighlighted={highlightedFields.includes("passives")}
         />
-        <ActionsFieldset
-          actions={character?.actions ?? []}
+        <FeaturesFieldset
+          kind={ACTION_FEATURE}
+          features={character?.actions ?? []}
           onChange={(actions) => updateCharacter({ actions }, "actions")}
+          renderChip={(action, onRemove) => (
+            <ActionChip action={action} onRemove={onRemove} />
+          )}
+          renderDetailFields={(details, onChange) => (
+            <ActionCostInputs
+              costs={details.costs ?? []}
+              actionResources={character?.actionResourcesLeft ?? {}}
+              onChange={(costs) => onChange({ ...details, costs })}
+            />
+          )}
+          titleIcon="hand-fist"
           isHighlighted={highlightedFields.includes("actions")}
         />
         <TextListFieldset

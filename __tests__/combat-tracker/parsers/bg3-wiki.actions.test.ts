@@ -2,10 +2,16 @@
  * @jest-environment node
  */
 import {
+  createActionFromWiki,
   createCharacterFromWiki,
   createPassiveFromWiki,
 } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki.actions";
+import { BG3_ACTIONS } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-actions";
 import { Bg3WikiErrorEnum } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki.parser";
+import { findBg3Passive } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-passives";
+
+const feyAncestry = findBg3Passive("fey-ancestry")!;
+const darkvision = findBg3Passive("darkvision")!;
 
 // What the user is told when an import fails: the parsing itself is tested
 // in the parser tests
@@ -80,9 +86,139 @@ describe("createCharacterFromWiki errors", () => {
 
     const { character } = await createCharacterFromWiki(KAGHA_URL);
 
-    expect(character?.passives).toEqual([
-      { name: "Darkvision", bg3PassiveId: "darkvision" },
+    expect(character?.passives).toEqual([darkvision]);
+  });
+});
+
+describe("createCharacterFromWiki actions", () => {
+  const mistyStep = BG3_ACTIONS.find(
+    (action) => action.wikiLink === "https://bg3.wiki/wiki/Misty_Step",
+  )!;
+  // The wiki, by request: the page, the actions and weapons tables, and the
+  // API's other queries (redirects, images) finding nothing
+  const answerWiki = (wikitext: string, actionRows: unknown[] = []) =>
+    jest.spyOn(global, "fetch").mockImplementation(async (input) => {
+      const url = new URL(String(input));
+      const answer = (body: unknown) => new Response(JSON.stringify(body));
+      if (url.searchParams.get("action") === "parse") {
+        return answer({ parse: { title: "Kagha", wikitext } });
+      }
+      if (url.searchParams.get("title") === "Special:CargoExport") {
+        return answer(
+          url.searchParams.get("tables") === "actions" ? actionRows : [],
+        );
+      }
+      return answer({ query: { pages: [] } });
+    });
+  const cargoTables = (fetchSpy: jest.SpyInstance) =>
+    fetchSpy.mock.calls
+      .map(([input]) => new URL(String(input)).searchParams)
+      .filter((params) => params.get("title") === "Special:CargoExport")
+      .map((params) => `${params.get("tables")}: ${params.get("where")}`);
+
+  it("copies the actions of our list, without reading the actions table", async () => {
+    const fetchSpy = answerWiki(
+      "{{Infobox creature\n}}\n{{Feature box|misty step}}",
+    );
+
+    const { character, hasMissingData } =
+      await createCharacterFromWiki(KAGHA_URL);
+
+    expect(character?.actions).toEqual([mistyStep]);
+    expect(cargoTables(fetchSpy)).toEqual([]);
+    expect(hasMissingData).toBeUndefined();
+  });
+
+  it("reads an action of our list the box changes in the actions table, in the page's order", async () => {
+    const fetchSpy = answerWiki(
+      "{{Infobox creature\n}}\n{{Feature box|Main Hand Attack|item=Dagger}}\n{{Feature box|Misty Step}}",
+      [{ page: "Main Hand Attack", cost: "action", "damage 1": "weapon" }],
+    );
+
+    const { character } = await createCharacterFromWiki(KAGHA_URL);
+
+    expect(character?.actions).toEqual([
+      expect.objectContaining({ name: "Main Hand Attack", item: "Dagger" }),
+      mistyStep,
     ]);
+    expect(cargoTables(fetchSpy)).toEqual([
+      'actions: LOWER(_pageName) IN ("main hand attack")',
+      'weapons: LOWER(_pageName) IN ("dagger")',
+    ]);
+  });
+
+  it("keeps the actions of our list when the actions table is refused, and tells the others are missing", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    const fetchSpy = answerWiki(
+      "{{Infobox creature\n}}\n{{Feature box|Main Hand Attack|item=Dagger}}\n{{Feature box|Misty Step}}",
+    );
+    const answerPage = fetchSpy.getMockImplementation()!;
+    fetchSpy.mockImplementation(async (input, init) =>
+      String(input).includes("CargoExport")
+        ? new Response("Too Many Requests", { status: 429 })
+        : answerPage(input, init),
+    );
+
+    const { character, hasMissingData } =
+      await createCharacterFromWiki(KAGHA_URL);
+
+    expect(character?.actions).toEqual([mistyStep]);
+    expect(hasMissingData).toBe(true);
+  });
+
+  it("keeps the copy of an action written by a redirect when the actions table is refused", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    const fetchSpy = answerWiki(
+      "{{Infobox creature\n}}\n{{Feature box|Main Hand Attack|item=Dagger}}\n{{Feature box|Mistystep}}",
+    );
+    const answerPage = fetchSpy.getMockImplementation()!;
+    fetchSpy.mockImplementation(async (input, init) => {
+      const url = new URL(String(input));
+      if (url.searchParams.get("title") === "Special:CargoExport") {
+        return new Response("Too Many Requests", { status: 429 });
+      }
+      // The redirects of the boxes' pages
+      if (url.searchParams.get("titles")?.includes("Mistystep")) {
+        return new Response(
+          JSON.stringify({
+            query: {
+              redirects: [{ from: "Mistystep", to: "Misty Step" }],
+              pages: [{ title: "Misty Step" }],
+            },
+          }),
+        );
+      }
+      return answerPage(input, init);
+    });
+
+    const { character } = await createCharacterFromWiki(KAGHA_URL);
+
+    expect(character?.actions).toEqual([mistyStep]);
+  });
+
+  it("keeps an attack without its weapon's damage when the weapons table is refused, and tells it", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    const fetchSpy = answerWiki(
+      "{{Infobox creature\n}}\n{{Feature box|Main Hand Attack|item=Dagger}}",
+      [{ page: "Main Hand Attack", cost: "action", "damage 1": "weapon" }],
+    );
+    const answerPage = fetchSpy.getMockImplementation()!;
+    fetchSpy.mockImplementation(async (input, init) =>
+      new URL(String(input)).searchParams.get("tables") === "weapons"
+        ? new Response("Too Many Requests", { status: 429 })
+        : answerPage(input, init),
+    );
+
+    const { character, hasMissingData } =
+      await createCharacterFromWiki(KAGHA_URL);
+
+    expect(character?.actions).toEqual([
+      expect.objectContaining({
+        item: "Dagger",
+        damages: [{ dice: "weapon" }],
+      }),
+    ]);
+    expect(hasMissingData).toBe(true);
   });
 });
 
@@ -166,8 +302,98 @@ describe("createPassiveFromWiki", () => {
     expect(
       await createPassiveFromWiki("https://bg3.wiki/wiki/Fey_Ancestry"),
     ).toEqual({
-      passive: { name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" },
+      passive: feyAncestry,
     });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("createActionFromWiki", () => {
+  const METEOR_SWARM_URL = "https://bg3.wiki/wiki/Meteor_Swarm";
+  const answer = (body: unknown) => new Response(JSON.stringify(body));
+  const meteorSwarmPage = answer({
+    parse: {
+      title: "Meteor Swarm",
+      wikitext: "{{Feature page\n| level = 9\n}}",
+    },
+  });
+
+  it("says when the page isn't an action", async () => {
+    answerWith({
+      parse: { title: "Darkvision", wikitext: "{{Passive feature page\n}}" },
+    });
+
+    expect(
+      await createActionFromWiki("https://bg3.wiki/wiki/Darkvision"),
+    ).toEqual({ error: Bg3WikiErrorEnum.NO_ACTION });
+  });
+
+  it("copies an action of our list, without reading the actions table", async () => {
+    const fetchSpy = jest.spyOn(global, "fetch").mockResolvedValueOnce(
+      answer({
+        parse: { title: "Misty Step", wikitext: "{{Feature page\n}}" },
+      }),
+    );
+
+    const { action } = await createActionFromWiki(
+      "https://bg3.wiki/wiki/Misty_Step",
+    );
+
+    expect(action).toEqual(
+      BG3_ACTIONS.find(
+        (bg3Action) =>
+          bg3Action.wikiLink === "https://bg3.wiki/wiki/Misty_Step",
+      ),
+    );
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads another action in the actions table, with its icon", async () => {
+    jest
+      .spyOn(global, "fetch")
+      .mockResolvedValueOnce(meteorSwarmPage)
+      .mockResolvedValueOnce(
+        answer([
+          {
+            page: "Meteor Swarm",
+            cost: "action, spell9",
+            "hotbar icon": "Meteor Swarm Unfaded Icon.webp",
+          },
+        ]),
+      )
+      .mockResolvedValueOnce(
+        answer({
+          query: {
+            pages: [
+              {
+                title: "File:Meteor Swarm Unfaded Icon.webp",
+                imageinfo: [{ url: "https://bg3.wiki/w/images/icon.webp" }],
+              },
+            ],
+          },
+        }),
+      );
+
+    expect(await createActionFromWiki(METEOR_SWARM_URL)).toEqual({
+      action: {
+        name: "Meteor Swarm",
+        costs: ["action", "9"],
+        iconUrl: "https://bg3.wiki/w/images/icon.webp",
+        wikiLink: METEOR_SWARM_URL,
+      },
+    });
+  });
+
+  it("says the import failed when the actions table can't be read", async () => {
+    jest
+      .spyOn(global, "fetch")
+      .mockResolvedValueOnce(meteorSwarmPage)
+      .mockResolvedValueOnce(
+        new Response("Too Many Requests", { status: 429 }),
+      );
+
+    expect(await createActionFromWiki(METEOR_SWARM_URL)).toEqual({
+      error: Bg3WikiErrorEnum.FETCH_FAILED,
+    });
   });
 });
