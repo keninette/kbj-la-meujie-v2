@@ -25,6 +25,7 @@ export enum Bg3WikiErrorEnum {
   PAGE_NOT_FOUND = "pageNotFound",
   NO_INFOBOX = "noInfobox",
   NO_PASSIVE = "noPassive",
+  NO_ACTION = "noAction",
   FETCH_FAILED = "fetchFailed",
 }
 

@@ -62,7 +62,7 @@ const isCombatActionDamage = (value: unknown): value is CombatActionDamage =>
   (value.type === undefined ||
     DAMAGE_TYPES.includes(value.type as DamageTypeEnum));
 
-const isCombatAction = (value: unknown): value is CombatAction =>
+export const isCombatAction = (value: unknown): value is CombatAction =>
   isRecord(value) &&
   typeof value.name === "string" &&
   Array.isArray(value.costs) &&

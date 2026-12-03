@@ -41,7 +41,7 @@ export type FeatureKind<T extends Feature> = {
 export type FeatureDraft<T extends Feature> = {
   name: string;
   description: string;
-  /** From a wiki import: its other data (icon, link, costs…), kept even when
-   * the name or description is edited */
-  imported?: T;
+  /** Its other data (icon, link, costs…): from a wiki import, kept even when
+   * the name or description is edited, or typed in the kind's own fields */
+  details: Partial<T>;
 };

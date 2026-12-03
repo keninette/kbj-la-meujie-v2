@@ -10,9 +10,10 @@ export const isSameFeature = <T extends Feature>(
   b: T,
 ): boolean => kind.getKey(a) === kind.getKey(b);
 
-export const EMPTY_FEATURE_DRAFT: FeatureDraft<never> = {
+export const EMPTY_FEATURE_DRAFT = {
   name: "",
   description: "",
+  details: {},
 };
 
 /** The draft filled by a feature imported from the wiki, to check before adding it */
@@ -21,7 +22,7 @@ export const draftFromFeature = <T extends Feature>(
 ): FeatureDraft<T> => ({
   name: feature.name,
   description: feature.description ?? "",
-  imported: feature,
+  details: feature,
 });
 
 /** The typed feature, trimmed. Null when it has no name. */
@@ -34,7 +35,7 @@ export const featureFromDraft = <T extends Feature>(
     return null;
   }
 
-  const feature = { ...(draft.imported ?? kind.create(name)), name };
+  const feature = { ...kind.create(name), ...draft.details, name };
   const description = draft.description.trim();
   if (description) {
     feature.description = description;

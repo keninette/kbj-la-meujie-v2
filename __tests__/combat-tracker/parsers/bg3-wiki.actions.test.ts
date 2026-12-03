@@ -2,9 +2,11 @@
  * @jest-environment node
  */
 import {
+  createActionFromWiki,
   createCharacterFromWiki,
   createPassiveFromWiki,
 } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki.actions";
+import { BG3_ACTIONS } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-actions";
 import { Bg3WikiErrorEnum } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki.parser";
 
 // What the user is told when an import fails: the parsing itself is tested
@@ -169,5 +171,95 @@ describe("createPassiveFromWiki", () => {
       passive: { name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" },
     });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("createActionFromWiki", () => {
+  const METEOR_SWARM_URL = "https://bg3.wiki/wiki/Meteor_Swarm";
+  const answer = (body: unknown) => new Response(JSON.stringify(body));
+  const meteorSwarmPage = answer({
+    parse: {
+      title: "Meteor Swarm",
+      wikitext: "{{Feature page\n| level = 9\n}}",
+    },
+  });
+
+  it("says when the page isn't an action", async () => {
+    answerWith({
+      parse: { title: "Darkvision", wikitext: "{{Passive feature page\n}}" },
+    });
+
+    expect(
+      await createActionFromWiki("https://bg3.wiki/wiki/Darkvision"),
+    ).toEqual({ error: Bg3WikiErrorEnum.NO_ACTION });
+  });
+
+  it("copies an action of our list, without reading the actions table", async () => {
+    const fetchSpy = jest.spyOn(global, "fetch").mockResolvedValueOnce(
+      answer({
+        parse: { title: "Misty Step", wikitext: "{{Feature page\n}}" },
+      }),
+    );
+
+    const { action } = await createActionFromWiki(
+      "https://bg3.wiki/wiki/Misty_Step",
+    );
+
+    expect(action).toEqual(
+      BG3_ACTIONS.find(
+        (bg3Action) =>
+          bg3Action.wikiLink === "https://bg3.wiki/wiki/Misty_Step",
+      ),
+    );
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads another action in the actions table, with its icon", async () => {
+    jest
+      .spyOn(global, "fetch")
+      .mockResolvedValueOnce(meteorSwarmPage)
+      .mockResolvedValueOnce(
+        answer([
+          {
+            page: "Meteor Swarm",
+            cost: "action, spell9",
+            "hotbar icon": "Meteor Swarm Unfaded Icon.webp",
+          },
+        ]),
+      )
+      .mockResolvedValueOnce(
+        answer({
+          query: {
+            pages: [
+              {
+                title: "File:Meteor Swarm Unfaded Icon.webp",
+                imageinfo: [{ url: "https://bg3.wiki/w/images/icon.webp" }],
+              },
+            ],
+          },
+        }),
+      );
+
+    expect(await createActionFromWiki(METEOR_SWARM_URL)).toEqual({
+      action: {
+        name: "Meteor Swarm",
+        costs: ["action", "9"],
+        iconUrl: "https://bg3.wiki/w/images/icon.webp",
+        wikiLink: METEOR_SWARM_URL,
+      },
+    });
+  });
+
+  it("says the import failed when the actions table can't be read", async () => {
+    jest
+      .spyOn(global, "fetch")
+      .mockResolvedValueOnce(meteorSwarmPage)
+      .mockResolvedValueOnce(
+        new Response("Too Many Requests", { status: 429 }),
+      );
+
+    expect(await createActionFromWiki(METEOR_SWARM_URL)).toEqual({
+      error: Bg3WikiErrorEnum.FETCH_FAILED,
+    });
   });
 });

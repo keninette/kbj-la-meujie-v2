@@ -5,7 +5,10 @@ import {
   describeActionDetails,
   describeDamage,
   getActionGroup,
+  getActionResource,
   parseActionCost,
+  withActionResource,
+  withActionType,
 } from "@/app/combat-tracker/_lib/combat-action.helper";
 
 // dictionnary.ts uses top-level await, unsupported by Jest's CJS environment.
@@ -22,6 +25,36 @@ describe("getActionGroup", () => {
     ["an action without cost", [], ActionCostKind.ACTION],
   ])("puts %s in its group", (_, costs, group) => {
     expect(getActionGroup({ name: "Moonbeam", costs })).toBe(group);
+  });
+});
+
+describe("withActionType", () => {
+  it.each([
+    ["an action", ["action", "2"], ["bonus", "2"]],
+    ["costs without a type", ["2"], ["bonus", "2"]],
+    ["the movement", ["action", "movement:half"], ["bonus", "movement:half"]],
+  ])("replaces the type of %s, and keeps the rest", (_, costs, expected) => {
+    expect(withActionType(costs, ActionCostKind.BONUS)).toEqual(expected);
+  });
+});
+
+describe("getActionResource", () => {
+  it.each([
+    ["a spell slot", ["action", "2"], "2"],
+    ["a resource used twice", ["action", "layonh:2"], "layonh"],
+    ["no resource", ["bonus", "movement"], undefined],
+  ])("reads %s", (_, costs, expected) => {
+    expect(getActionResource(costs)).toBe(expected);
+  });
+});
+
+describe("withActionResource", () => {
+  it.each([
+    ["adds a resource", ["action"], "2", ["action", "2"]],
+    ["replaces the resource", ["action", "1"], "rage", ["action", "rage"]],
+    ["removes the resource", ["bonus", "layonh:2"], undefined, ["bonus"]],
+  ])("%s, and keeps the rest", (_, costs, resource, expected) => {
+    expect(withActionResource(costs, resource)).toEqual(expected);
   });
 });
 

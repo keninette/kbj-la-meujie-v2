@@ -15,6 +15,9 @@ import {
 } from "./bg3-wiki.parser";
 import { normalizeActionResourceId } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-action-resources";
 
+/** The template every action page starts with */
+export const ACTION_PAGE_TEMPLATE = "Feature page";
+
 /**
  * A "{{Feature box|Moonbeam}}" from a character page: the page of an action
  * the character can use, with optional overrides for this character.

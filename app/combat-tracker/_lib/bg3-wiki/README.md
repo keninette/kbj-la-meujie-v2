@@ -2,20 +2,20 @@
 
 The combat tracker can fill a character from its [bg3.wiki](https://bg3.wiki) page: paste the page URL in the edit form, and the import fills its stats, resources, portrait, passives and actions. The game master then reviews the highlighted fields before saving.
 
-A single passive can also be imported from its page, in the passives of the edit form (see "How a passive import works").
+A single passive or action can also be imported from its page, in the passives or actions of the edit form (see "How a passive import works" and "How an action import works").
 
 This folder holds everything that reads the wiki. The rest of the app only knows `CombatCharacter`, `CombatAction` and `CombatPassive`.
 
 ## Files
 
-| File                                | Role                                                                                                                                                                                                                   |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bg3-wiki.actions.ts`               | **Server action** (`"use server"`): every request to the wiki. bg3.wiki doesn't allow cross-origin requests, so the browser can't call it. Entry points: `createCharacterFromWiki(url)`, `createPassiveFromWiki(url)`. |
-| `bg3-wiki.parser.ts`                | Pure functions reading the character page: URL → title, the `{{Infobox creature}}` fields, abilities, saving throws, resources, portrait candidates, wiki links.                                                       |
-| `bg3-wiki-combat-actions.parser.ts` | Pure functions reading the actions: the feature boxes of the page, the rows of the `actions` and `weapons` Cargo tables, costs, damages, descriptions.                                                                 |
-| `bg3-wiki-passives.parser.ts`       | Pure functions turning the infobox's passives and resistances, or a passive's own page, into `CombatPassive`s.                                                                                                         |
-| `bg3-wiki.images.ts`                | The wiki host and image path. Shared with `next.config.ts` (allowed image host), so **it keeps relative imports only**.                                                                                                |
-| `merge-wiki-character.ts`           | Merges an imported character into the edited one, and lists the fields that changed, so the form can highlight them. Combat state (initiative, conditions, death saves…) is never touched.                             |
+| File                                | Role                                                                                                                                                                                                                                                |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bg3-wiki.actions.ts`               | **Server action** (`"use server"`): every request to the wiki. bg3.wiki doesn't allow cross-origin requests, so the browser can't call it. Entry points: `createCharacterFromWiki(url)`, `createPassiveFromWiki(url)`, `createActionFromWiki(url)`. |
+| `bg3-wiki.parser.ts`                | Pure functions reading the character page: URL → title, the `{{Infobox creature}}` fields, abilities, saving throws, resources, portrait candidates, wiki links.                                                                                    |
+| `bg3-wiki-combat-actions.parser.ts` | Pure functions reading the actions: the feature boxes of the page, the rows of the `actions` and `weapons` Cargo tables, costs, damages, descriptions.                                                                                              |
+| `bg3-wiki-passives.parser.ts`       | Pure functions turning the infobox's passives and resistances, or a passive's own page, into `CombatPassive`s.                                                                                                                                      |
+| `bg3-wiki.images.ts`                | The wiki host and image path. Shared with `next.config.ts` (allowed image host), so **it keeps relative imports only**.                                                                                                                             |
+| `merge-wiki-character.ts`           | Merges an imported character into the edited one, and lists the fields that changed, so the form can highlight them. Combat state (initiative, conditions, death saves…) is never touched.                                                          |
 
 Our Baldur's Gate 3 data, read from the wiki once:
 
@@ -33,7 +33,7 @@ Translations are in `app/_dictionaries/fr/`: `dnd-conditions.fr.json`, `dnd-acti
 1. **The page.** `action=parse&prop=wikitext` on the MediaWiki API, following redirects.
 2. **The fight subpage.** Bosses keep their fight stats and actions on a "/Combat" subpage (`{{Main|Minthara/Combat}}`). When there's one, its infobox is merged over the main one, and its actions win.
 3. **The infobox.** `{{Infobox creature}}` gives HP, AC, abilities, movement, level, resources and passives. Fields can exist per difficulty (`h hp`, `t hp`, `hp`): we take Honour, then Tactician, then the plain field.
-4. **The actions**, in four steps (`fetchActions`):
+4. **The actions**, in four steps (`fetchActions`, then `fetchBoxActions` for the last two):
    1. **Feature boxes.** We list the `{{Feature box|…}}` and `{{Reaction box|…}}` of the "Attacks and actions" section (or of the whole page if it has none), with their `item=`, `cost=` and `recharge=` overrides.
    2. **Redirects.** We resolve each box's page title (`Firebolt` → `Fire Bolt`), since the Cargo tables only know the real titles.
    3. **The `actions` table.** We read its rows through `Special:CargoExport` (see below): costs, damages, save, concentration, description, icon.
@@ -56,6 +56,19 @@ In the passives of the edit form, "Importer un passif depuis le wiki" opens the 
 Only the API is used: no Cargo request, so no rate limit (see the troubleshooting).
 
 **Already in the list.** The form's list offers our 200 passives, plus every passive the game master added by hand or from the wiki (kept in the local storage, `loadCustomFeatures`). An imported passive already there (same id, or same wiki page: `isSameFeature`) doesn't fill the fields: a dialog shows its chip, with a button to add it to the character, unless the character already has it.
+
+## How an action import works
+
+In the actions of the edit form, "Importer une action depuis le wiki" works like the passive import: a new action fills the form's action fields to be checked, and joins the actions list of the form once added.
+
+1. **The page,** like a character's, following redirects: its title is the actual page, the one the Cargo table knows.
+2. **The template.** Every action page starts with `{{Feature page|…}}` (`ACTION_PAGE_TEMPLATE`). Without it, the error is "noAction". A passive page (`{{Passive feature page}}`) isn't one.
+3. **An action of our list** (same wiki link) is copied whole from `bg3-actions.ts`: no other request.
+4. **Another action** is read in the `actions` table, then gets its icon, like a character's actions (`fetchBoxActions`, with a box holding only the page, so no item). Its texts stay in English.
+
+**What may fail:** unlike a character's actions, the Cargo request makes the import fail when it's refused ("fetchFailed", often a 429: see the rate limits). Only actions outside our list depend on it. We don't use the fields of the action page: they write the damage differently (`2d4 + Dexterity mod`), so an action read in the table is the same as one from a character or our list.
+
+**Already in the list.** As for passives: an imported action already in the form's list (our 319 actions, plus the ones added by hand or from the wiki) opens a dialog instead of filling the fields. Two actions are the same one by wiki page, else name, **and** item: a "Main Hand Attack" with a dagger isn't the plain one of our list (`ACTION_FEATURE.getKey`).
 
 ### Cargo tables
 

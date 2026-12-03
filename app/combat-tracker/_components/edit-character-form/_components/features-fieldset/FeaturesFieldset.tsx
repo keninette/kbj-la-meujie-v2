@@ -37,6 +37,11 @@ type FeaturesFieldsetProps<T extends Feature> = {
   onChange: (features: T[]) => void;
   /** The chip of a feature, with a remove button when onRemove is given */
   renderChip: (feature: T, onRemove?: () => void) => ReactNode;
+  /** The kind's own fields for a feature being added, e.g. an action's costs */
+  renderDetailFields?: (
+    details: Partial<T>,
+    onChange: (details: Partial<T>) => void,
+  ) => ReactNode;
   titleIcon: string;
   isHighlighted?: boolean;
 };
@@ -70,6 +75,7 @@ const FeaturesFieldset = <T extends Feature>({
   features,
   onChange,
   renderChip,
+  renderDetailFields,
   titleIcon,
   isHighlighted,
 }: FeaturesFieldsetProps<T>) => {
@@ -182,6 +188,13 @@ const FeaturesFieldset = <T extends Feature>({
           data-testid={`${kind.id}Name`}
         />
       </FieldsetRow>
+      {renderDetailFields && (
+        <FieldsetRow>
+          {renderDetailFields(draft.details, (details) =>
+            setDraft({ ...draft, details }),
+          )}
+        </FieldsetRow>
+      )}
       <FieldsetRow>
         <TextInput
           id={`${kind.id}Description`}

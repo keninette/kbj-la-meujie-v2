@@ -28,10 +28,12 @@ import CombatFieldset from "./_components/CombatFieldset";
 import AbilitiesFieldset from "./_components/AbilitiesFieldset";
 import ActionResourcesFieldset from "./_components/ActionResourcesFieldset";
 import TextListFieldset from "./_components/TextListFieldset";
-import ActionsFieldset from "./_components/ActionsFieldset";
 import FeaturesFieldset from "./_components/features-fieldset/FeaturesFieldset";
 import PassiveChip from "@/app/combat-tracker/_components/passive-chip/PassiveChip";
 import { PASSIVE_FEATURE } from "@/app/combat-tracker/_lib/passive-feature.config";
+import ActionChip from "@/app/combat-tracker/_components/action-chip/ActionChip";
+import { ACTION_FEATURE } from "@/app/combat-tracker/_lib/action-feature.config";
+import ActionCostInputs from "./_components/action-cost-inputs/ActionCostInputs";
 import ConditionsFieldset from "./_components/conditions-fieldset/ConditionsFieldset";
 import { createId } from "@/app/combat-tracker/_lib/create-id";
 import { getInitiativeBonus } from "@/app/combat-tracker/_lib/ability.helper";
@@ -359,9 +361,21 @@ const EditCharacterForm = ({
           titleIcon="book-open"
           isHighlighted={highlightedFields.includes("passives")}
         />
-        <ActionsFieldset
-          actions={character?.actions ?? []}
+        <FeaturesFieldset
+          kind={ACTION_FEATURE}
+          features={character?.actions ?? []}
           onChange={(actions) => updateCharacter({ actions }, "actions")}
+          renderChip={(action, onRemove) => (
+            <ActionChip action={action} onRemove={onRemove} />
+          )}
+          renderDetailFields={(details, onChange) => (
+            <ActionCostInputs
+              costs={details.costs ?? []}
+              actionResources={character?.actionResourcesLeft ?? {}}
+              onChange={(costs) => onChange({ ...details, costs })}
+            />
+          )}
+          titleIcon="hand-fist"
           isHighlighted={highlightedFields.includes("actions")}
         />
         <TextListFieldset

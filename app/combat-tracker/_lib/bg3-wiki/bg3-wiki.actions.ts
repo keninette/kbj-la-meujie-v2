@@ -8,6 +8,7 @@ import {
   Bg3WikiError,
   Bg3WikiErrorEnum,
   buildCharacterFromInfobox,
+  buildWikiLink,
   extractPageTitleFromUrl,
   getImageFileCandidates,
   getInfoboxList,
@@ -19,9 +20,11 @@ import {
 } from "./bg3-wiki.parser";
 import {
   ACTION_FIELDS,
+  ACTION_PAGE_TEMPLATE,
   buildCombatActions,
   buildPagesWhere,
   extractFeatureBoxes,
+  FeatureBox,
   findCombatSubpage,
   findWeaponItems,
   getActionIconFile,
@@ -30,6 +33,7 @@ import {
   WikiActionRow,
   WikiWeaponRow,
 } from "./bg3-wiki-combat-actions.parser";
+import { BG3_ACTIONS } from "./bg3-actions";
 import {
   buildPassiveFromPage,
   buildPassives,
@@ -66,6 +70,10 @@ export type CreateCharacterFromWikiResult =
 export type CreatePassiveFromWikiResult =
   | { passive: CombatPassive; error?: never }
   | { passive?: never; error: Bg3WikiErrorEnum };
+
+export type CreateActionFromWikiResult =
+  | { action: CombatAction; error?: never }
+  | { action?: never; error: Bg3WikiErrorEnum };
 
 const USER_AGENT = "kbj-la-meujie-combat-tracker";
 
@@ -299,10 +307,39 @@ const fetchWeapons = async (items: string[]): Promise<WikiWeaponRow[]> => {
 };
 
 /**
- * Actions listed on the first page having some ("Attacks and actions"),
- * with their details from the actions table, and the damage of the weapons
- * they're made with (the character's abilities choose the one of a finesse
- * weapon).
+ * The actions of feature boxes holding actual pages (not redirects: the
+ * actions table doesn't know them), with their details from the actions
+ * table, and the damage of the weapons they're made with (the character's
+ * abilities choose the one of a finesse weapon).
+ * Throws when the actions table can't be read.
+ */
+const fetchBoxActions = async (
+  boxes: FeatureBox[],
+  abilities: Partial<Record<AbilityEnum, number>>,
+): Promise<CombatAction[]> => {
+  const where = buildPagesWhere(boxes.map((box) => box.page));
+  if (!where) {
+    return [];
+  }
+
+  const rows = await callCargoExport<WikiActionRow[]>({
+    tables: "actions",
+    fields: ACTION_FIELDS,
+    where,
+    limit: "500",
+  });
+  const [iconUrls, weapons] = await Promise.all([
+    findImageUrls(
+      rows.map(getActionIconFile).filter((file): file is string => !!file),
+    ),
+    fetchWeapons(findWeaponItems(boxes, rows)),
+  ]);
+
+  return buildCombatActions(boxes, rows, { iconUrls, weapons, abilities });
+};
+
+/**
+ * Actions listed on the first page having some ("Attacks and actions").
  * Never throws: the character is still imported without its actions.
  */
 const fetchActions = async (
@@ -315,7 +352,6 @@ const fetchActions = async (
     if (!listedBoxes.length) {
       return [];
     }
-    // The actions table only knows the actual pages, not their redirects
     const pages = await resolveRedirects(listedBoxes.map((box) => box.page));
     const boxes = uniqueFeatureBoxes(
       listedBoxes.map((box) => ({
@@ -323,25 +359,7 @@ const fetchActions = async (
         page: pages.get(box.page) ?? box.page,
       })),
     );
-    const where = buildPagesWhere(boxes.map((box) => box.page));
-    if (!where) {
-      return [];
-    }
-
-    const rows = await callCargoExport<WikiActionRow[]>({
-      tables: "actions",
-      fields: ACTION_FIELDS,
-      where,
-      limit: "500",
-    });
-    const [iconUrls, weapons] = await Promise.all([
-      findImageUrls(
-        rows.map(getActionIconFile).filter((file): file is string => !!file),
-      ),
-      fetchWeapons(findWeaponItems(boxes, rows)),
-    ]);
-
-    return buildCombatActions(boxes, rows, { iconUrls, weapons, abilities });
+    return await fetchBoxActions(boxes, abilities);
   } catch (error) {
     console.error(error);
     return [];
@@ -443,6 +461,39 @@ export const createPassiveFromWiki = async (
         ? await findImageUrl([toFileTitle(fields.icon)])
         : undefined;
     return { passive: iconUrl ? { ...passive, iconUrl } : passive };
+  } catch (error) {
+    return { error: toErrorCode(error) };
+  }
+};
+
+/**
+ * The action of a wiki page. Runs on the server, like
+ * createCharacterFromWiki. One of our list is copied from it; another one is
+ * read in the actions table, like a character's.
+ */
+export const createActionFromWiki = async (
+  url: string,
+): Promise<CreateActionFromWikiResult> => {
+  try {
+    // The page title, with its redirect followed: the actions table's page
+    const { wikitext, title } = await fetchWikiPageByTitle(
+      extractPageTitleFromUrl(url),
+    );
+    if (!parseTemplate(wikitext, ACTION_PAGE_TEMPLATE)) {
+      throw new Bg3WikiError(Bg3WikiErrorEnum.NO_ACTION);
+    }
+
+    const wikiLink = buildWikiLink(title);
+    const bg3Action = BG3_ACTIONS.find(
+      (action) => action.wikiLink === wikiLink,
+    );
+    const [action] = bg3Action
+      ? [bg3Action]
+      : await fetchBoxActions([{ page: title }], {});
+    if (!action) {
+      throw new Bg3WikiError(Bg3WikiErrorEnum.NO_ACTION);
+    }
+    return { action };
   } catch (error) {
     return { error: toErrorCode(error) };
   }
