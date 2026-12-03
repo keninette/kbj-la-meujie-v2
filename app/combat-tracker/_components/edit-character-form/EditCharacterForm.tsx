@@ -119,7 +119,14 @@ const EditCharacterForm = ({
     hasMissingFetchedData: boolean,
   ) => {
     const current = character ?? createEmptyCharacter();
-    const merged = mergeWikiCharacter(current, fetched, overrideFields);
+    // Some actions are missing: they only fill the character's if it has none
+    const merged = mergeWikiCharacter(
+      current,
+      fetched,
+      hasMissingFetchedData
+        ? overrideFields.filter((field) => field !== "actions")
+        : overrideFields,
+    );
     const updatedFields = listUpdatedFields(current, merged);
 
     setCharacter(

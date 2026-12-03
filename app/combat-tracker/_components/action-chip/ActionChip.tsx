@@ -86,7 +86,10 @@ const ActionChip = ({
         ))
       }
       tooltip={
-        (action.item || french.description || action.wikiLink) && (
+        (title !== action.name ||
+          action.item ||
+          french.description ||
+          action.wikiLink) && (
           <TranslatedTooltip
             title={tooltipTitle}
             descriptions={{

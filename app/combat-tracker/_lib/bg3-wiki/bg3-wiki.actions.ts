@@ -314,6 +314,12 @@ const fetchWeapons = async (
   }
 };
 
+type FetchedActions = {
+  actions: CombatAction[];
+  /** Some actions or weapon damages couldn't be read */
+  hasMissingData?: boolean;
+};
+
 /**
  * Our copy of a box's action (bg3-actions.ts), when the box doesn't change it
  * (no item, cost or recharge): it needs no request, while the actions table
@@ -330,12 +336,6 @@ const findCopy = (box: FeatureBox): CombatAction | undefined =>
  * weapon).
  * Throws when the actions table can't be read.
  */
-type FetchedActions = {
-  actions: CombatAction[];
-  /** Some actions or weapon damages couldn't be read */
-  hasMissingData?: boolean;
-};
-
 const fetchBoxActions = async (
   boxes: FeatureBox[],
   abilities: Partial<Record<AbilityEnum, number>>,
@@ -387,9 +387,12 @@ const fetchActions = async (
   if (!listedBoxes.length) {
     return { actions: [] };
   }
+  // With their actual pages once the redirects are read ("Firebolt" ->
+  // "Fire Bolt"), for our copies too
+  let boxes = listedBoxes;
   try {
     const pages = await resolveRedirects(listedBoxes.map((box) => box.page));
-    const boxes = uniqueFeatureBoxes(
+    boxes = uniqueFeatureBoxes(
       listedBoxes.map((box) => ({
         ...box,
         page: pages.get(box.page) ?? box.page,
@@ -398,8 +401,8 @@ const fetchActions = async (
     return await fetchBoxActions(boxes, abilities);
   } catch (error) {
     console.error(error);
-    const actions = listedBoxes.flatMap((box) => findCopy(box) ?? []);
-    return { actions, hasMissingData: actions.length < listedBoxes.length };
+    const actions = boxes.flatMap((box) => findCopy(box) ?? []);
+    return { actions, hasMissingData: actions.length < boxes.length };
   }
 };
 

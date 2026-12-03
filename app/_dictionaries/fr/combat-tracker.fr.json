@@ -38,7 +38,7 @@
   "form.importFromWiki": "Importer depuis le wiki",
   "form.importedFields": "Mis à jour depuis le wiki",
   "form.noImportedFields": "L'import n'a modifié aucun champ.",
-  "form.missingData": "ERR 429 WIKI (trop de demandes) : réessayer plus tard.",
+  "form.missingData": "WIKI ERROR : réessayer plus tard.",
   "form.npc": "PNJ",
   "form.attitude": "Attitude",
   "attitude.unknown": "Non précisée",

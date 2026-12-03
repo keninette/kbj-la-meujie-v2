@@ -166,6 +166,36 @@ describe("createCharacterFromWiki actions", () => {
     expect(hasMissingData).toBe(true);
   });
 
+  it("keeps the copy of an action written by a redirect when the actions table is refused", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    const fetchSpy = answerWiki(
+      "{{Infobox creature\n}}\n{{Feature box|Main Hand Attack|item=Dagger}}\n{{Feature box|Mistystep}}",
+    );
+    const answerPage = fetchSpy.getMockImplementation()!;
+    fetchSpy.mockImplementation(async (input, init) => {
+      const url = new URL(String(input));
+      if (url.searchParams.get("title") === "Special:CargoExport") {
+        return new Response("Too Many Requests", { status: 429 });
+      }
+      // The redirects of the boxes' pages
+      if (url.searchParams.get("titles")?.includes("Mistystep")) {
+        return new Response(
+          JSON.stringify({
+            query: {
+              redirects: [{ from: "Mistystep", to: "Misty Step" }],
+              pages: [{ title: "Misty Step" }],
+            },
+          }),
+        );
+      }
+      return answerPage(input, init);
+    });
+
+    const { character } = await createCharacterFromWiki(KAGHA_URL);
+
+    expect(character?.actions).toEqual([mistyStep]);
+  });
+
   it("keeps an attack without its weapon's damage when the weapons table is refused, and tells it", async () => {
     jest.spyOn(console, "error").mockImplementation(() => {});
     const fetchSpy = answerWiki(

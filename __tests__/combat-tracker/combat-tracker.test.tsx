@@ -526,6 +526,30 @@ describe("EditCharacterForm import from wiki", () => {
       "form.missingData",
     );
   });
+
+  it("keeps the character's actions when the wiki couldn't give them all, even to replace them", async () => {
+    const ownActions = [
+      { name: "Moonbeam", costs: ["action", "2"] },
+      { name: "Misty Step", costs: ["bonus", "2"] },
+    ];
+    mockedCreateFromWiki.mockResolvedValue({
+      character: { ...kaghaFromWiki, actions: [{ name: "Dash", costs: [] }] },
+      hasMissingData: true,
+    });
+    const onSubmit = jest.fn();
+    render(
+      <EditCharacterForm
+        {...drawerProps}
+        initialCharacter={buildCharacter({ actions: ownActions })}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    await runImport(true);
+    fireEvent.submit(screen.getByTestId("edit-character-form"));
+
+    expect(onSubmit.mock.calls[0][0].actions).toEqual(ownActions);
+  });
 });
 
 describe("EditCharacterForm NPC attitude", () => {
@@ -1344,6 +1368,20 @@ describe("CharacterStats action tooltip and short description", () => {
     expect(within(tooltip).getByTestId("wiki-link")).toHaveAttribute(
       "href",
       "https://bg3.wiki/wiki/Bone_Chill_Aura",
+    );
+  });
+
+  it("shows the name of an action named after its resource in its tooltip, even with nothing else", async () => {
+    renderStats(
+      buildCharacter({
+        actions: [{ name: "Wild Shape: Bear", costs: ["bonus", "wldshp"] }],
+      }),
+    );
+
+    fireEvent.mouseOver(screen.getByTestId("action-chip"));
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Wild Shape: Bear",
     );
   });
 
