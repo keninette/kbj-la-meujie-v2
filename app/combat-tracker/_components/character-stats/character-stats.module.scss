@@ -1,15 +1,25 @@
 @use "../../../variables.sys.scss";
 
-$frame-svg: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><g id='c'><path d='M17 7C22 3 28 3 33 8M7 17C3 22 3 28 8 33' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/><path d='M33 8C31 3 26 2 23 3C25 7 29 9 33 8ZM8 33C3 31 2 26 3 23C7 25 9 29 8 33Z'/></g><g id='m'><path d='M50 0L54.5 4.5L50 9L45.5 4.5ZM45.5 4.5C41 1 36 1 33 4.5C36 8 41 8 45.5 4.5ZM54.5 4.5C59 1 64 1 67 4.5C64 8 59 8 54.5 4.5Z'/></g></defs><rect x='4.5' y='4.5' width='91' height='91' fill='none' stroke='black' stroke-width='1.8'/><rect x='8.5' y='8.5' width='83' height='83' fill='none' stroke='black' stroke-width='2.6'/><use href='%23c'/><use href='%23c' transform='rotate(90 50 50)'/><use href='%23c' transform='rotate(180 50 50)'/><use href='%23c' transform='rotate(270 50 50)'/><use href='%23m'/><use href='%23m' transform='rotate(90 50 50)'/><use href='%23m' transform='rotate(180 50 50)'/><use href='%23m' transform='rotate(270 50 50)'/></svg>";
-
 .character-stats {
-  display: grid;
+  display: flex;
   flex: 1;
-  align-content: start;
+  flex-direction: column;
   gap: var(--spacing-padding--text);
   box-sizing: border-box;
   min-height: 0;
-  overflow-y: auto;
+
+  /* Under the identity, which stays visible: only this part scrolls */
+  &__content {
+    display: grid;
+    flex: 1;
+    align-content: start;
+    gap: var(--spacing-padding--text);
+    min-height: 0;
+    overflow-y: auto;
+    /* Fades out under the header, but not when scrolled to the top */
+    padding-top: 12px;
+    mask-image: linear-gradient(to bottom, transparent, black 12px);
+  }
 
   &--disabled-like {
     opacity: var(--opacity--disabled);
@@ -22,24 +32,20 @@ $frame-svg: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox=
     margin: 0 0 var(--spacing-panel) 0;
   }
 
+  /* The buttons' gradient border, a white gap, then the picture */
   &__picture-frame {
     display: inline-flex;
     flex-shrink: 0;
-    padding: var(--spacing-padding--text);
-    position: relative;
+    padding: 3px;
 
-    filter: var(--shadow--picture-frame);
-
-    &::after {
-      content: "";
-      inset: 0;
-      pointer-events: none;
-      position: absolute;
-
-      background: var(--background-button--fab);
-      -webkit-mask: url($frame-svg) center / 100% 100% no-repeat;
-      mask: url($frame-svg) center / 100% 100% no-repeat;
-    }
+    background-image:
+      linear-gradient(var(--color-surface--card), var(--color-surface--card)),
+      var(--border-button--secondary);
+    background-clip: padding-box, border-box;
+    background-origin: border-box;
+    border: 2px solid transparent;
+    border-radius: var(--radius--panel);
+    box-shadow: var(--shadow--picture-frame);
   }
 
   &__header {
@@ -213,6 +219,7 @@ $frame-svg: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox=
     height: 75px;
 
     background-color: var(--color-surface--card);
+    border-radius: 7px;
     color: var(--color-link);
     font-size: var(--font-size--section-title);
   }
@@ -236,5 +243,7 @@ $frame-svg: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox=
     width: 75px;
     height: 75px;
     object-fit: cover;
+
+    border-radius: 7px;
   }
 }
