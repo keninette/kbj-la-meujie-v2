@@ -21,6 +21,7 @@ import {
   conditionFromDraft,
   EMPTY_CONDITION_DRAFT,
 } from "@/app/combat-tracker/_lib/combat-condition.helper";
+import { getActionResourceName } from "@/app/combat-tracker/_lib/action-resource.helper";
 import styles from "./combat-action-form.module.scss";
 
 type CombatActionFormProps = {
@@ -34,7 +35,7 @@ type CombatActionFormProps = {
   onHistoryEdited: (historyEntry: string[]) => void;
   currentTurn?: number;
   /** The action played, clicked in the character's actions: pre-fills its fieldset */
-  action?: CombatAction;
+  playedAction?: CombatAction;
 };
 
 type PendingHistoryEntry = {
@@ -59,11 +60,14 @@ const CombatActionForm = ({
   onCharactersChange,
   onHistoryEdited,
   currentTurn,
-  action,
+  playedAction,
 }: CombatActionFormProps) => {
   const formId = useId();
   const dyingCharacters = characters.filter((character) => character.isDying);
   const deadCharacters = characters.filter((character) => character.isDead);
+  const spellUsed =
+    playedAction &&
+    spellUsedFromAction(playedAction, selectedCharacter.actionResourcesLeft);
   const formMethods = useForm<CombatActionFormValues>({
     defaultValues: {
       attackTargetId: "",
@@ -73,8 +77,7 @@ const CombatActionForm = ({
       spellUsedName: "",
       spellUsedLevel: null,
       spellUsedAmount: 1,
-      ...(action &&
-        spellUsedFromAction(action, selectedCharacter.actionResourcesLeft)),
+      ...spellUsed,
       inflictedConditionTargetId: "",
       inflictedCondition: EMPTY_CONDITION_DRAFT,
       reviveTargetId: "",
@@ -139,7 +142,11 @@ const CombatActionForm = ({
   };
 
   const addSpellUsedHistoryEntry = () => {
-    const { spellUsedName, spellUsedLevel } = getValues();
+    const { spellUsedName, spellUsedLevel, spellUsedAmount } = getValues();
+    const resource =
+      spellUsedLevel !== null
+        ? `${getActionResourceName(spellUsedLevel)}${spellUsedAmount > 1 ? ` ×${spellUsedAmount}` : ""}`
+        : undefined;
     const translationKey = spellUsedName
       ? spellUsedLevel !== null
         ? "history.spell"
@@ -153,7 +160,7 @@ const CombatActionForm = ({
       translate(translationKey, "combatTracker", {
         character: selectedCharacter.name,
         ...(spellUsedName ? { spell: spellUsedName } : {}),
-        ...(spellUsedLevel !== null ? { level: spellUsedLevel } : {}),
+        ...(resource ? { resource } : {}),
       }),
     );
   };
@@ -295,6 +302,7 @@ const CombatActionForm = ({
           />
           <SpellFieldset
             selectedCharacter={selectedCharacter}
+            spellUsed={spellUsed ?? undefined}
             disabled={disabledActions.spell}
             onAddHistory={addSpellUsedHistoryEntry}
           />

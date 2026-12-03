@@ -10,8 +10,10 @@ import {
   ActionCostKind,
   parseActionCost,
 } from "@/app/combat-tracker/_lib/combat-action.helper";
-import { findBg3ActionResource } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-action-resources";
-import { ActionResourceTypeEnum } from "@/app/_lib/enums/action-resource-type.enum";
+import {
+  getSpellSlotsFrom,
+  isSpellSlot,
+} from "@/app/combat-tracker/_lib/action-resource.helper";
 import { getWikiText } from "@/app/combat-tracker/_lib/wiki-text.helper";
 
 export type CombatActionFormValues = {
@@ -142,6 +144,7 @@ export const resetRevivedCharacter = (
  * resource it spends when the character has enough uses left of it. A spell
  * takes the lowest slot of its level or higher that has. Nothing for an
  * action that is no spell and spends no resource, e.g. a weapon attack.
+ * Only its first resource: our actions don't spend two.
  */
 export const spellUsedFromAction = (
   action: CombatAction,
@@ -158,24 +161,15 @@ export const spellUsedFromAction = (
   }
 
   const amount = cost?.amount ?? 1;
-  const hasEnough = (id: string) => (actionResourcesLeft[id] ?? 0) >= amount;
-  const isSpellSlot =
-    cost?.resource &&
-    findBg3ActionResource(cost.resource)?.type ===
-      ActionResourceTypeEnum.SPELL_SLOT;
-  const resource = isSpellSlot
-    ? Object.keys(actionResourcesLeft)
-        .filter(
-          (id) =>
-            findBg3ActionResource(id)?.type ===
-              ActionResourceTypeEnum.SPELL_SLOT &&
-            Number(id) >= Number(cost.resource) &&
-            hasEnough(id),
-        )
-        .sort((a, b) => Number(a) - Number(b))[0]
-    : cost?.resource && hasEnough(cost.resource)
-      ? cost.resource
-      : undefined;
+  const resource = !cost?.resource
+    ? undefined
+    : isSpellSlot(cost.resource)
+      ? getSpellSlotsFrom(cost.resource, actionResourcesLeft).find(
+          ([, left]) => left >= amount,
+        )?.[0]
+      : (actionResourcesLeft[cost.resource] ?? 0) >= amount
+        ? cost.resource
+        : undefined;
 
   return {
     spellUsedName: getWikiText(action, "fr").name,

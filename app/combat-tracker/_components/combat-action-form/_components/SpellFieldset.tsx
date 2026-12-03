@@ -14,12 +14,18 @@ import { getActionResourceName } from "@/app/combat-tracker/_lib/action-resource
 
 type SpellFieldsetProps = {
   selectedCharacter: CombatCharacter;
+  /** Pre-filled from the action played: its amount goes with its resource */
+  spellUsed?: Pick<
+    CombatActionFormValues,
+    "spellUsedLevel" | "spellUsedAmount"
+  >;
   disabled: boolean;
   onAddHistory: () => void;
 };
 
 const SpellFieldset = ({
   selectedCharacter,
+  spellUsed,
   disabled,
   onAddHistory,
 }: SpellFieldsetProps) => {
@@ -40,8 +46,13 @@ const SpellFieldset = ({
             label={translate("form.nameOrLevel", "combatTracker")}
             {...register("spellUsedLevel", {
               setValueAs: (value) => (value === "" ? null : String(value)),
-              // The amount pre-filled from an action is for its own resource
-              onChange: () => setValue("spellUsedAmount", 1),
+              onChange: (event) =>
+                setValue(
+                  "spellUsedAmount",
+                  spellUsed && event.target.value === spellUsed.spellUsedLevel
+                    ? spellUsed.spellUsedAmount
+                    : 1,
+                ),
             })}
           >
             <option value="">

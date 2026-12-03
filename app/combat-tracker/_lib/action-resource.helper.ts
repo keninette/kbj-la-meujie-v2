@@ -44,8 +44,20 @@ export const splitResourceVariant = (
     : undefined;
 };
 
-const isSpellSlot = (id: string): boolean =>
+export const isSpellSlot = (id: string): boolean =>
   findBg3ActionResource(id)?.type === ActionResourceTypeEnum.SPELL_SLOT;
+
+/**
+ * The slots a spell of this level can use, lowest first: its level or higher
+ * (it can be upcast), with their uses left
+ */
+export const getSpellSlotsFrom = (
+  level: string,
+  actionResourcesLeft: Record<string, number>,
+): [string, number][] =>
+  Object.entries(actionResourcesLeft)
+    .filter(([id]) => isSpellSlot(id) && Number(id) >= Number(level))
+    .sort(([a], [b]) => Number(a) - Number(b));
 
 /**
  * Whether the character has enough uses left of the resources an action
@@ -62,9 +74,7 @@ export const hasEnoughResources = (
       return true;
     }
     if (isSpellSlot(resource)) {
-      const slots = Object.entries(actionResourcesLeft).filter(
-        ([id]) => isSpellSlot(id) && Number(id) >= Number(resource),
-      );
+      const slots = getSpellSlotsFrom(resource, actionResourcesLeft);
       return slots.length === 0 || slots.some(([, left]) => left >= amount);
     }
     const left = actionResourcesLeft[resource];

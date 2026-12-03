@@ -117,8 +117,7 @@ const CharacterStats = ({
         <IdentitySection
           character={selectedCharacter}
           nameId={nameId}
-          isCombatOngoing={isCombatOngoing}
-          onPlay={() => openDrawer()}
+          onPlay={canPlay ? () => openDrawer() : undefined}
           onEdit={onEdit}
           onDeactivate={onDeactivate}
         />
@@ -162,7 +161,7 @@ const CharacterStats = ({
         }}
         onHistoryEdited={onHistoryEdited}
         currentTurn={currentTurn}
-        action={playedAction}
+        playedAction={playedAction}
       />
     </>
   );

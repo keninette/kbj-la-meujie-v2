@@ -39,7 +39,8 @@ const DetailedChip = ({
   onClick,
   "data-testid": dataTestId,
 }: DetailedChipProps) => {
-  const isClickable = Boolean(onClick) && !isDisabled;
+  // A button can't hold the delete button
+  const isClickable = Boolean(onClick) && !isDisabled && !deleteAction;
   const Root = isClickable ? "button" : "span";
   const chip = (
     <Root

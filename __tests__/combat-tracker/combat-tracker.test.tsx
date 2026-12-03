@@ -2132,6 +2132,29 @@ describe("CharacterStats playing an action", () => {
     );
   });
 
+  it("spends the uses of the action's resource after picking another one and back", async () => {
+    const onCharactersChange = renderStats(
+      buildCharacter({
+        actions: [{ name: "Lay on Hands", costs: ["action", "layonh:2"] }],
+        actionResourcesLeft: { layonh: 3, rage: 1 },
+      }),
+    );
+
+    fireEvent.click(screen.getByTestId("action-chip"));
+    const resource = screen.getByLabelText("form.nameOrLevel");
+    fireEvent.change(resource, { target: { value: "rage" } });
+    fireEvent.change(resource, { target: { value: "layonh" } });
+    fireEvent.click(screen.getByRole("button", { name: "form.save" }));
+
+    await waitFor(() =>
+      expect(onCharactersChange).toHaveBeenCalledWith([
+        expect.objectContaining({
+          actionResourcesLeft: { layonh: 1, rage: 1 },
+        }),
+      ]),
+    );
+  });
+
   it.each([
     { case: "outside of a combat", isCombatOngoing: false, left: { "2": 1 } },
     { case: "without the resources", isCombatOngoing: true, left: { "2": 0 } },
