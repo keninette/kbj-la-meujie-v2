@@ -457,7 +457,7 @@ export const createPassiveFromWiki = async (
     const passive = buildPassiveFromPage(title, fields);
     // A passive of our list already has its icon
     const iconUrl =
-      !passive.bg3PassiveId && fields.icon
+      !passive.iconUrl && fields.icon
         ? await findImageUrl([toFileTitle(fields.icon)])
         : undefined;
     return { passive: iconUrl ? { ...passive, iconUrl } : passive };

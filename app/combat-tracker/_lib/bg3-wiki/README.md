@@ -50,12 +50,12 @@ In the passives of the edit form, "Importer un passif depuis le wiki" opens the 
 
 1. **The page,** like a character's (`action=parse&prop=wikitext`, following redirects).
 2. **The template.** Every passive page starts with `{{Passive feature page|…}}` (`parseTemplate`, the same reading as the infobox). Without it, the error is "noPassive".
-3. **A passive of our list** (matched by its page title, like the infobox's passives) only keeps its id, so it gets our French texts and icon.
+3. **A passive of our list** (matched by its page title, like the infobox's passives) is copied whole from `bg3-passives.ts`, with its icon: no other request.
 4. **Another passive** gets the page title as name, its `description` (or its `brief` when it has none), its wiki link, and the URL of its `icon` file. The icon request never makes the import fail. Its texts stay in English: there's no translation for it.
 
 Only the API is used: no Cargo request, so no rate limit (see the troubleshooting).
 
-**Already in the list.** The form's list offers our 200 passives, plus every passive the game master added by hand or from the wiki (kept in the local storage, `loadCustomFeatures`). An imported passive already there (same id, or same wiki page: `isSameFeature`) doesn't fill the fields: a dialog shows its chip, with a button to add it to the character, unless the character already has it.
+**Already in the list.** The form's list offers our 200 passives, plus every passive the game master added by hand or from the wiki (kept in the local storage, `loadCustomFeatures`). An imported passive already there (same wiki page, else same name: `isSameFeature`) doesn't fill the fields: a dialog shows its chip, with a button to add it to the character, unless the character already has it.
 
 ## How an action import works
 
@@ -96,19 +96,19 @@ We read them with `index.php?title=Special:CargoExport&format=json&tables=…&fi
 
 ### Passives and resistances
 
-**Passives** are stored like conditions: a passive of our list keeps only its name and `bg3PassiveId`, and `PassiveChip` reads its icon, description and link from `bg3-passives.ts` (French texts with `getPassiveText`). This avoids a `passives` Cargo request at each import, often refused by the rate limit (see the troubleshooting).
+**Passives** are stored like actions: a passive of our list is a full copy of the one in `bg3-passives.ts` (name, description, icon, link), and gets its French texts from its wiki page (`getPassiveText`, through `getWikiText`). Reading the list avoids a `passives` Cargo request at each import, often refused by the rate limit (see the troubleshooting).
 
 - **Matching.** The infobox lists page names (the wiki's own infobox needs exact names too). `buildPassives` turns the name into our id (`toWikiPageId`: `Hunter's Prey` → `hunter-s-prey`), so the case doesn't matter.
 - **Item passives.** `Tenacity @ Maul` is the `Tenacity` passive, given by an item. The item is dropped.
 - **Unknown passive.** It keeps its name, and a wiki link built from it.
-- **Their own texts win.** A passive typed by hand, or imported before the list existed, keeps its own description, icon and link.
+- **Saved with only an id.** Passives of our list used to be saved with only their `bg3PassiveId`. When the combat is loaded, they get their description, icon and link back from the list (`normalizeStoredPassive`); their own texts win.
 
 **Which passives are in the list.** The 200 most used in the infoboxes, most used first: 96 % of the uses, on 2,446 creature pages. They're counted like the actions (see "Which actions are in the list" below), with the `passives` field instead of the feature boxes, and `@ item` removed. To regenerate or extend the list:
 
 1. Read the rows of these pages in the `passives` table (`_pageName`, `name`, `icon`, `brief`, `description`), in batches of 50, slowly (see the rate limits).
 2. Find the URLs of their icons (`prop=imageinfo`). Some passives have no icon on the wiki.
 3. Clean them through the parser itself, in a temporary Jest test: `decodeHtmlEntities` for the names, `cleanDescription` for the descriptions (the `brief` when there's no description), `buildWikiLink` for the links.
-4. Write `bg3-passives.ts`, and add the French `<id>.name` and `<id>.description` keys to `dnd-passives.fr.json`.
+4. Write `bg3-passives.ts`, and add the French `<id>.name` and `<id>.description` keys to `dnd-passives.fr.json`. The `id` is the wiki page's (`toWikiPageId`): it matches the infobox names whatever their case, and keys the French texts.
 
 **Resistances** (`resistances = fire resistance nm, poison immunity`) aren't pages, but keywords: `<damage type> <kind>`, read like the wiki's [Template:Resistance](https://bg3.wiki/wiki/Template:Resistance) does (`bg3-resistances.ts`, with the wiki's spelling variants). They become passives named like on the wiki ("Resistant to Non-Magical Fire"), with their icon (`Fire Resistance NM.png`) and a link to the Resistances page. Their French name is built from the kind and the damage type ("Résistance : Feu (non magique)"), so every one is translated. An unknown value keeps its raw name.
 
@@ -117,7 +117,7 @@ We read them with `index.php?title=Special:CargoExport&format=json&tables=…&fi
 The wiki is in English only. The French texts are ours, in dictionaries keyed by our own ids:
 
 - **Conditions:** `dnd-conditions.fr.json`, keyed by the condition id in `bg3-conditions.ts`.
-- **Passives:** `dnd-passives.fr.json`, keyed by the passive id in `bg3-passives.ts`.
+- **Passives:** `dnd-passives.fr.json`, keyed by the passive's wiki page, like the actions (the ids of `bg3-passives.ts` are the same).
 - **Actions:** `dnd-actions.fr.json`, keyed by the action's wiki page, from its `wikiLink`: `.../wiki/Lay_on_Hands:_Greater_Healing` → `lay-on-hands-greater-healing` (`getWikiTextId` in `wiki-text.helper.ts`). We key by page, not by name, because two pages may share a name (several "Fly"). Already imported characters get new translations without a re-import.
 
 **Fallback.** When there's no translation, the original English text is shown. The tooltip's switch shows the English description either way.

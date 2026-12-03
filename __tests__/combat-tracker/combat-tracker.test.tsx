@@ -22,6 +22,10 @@ import { Bg3WikiErrorEnum } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki.pa
 import CharacterStats from "@/app/combat-tracker/_components/character-stats/CharacterStats";
 import { BG3_ACTIONS } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-actions";
 import { buildCharacter } from "./_fixtures/combat-tracker.fixtures";
+import { findBg3Passive } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-passives";
+
+const feyAncestry = findBg3Passive("fey-ancestry")!;
+const darkvision = findBg3Passive("darkvision")!;
 
 // dictionnary.ts uses top-level await, unsupported by Jest's CJS environment.
 // Only the Fire Bolt action and the Darkvision passive are translated
@@ -742,15 +746,13 @@ describe("EditCharacterForm passives", () => {
     expect(
       screen.getByRole("combobox", { name: "feature.passive.search" }),
     ).toHaveValue("");
-    expect(savedPassives(onSubmit)).toEqual([
-      { name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" },
-    ]);
+    expect(savedPassives(onSubmit)).toEqual([feyAncestry]);
   });
 
   it("tells when the character already has the picked passive, without adding it again", () => {
     const onSubmit = renderForm(
       buildCharacter({
-        passives: [{ name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" }],
+        passives: [feyAncestry],
       }),
     );
 
@@ -760,9 +762,7 @@ describe("EditCharacterForm passives", () => {
     expect(
       screen.getByRole("dialog", { name: "feature.passive.existing.title" }),
     ).toHaveTextContent("feature.passive.existing.onCharacter");
-    expect(savedPassives(onSubmit)).toEqual([
-      { name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" },
-    ]);
+    expect(savedPassives(onSubmit)).toEqual([feyAncestry]);
   });
 
   it("keeps a typed passive the character already has in the fields", () => {
@@ -865,7 +865,7 @@ describe("EditCharacterForm passives", () => {
 
   it("tells when the imported passive is already in the list, and adds it from there", async () => {
     mockedCreatePassiveFromWiki.mockResolvedValue({
-      passive: { name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" },
+      passive: feyAncestry,
     });
     const onSubmit = renderForm();
 
@@ -880,18 +880,16 @@ describe("EditCharacterForm passives", () => {
     expect(screen.getByTestId("passiveName")).toHaveValue("");
     fireEvent.click(within(dialog).getByTestId("existing-feature-add"));
 
-    expect(savedPassives(onSubmit)).toEqual([
-      { name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" },
-    ]);
+    expect(savedPassives(onSubmit)).toEqual([feyAncestry]);
   });
 
   it("doesn't offer to add an imported passive the character already has", async () => {
     mockedCreatePassiveFromWiki.mockResolvedValue({
-      passive: { name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" },
+      passive: feyAncestry,
     });
     renderForm(
       buildCharacter({
-        passives: [{ name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" }],
+        passives: [feyAncestry],
       }),
     );
 
@@ -1266,7 +1264,7 @@ describe("CharacterStats action tooltip and short description", () => {
   it("shows one of our passives in french with its icon, and its english description on demand", async () => {
     renderStats(
       buildCharacter({
-        passives: [{ name: "Darkvision", bg3PassiveId: "darkvision" }],
+        passives: [darkvision],
       }),
     );
 

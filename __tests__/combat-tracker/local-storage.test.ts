@@ -8,6 +8,7 @@ import {
 import { CombatCharacter } from "@lib/types/combat-character.type";
 import { NpcAttitudeEnum } from "@/app/_lib/enums/npc-attitude.enum";
 import { PASSIVE_FEATURE } from "@/app/combat-tracker/_lib/passive-feature.config";
+import { findBg3Passive } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-passives";
 import {
   buildCharacter,
   buildCombat,
@@ -53,6 +54,28 @@ describe("loadCombat", () => {
       initiativeScore: 17,
       initiativeRoll: 17,
     });
+  });
+
+  it("fills in the passives of our list saved with only their id, keeping their own texts", () => {
+    // As saved before the passives were full copies
+    const withIds = buildCharacter({
+      passives: [
+        { name: "Darkvision", bg3PassiveId: "darkvision" },
+        {
+          name: "Fey Ancestry",
+          bg3PassiveId: "fey-ancestry",
+          description: "Typed by hand.",
+        },
+        { name: "Gone", bg3PassiveId: "not-in-our-list" },
+      ],
+    } as unknown as Partial<CombatCharacter>);
+    saveCombat(buildCombat([withIds]));
+
+    expect(loadCombat()?.characters[0].passives).toEqual([
+      findBg3Passive("darkvision"),
+      { ...findBg3Passive("fey-ancestry"), description: "Typed by hand." },
+      { name: "Gone" },
+    ]);
   });
 
   it("round-trips the actions", () => {
@@ -129,10 +152,6 @@ describe("loadCombat", () => {
       withCharacter({ usableObjects: [42] }),
     ],
     ["passives without a name", withCharacter({ passives: [{ name: 42 }] })],
-    [
-      "a passive whose id is not a string",
-      withCharacter({ passives: [{ name: "Darkvision", bg3PassiveId: 42 }] }),
-    ],
     [
       "an action whose costs are not an array",
       withCharacter({ actions: [{ name: "Moonbeam", costs: "action" }] }),

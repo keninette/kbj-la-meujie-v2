@@ -5,12 +5,16 @@ import {
   PASSIVE_PAGE_TEMPLATE,
 } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki-passives.parser";
 import { parseTemplate } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki.parser";
+import { findBg3Passive } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-passives";
+
+const feyAncestry = findBg3Passive("fey-ancestry")!;
+const darkvision = findBg3Passive("darkvision")!;
 
 describe("buildPassives", () => {
   it("gives a passive of our list its id, in the infobox's order", () => {
     expect(buildPassives(["Darkvision", "Dark One's Own Luck"])).toEqual([
-      { name: "Darkvision", bg3PassiveId: "darkvision" },
-      { name: "Dark One's Own Luck", bg3PassiveId: "dark-one-s-own-luck" },
+      darkvision,
+      findBg3Passive("dark-one-s-own-luck"),
     ]);
   });
 
@@ -18,9 +22,7 @@ describe("buildPassives", () => {
     ["written in lowercase", "darkvision"],
     ["given by an item", "Darkvision @ Goggles of Night"],
   ])("finds a passive %s", (_, value) => {
-    expect(buildPassives([value])).toEqual([
-      { name: "Darkvision", bg3PassiveId: "darkvision" },
-    ]);
+    expect(buildPassives([value])).toEqual([darkvision]);
   });
 
   it("links a passive we don't know to its wiki page", () => {
@@ -92,7 +94,7 @@ describe("buildPassiveFromPage", () => {
       buildPassiveFromPage("Fey Ancestry", {
         description: "The Feywild casts a veil over your mind.",
       }),
-    ).toEqual({ name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" });
+    ).toEqual(feyAncestry);
   });
 
   it("uses the brief when there's no description", () => {

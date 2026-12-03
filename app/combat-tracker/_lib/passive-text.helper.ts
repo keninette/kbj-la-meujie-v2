@@ -1,8 +1,8 @@
-import { hasTranslation, translate } from "@/app/_dictionaries/dictionnary";
+import { translate } from "@/app/_dictionaries/dictionnary";
 import type { TextLanguage } from "@/app/_lib/types/text-language.type";
 import { CombatPassive } from "@/app/_lib/types/combat-passive.type";
-import { findBg3Passive } from "./bg3-wiki/bg3-passives";
 import { findResistanceByName } from "./bg3-wiki/bg3-resistances";
+import { getWikiText } from "./wiki-text.helper";
 
 /**
  * French name of a resistance passive, built from its kind and damage type:
@@ -20,30 +20,16 @@ const translateResistance = (name: string): string | undefined => {
 };
 
 /**
- * Name and description of a passive: its own, else the ones of our
- * Baldur's Gate 3 passive. In french, the dictionary's when translated.
+ * Name and description of a passive, in french when translated: by its wiki
+ * page, like an action, and a resistance by its kind and damage type
  */
 export const getPassiveText = (
   passive: CombatPassive,
   language: TextLanguage = "fr",
 ): { name: string; description: string } => {
-  const bg3Passive = findBg3Passive(passive.bg3PassiveId);
-  const english = {
-    name: passive.name,
-    description: passive.description ?? bg3Passive?.description ?? "",
-  };
-  if (language === "en") {
-    return english;
-  }
-
-  const getFrench = (field: "name" | "description"): string => {
-    const key = `${bg3Passive?.id}.${field}`;
-    return bg3Passive && hasTranslation(key, "dndPassives")
-      ? translate(key, "dndPassives")
-      : english[field];
-  };
+  const text = getWikiText(passive, language, "dndPassives");
   return {
-    name: translateResistance(passive.name) ?? getFrench("name"),
-    description: getFrench("description"),
+    ...text,
+    name: (language === "fr" && translateResistance(passive.name)) || text.name,
   };
 };

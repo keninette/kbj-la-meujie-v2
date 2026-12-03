@@ -8,6 +8,10 @@ import {
 } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki.actions";
 import { BG3_ACTIONS } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-actions";
 import { Bg3WikiErrorEnum } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki.parser";
+import { findBg3Passive } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-passives";
+
+const feyAncestry = findBg3Passive("fey-ancestry")!;
+const darkvision = findBg3Passive("darkvision")!;
 
 // What the user is told when an import fails: the parsing itself is tested
 // in the parser tests
@@ -82,9 +86,7 @@ describe("createCharacterFromWiki errors", () => {
 
     const { character } = await createCharacterFromWiki(KAGHA_URL);
 
-    expect(character?.passives).toEqual([
-      { name: "Darkvision", bg3PassiveId: "darkvision" },
-    ]);
+    expect(character?.passives).toEqual([darkvision]);
   });
 });
 
@@ -168,7 +170,7 @@ describe("createPassiveFromWiki", () => {
     expect(
       await createPassiveFromWiki("https://bg3.wiki/wiki/Fey_Ancestry"),
     ).toEqual({
-      passive: { name: "Fey Ancestry", bg3PassiveId: "fey-ancestry" },
+      passive: feyAncestry,
     });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });

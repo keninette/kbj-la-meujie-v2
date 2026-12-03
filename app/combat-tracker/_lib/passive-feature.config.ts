@@ -9,12 +9,8 @@ import { getDefaultFeatureKey } from "./feature.helper";
 /** Passives, for FeaturesFieldset */
 export const PASSIVE_FEATURE: FeatureKind<CombatPassive> = {
   id: "passive",
-  // Only their id: their texts, icon and link are in bg3-passives.ts
-  builtIn: BG3_PASSIVES.map((bg3Passive) => ({
-    name: bg3Passive.name,
-    bg3PassiveId: bg3Passive.id,
-  })),
-  getKey: (passive) => passive.bg3PassiveId ?? getDefaultFeatureKey(passive),
+  builtIn: [...BG3_PASSIVES],
+  getKey: getDefaultFeatureKey,
   getName: (passive) => getPassiveText(passive).name,
   create: (name) => ({ name }),
   isValid: isCombatPassive,

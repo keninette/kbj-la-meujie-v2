@@ -12,31 +12,16 @@ jest.mock("../../../app/_dictionaries/dictionnary", () => ({
 const darkvision = findBg3Passive("darkvision")!;
 
 describe("getPassiveText", () => {
-  it("takes the texts of our passive, in french when translated", () => {
-    expect(
-      getPassiveText({ name: "Darkvision", bg3PassiveId: "darkvision" }),
-    ).toEqual({
+  it("takes the french texts of its wiki page when translated", () => {
+    expect(getPassiveText(darkvision)).toEqual({
       name: "fr:darkvision.name",
       description: darkvision.description,
     });
   });
 
-  it("keeps the passive's own description over ours", () => {
-    expect(
-      getPassiveText(
-        {
-          name: "Darkvision",
-          bg3PassiveId: "darkvision",
-          description: "Typed by hand.",
-        },
-        "en",
-      ),
-    ).toEqual({ name: "Darkvision", description: "Typed by hand." });
-  });
-
   it.each([
-    ["in english", { name: "Darkvision", bg3PassiveId: "darkvision" }, "en"],
-    ["not in our list", { name: "Darkvision", description: "Sees." }, "fr"],
+    ["in english", darkvision, "en"],
+    ["without a wiki page", { name: "Darkvision", description: "Sees." }, "fr"],
   ] as const)("keeps the original name %s", (_, passive, language) => {
     expect(getPassiveText(passive, language).name).toBe("Darkvision");
   });
