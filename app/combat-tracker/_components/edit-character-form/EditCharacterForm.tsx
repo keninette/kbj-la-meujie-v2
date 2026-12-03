@@ -99,6 +99,9 @@ const EditCharacterForm = ({
   const [importedFields, setImportedFields] = useState<
     WikiImportedField[] | null
   >(null);
+  // The last import couldn't read some actions or weapon damages: to
+  // import it again later
+  const [hasMissingData, setHasMissingData] = useState(false);
   const [highlightedFields, setHighlightedFields] = useState<
     WikiImportedField[]
   >([]);
@@ -113,6 +116,7 @@ const EditCharacterForm = ({
   const importFromWiki = (
     fetched: WikiCharacter,
     overrideFields: WikiImportedField[],
+    hasMissingFetchedData: boolean,
   ) => {
     const current = character ?? createEmptyCharacter();
     const merged = mergeWikiCharacter(current, fetched, overrideFields);
@@ -123,6 +127,7 @@ const EditCharacterForm = ({
     );
     setImportedFields(updatedFields);
     setHighlightedFields(updatedFields);
+    setHasMissingData(hasMissingFetchedData);
   };
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -307,6 +312,8 @@ const EditCharacterForm = ({
           {importedFields.length
             ? translate("form.importedFields", "combatTracker")
             : translate("form.noImportedFields", "combatTracker")}
+          {hasMissingData &&
+            ` ${translate("form.missingData", "combatTracker")}`}
         </p>
       )}
       {/* The buttons are in the drawer actions: they submit it by its id */}

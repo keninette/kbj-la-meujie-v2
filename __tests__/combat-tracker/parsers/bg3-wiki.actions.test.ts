@@ -121,10 +121,12 @@ describe("createCharacterFromWiki actions", () => {
       "{{Infobox creature\n}}\n{{Feature box|misty step}}",
     );
 
-    const { character } = await createCharacterFromWiki(KAGHA_URL);
+    const { character, hasMissingData } =
+      await createCharacterFromWiki(KAGHA_URL);
 
     expect(character?.actions).toEqual([mistyStep]);
     expect(cargoTables(fetchSpy)).toEqual([]);
+    expect(hasMissingData).toBeUndefined();
   });
 
   it("reads an action of our list the box changes in the actions table, in the page's order", async () => {
@@ -145,7 +147,7 @@ describe("createCharacterFromWiki actions", () => {
     ]);
   });
 
-  it("keeps the actions of our list when the actions table is refused", async () => {
+  it("keeps the actions of our list when the actions table is refused, and tells the others are missing", async () => {
     jest.spyOn(console, "error").mockImplementation(() => {});
     const fetchSpy = answerWiki(
       "{{Infobox creature\n}}\n{{Feature box|Main Hand Attack|item=Dagger}}\n{{Feature box|Misty Step}}",
@@ -157,9 +159,36 @@ describe("createCharacterFromWiki actions", () => {
         : answerPage(input, init),
     );
 
-    const { character } = await createCharacterFromWiki(KAGHA_URL);
+    const { character, hasMissingData } =
+      await createCharacterFromWiki(KAGHA_URL);
 
     expect(character?.actions).toEqual([mistyStep]);
+    expect(hasMissingData).toBe(true);
+  });
+
+  it("keeps an attack without its weapon's damage when the weapons table is refused, and tells it", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    const fetchSpy = answerWiki(
+      "{{Infobox creature\n}}\n{{Feature box|Main Hand Attack|item=Dagger}}",
+      [{ page: "Main Hand Attack", cost: "action", "damage 1": "weapon" }],
+    );
+    const answerPage = fetchSpy.getMockImplementation()!;
+    fetchSpy.mockImplementation(async (input, init) =>
+      new URL(String(input)).searchParams.get("tables") === "weapons"
+        ? new Response("Too Many Requests", { status: 429 })
+        : answerPage(input, init),
+    );
+
+    const { character, hasMissingData } =
+      await createCharacterFromWiki(KAGHA_URL);
+
+    expect(character?.actions).toEqual([
+      expect.objectContaining({
+        item: "Dagger",
+        damages: [{ dice: "weapon" }],
+      }),
+    ]);
+    expect(hasMissingData).toBe(true);
   });
 });
 

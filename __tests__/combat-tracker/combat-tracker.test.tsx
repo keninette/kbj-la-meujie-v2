@@ -508,6 +508,23 @@ describe("EditCharacterForm import from wiki", () => {
     expect(screen.getByTestId("imported-fields")).toHaveTextContent(
       "form.noImportedFields",
     );
+    expect(screen.getByTestId("imported-fields")).not.toHaveTextContent(
+      "form.missingData",
+    );
+  });
+
+  it("tells to import again later when the wiki couldn't give some data", async () => {
+    mockedCreateFromWiki.mockResolvedValue({
+      character: kaghaFromWiki,
+      hasMissingData: true,
+    });
+    render(<EditCharacterForm {...drawerProps} initialCharacter={null} />);
+
+    await runImport(false);
+
+    expect(screen.getByTestId("imported-fields")).toHaveTextContent(
+      "form.missingData",
+    );
   });
 });
 
