@@ -17,8 +17,9 @@ This folder holds everything that reads the wiki. The rest of the app only knows
 | `bg3-wiki.images.ts`                | The wiki host and image path. Shared with `next.config.ts` (allowed image host), so **it keeps relative imports only**.                                                                                                |
 | `merge-wiki-character.ts`           | Merges an imported character into the edited one, and lists the fields that changed, so the form can highlight them. Combat state (initiative, conditions, death saves…) is never touched.                             |
 
-Related data, outside this folder, in `app/combat-tracker/_lib/`:
+Our Baldur's Gate 3 data, read from the wiki once:
 
+- `bg3-actions.ts`: the 319 actions most used by the wiki's creatures, with their costs, damages, description, icon and link (see "Which actions are in the list" below).
 - `bg3-action-resources.ts`: spell slots and class resources (rage, wild shape…), with the wiki's aliases and icons.
 - `bg3-conditions.ts`: the game's conditions.
 - `bg3-passives.ts`: the 200 passives most used by the wiki's creatures, with their description, icon and link (see "Passives" below).
@@ -89,7 +90,7 @@ We read them with `index.php?title=Special:CargoExport&format=json&tables=…&fi
 - **Unknown passive.** It keeps its name, and a wiki link built from it.
 - **Their own texts win.** A passive typed by hand, or imported before the list existed, keeps its own description, icon and link.
 
-**Which passives are in the list.** The 200 most used in the infoboxes, most used first: 96 % of the uses, on 2,446 creature pages. They're counted like the actions (see "Which actions are translated" below), with the `passives` field instead of the feature boxes, and `@ item` removed. To regenerate or extend the list:
+**Which passives are in the list.** The 200 most used in the infoboxes, most used first: 96 % of the uses, on 2,446 creature pages. They're counted like the actions (see "Which actions are in the list" below), with the `passives` field instead of the feature boxes, and `@ item` removed. To regenerate or extend the list:
 
 1. Read the rows of these pages in the `passives` table (`_pageName`, `name`, `icon`, `brief`, `description`), in batches of 50, slowly (see the rate limits).
 2. Find the URLs of their icons (`prop=imageinfo`). Some passives have no icon on the wiki.
@@ -108,14 +109,18 @@ The wiki is in English only. The French texts are ours, in dictionaries keyed by
 
 **Fallback.** When there's no translation, the original English text is shown. The tooltip's switch shows the English description either way.
 
-**Which actions are translated.** The 200 actions most used by the wiki's characters, monster abilities left out. They cover 95 % of the uses by non-monster characters. To find them:
+**Which actions are in the list.** `bg3-actions.ts` holds every action used by at least 3 of the wiki's creatures (2,446 pages, 973 different actions, 4,993 uses): 319 actions, 85 % of the uses. Monster abilities are included, since they're what the enemies of a fight use. They're all translated. To regenerate or extend the list:
 
 1. List the pages using `{{Infobox creature}}` (`list=embeddedin`).
 2. Read their wikitext in batches of 50 (`prop=revisions&rvprop=content`).
-3. Count the feature boxes.
-4. Drop the monster abilities (Claws, Multiattack, Bite (…), creature-specific variants…).
+3. Count the feature boxes, once per page, by page id (`toWikiPageId`), and keep the actions used at least 3 times, most used first.
+4. Read their rows in the `actions` table (`ACTION_FIELDS`, `buildPagesWhere`), in batches of 50, slowly (see the rate limits), and the URLs of their icons (`prop=imageinfo`).
+5. Build them through the parser itself, in a temporary Jest test: `buildCombatActions`, with boxes holding only the page, so an attack keeps its `"weapon"` damage.
+6. Write `bg3-actions.ts` (damage types as `DamageTypeEnum` values), and add the French `<page id>.name` and `<page id>.description` of the new ones to `dnd-actions.fr.json`. `bg3-actions.test.ts` checks that none is missing.
 
-The order in `dnd-actions.fr.json` is the order of use.
+Several actions share a name ("Bite", "Claws", "Multiattack"): their French name holds the creature, "Morsure (loup)", to tell them apart in the form's list.
+
+In `dnd-actions.fr.json`, the first 200 actions (translated first) are in their order of use, then the 119 others in theirs.
 
 **Adding translations.** To translate more actions:
 
