@@ -90,6 +90,79 @@ describe("createCharacterFromWiki errors", () => {
   });
 });
 
+describe("createCharacterFromWiki actions", () => {
+  const mistyStep = BG3_ACTIONS.find(
+    (action) => action.wikiLink === "https://bg3.wiki/wiki/Misty_Step",
+  )!;
+  // The wiki, by request: the page, the actions and weapons tables, and the
+  // API's other queries (redirects, images) finding nothing
+  const answerWiki = (wikitext: string, actionRows: unknown[] = []) =>
+    jest.spyOn(global, "fetch").mockImplementation(async (input) => {
+      const url = new URL(String(input));
+      const answer = (body: unknown) => new Response(JSON.stringify(body));
+      if (url.searchParams.get("action") === "parse") {
+        return answer({ parse: { title: "Kagha", wikitext } });
+      }
+      if (url.searchParams.get("title") === "Special:CargoExport") {
+        return answer(
+          url.searchParams.get("tables") === "actions" ? actionRows : [],
+        );
+      }
+      return answer({ query: { pages: [] } });
+    });
+  const cargoTables = (fetchSpy: jest.SpyInstance) =>
+    fetchSpy.mock.calls
+      .map(([input]) => new URL(String(input)).searchParams)
+      .filter((params) => params.get("title") === "Special:CargoExport")
+      .map((params) => `${params.get("tables")}: ${params.get("where")}`);
+
+  it("copies the actions of our list, without reading the actions table", async () => {
+    const fetchSpy = answerWiki(
+      "{{Infobox creature\n}}\n{{Feature box|misty step}}",
+    );
+
+    const { character } = await createCharacterFromWiki(KAGHA_URL);
+
+    expect(character?.actions).toEqual([mistyStep]);
+    expect(cargoTables(fetchSpy)).toEqual([]);
+  });
+
+  it("reads an action of our list the box changes in the actions table, in the page's order", async () => {
+    const fetchSpy = answerWiki(
+      "{{Infobox creature\n}}\n{{Feature box|Main Hand Attack|item=Dagger}}\n{{Feature box|Misty Step}}",
+      [{ page: "Main Hand Attack", cost: "action", "damage 1": "weapon" }],
+    );
+
+    const { character } = await createCharacterFromWiki(KAGHA_URL);
+
+    expect(character?.actions).toEqual([
+      expect.objectContaining({ name: "Main Hand Attack", item: "Dagger" }),
+      mistyStep,
+    ]);
+    expect(cargoTables(fetchSpy)).toEqual([
+      'actions: LOWER(_pageName) IN ("main hand attack")',
+      'weapons: LOWER(_pageName) IN ("dagger")',
+    ]);
+  });
+
+  it("keeps the actions of our list when the actions table is refused", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    const fetchSpy = answerWiki(
+      "{{Infobox creature\n}}\n{{Feature box|Main Hand Attack|item=Dagger}}\n{{Feature box|Misty Step}}",
+    );
+    const answerPage = fetchSpy.getMockImplementation()!;
+    fetchSpy.mockImplementation(async (input, init) =>
+      String(input).includes("CargoExport")
+        ? new Response("Too Many Requests", { status: 429 })
+        : answerPage(input, init),
+    );
+
+    const { character } = await createCharacterFromWiki(KAGHA_URL);
+
+    expect(character?.actions).toEqual([mistyStep]);
+  });
+});
+
 describe("createPassiveFromWiki", () => {
   const answerPage = (title: string, wikitext: string) =>
     new Response(JSON.stringify({ parse: { title, wikitext } }));

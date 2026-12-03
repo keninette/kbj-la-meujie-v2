@@ -7,8 +7,10 @@ import {
   DAMAGE_TYPES,
   DamageTypeEnum,
 } from "@/app/_lib/enums/damage-type.enum";
+import { BG3_ACTIONS } from "./bg3-actions";
 import {
   buildWikiLink,
+  extractPageTitleFromUrl,
   splitTopLevelParams,
   stripWikiMarkup,
   toFileTitle,
@@ -132,6 +134,12 @@ const normalizePageName = (page: string): string =>
 const isSamePage = (page: string, otherPage: string): boolean =>
   normalizePageName(page).toLowerCase() ===
   normalizePageName(otherPage).toLowerCase();
+
+/** Our action of a page (bg3-actions.ts), compared without case like the rows */
+export const findBg3Action = (page: string): CombatAction | undefined =>
+  BG3_ACTIONS.find((action) =>
+    isSamePage(extractPageTitleFromUrl(action.wikiLink!), page),
+  );
 
 /**
  * The row of a page in a Cargo table. A page may store several rows

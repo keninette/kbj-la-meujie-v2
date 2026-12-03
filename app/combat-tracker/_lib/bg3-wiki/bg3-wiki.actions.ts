@@ -8,7 +8,6 @@ import {
   Bg3WikiError,
   Bg3WikiErrorEnum,
   buildCharacterFromInfobox,
-  buildWikiLink,
   extractPageTitleFromUrl,
   getImageFileCandidates,
   getInfoboxList,
@@ -25,6 +24,7 @@ import {
   buildPagesWhere,
   extractFeatureBoxes,
   FeatureBox,
+  findBg3Action,
   findCombatSubpage,
   findWeaponItems,
   getActionIconFile,
@@ -33,7 +33,6 @@ import {
   WikiActionRow,
   WikiWeaponRow,
 } from "./bg3-wiki-combat-actions.parser";
-import { BG3_ACTIONS } from "./bg3-actions";
 import {
   buildPassiveFromPage,
   buildPassives,
@@ -307,27 +306,37 @@ const fetchWeapons = async (items: string[]): Promise<WikiWeaponRow[]> => {
 };
 
 /**
+ * Our copy of a box's action (bg3-actions.ts), when the box doesn't change it
+ * (no item, cost or recharge): it needs no request, while the actions table
+ * is often refused by the rate limit
+ */
+const findCopy = (box: FeatureBox): CombatAction | undefined =>
+  box.item || box.cost || box.recharge ? undefined : findBg3Action(box.page);
+
+/**
  * The actions of feature boxes holding actual pages (not redirects: the
- * actions table doesn't know them), with their details from the actions
- * table, and the damage of the weapons they're made with (the character's
- * abilities choose the one of a finesse weapon).
+ * actions table doesn't know them): our copy when there's one (findCopy),
+ * else their details from the actions table, and the damage of the weapons
+ * they're made with (the character's abilities choose the one of a finesse
+ * weapon).
  * Throws when the actions table can't be read.
  */
 const fetchBoxActions = async (
   boxes: FeatureBox[],
   abilities: Partial<Record<AbilityEnum, number>>,
 ): Promise<CombatAction[]> => {
-  const where = buildPagesWhere(boxes.map((box) => box.page));
-  if (!where) {
-    return [];
-  }
+  const where = buildPagesWhere(
+    boxes.filter((box) => !findCopy(box)).map((box) => box.page),
+  );
 
-  const rows = await callCargoExport<WikiActionRow[]>({
-    tables: "actions",
-    fields: ACTION_FIELDS,
-    where,
-    limit: "500",
-  });
+  const rows = where
+    ? await callCargoExport<WikiActionRow[]>({
+        tables: "actions",
+        fields: ACTION_FIELDS,
+        where,
+        limit: "500",
+      })
+    : [];
   const [iconUrls, weapons] = await Promise.all([
     findImageUrls(
       rows.map(getActionIconFile).filter((file): file is string => !!file),
@@ -335,23 +344,30 @@ const fetchBoxActions = async (
     fetchWeapons(findWeaponItems(boxes, rows)),
   ]);
 
-  return buildCombatActions(boxes, rows, { iconUrls, weapons, abilities });
+  // In the page's order
+  return boxes.flatMap((box) => {
+    const copy = findCopy(box);
+    return copy
+      ? [copy]
+      : buildCombatActions([box], rows, { iconUrls, weapons, abilities });
+  });
 };
 
 /**
  * Actions listed on the first page having some ("Attacks and actions").
- * Never throws: the character is still imported without its actions.
+ * Never throws: when the wiki can't give them, the character is still
+ * imported with our copies only.
  */
 const fetchActions = async (
   wikitexts: string[],
   abilities: Partial<Record<AbilityEnum, number>>,
 ): Promise<CombatAction[]> => {
+  const listedBoxes =
+    wikitexts.map(extractFeatureBoxes).find((found) => found.length) ?? [];
+  if (!listedBoxes.length) {
+    return [];
+  }
   try {
-    const listedBoxes =
-      wikitexts.map(extractFeatureBoxes).find((found) => found.length) ?? [];
-    if (!listedBoxes.length) {
-      return [];
-    }
     const pages = await resolveRedirects(listedBoxes.map((box) => box.page));
     const boxes = uniqueFeatureBoxes(
       listedBoxes.map((box) => ({
@@ -362,7 +378,7 @@ const fetchActions = async (
     return await fetchBoxActions(boxes, abilities);
   } catch (error) {
     console.error(error);
-    return [];
+    return listedBoxes.flatMap((box) => findCopy(box) ?? []);
   }
 };
 
@@ -483,10 +499,7 @@ export const createActionFromWiki = async (
       throw new Bg3WikiError(Bg3WikiErrorEnum.NO_ACTION);
     }
 
-    const wikiLink = buildWikiLink(title);
-    const bg3Action = BG3_ACTIONS.find(
-      (action) => action.wikiLink === wikiLink,
-    );
+    const bg3Action = findBg3Action(title);
     const [action] = bg3Action
       ? [bg3Action]
       : await fetchBoxActions([{ page: title }], {});
