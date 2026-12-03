@@ -115,25 +115,29 @@ const CharacterStats = ({
           onEdit={onEdit}
           onDeactivate={onDeactivate}
         />
-        <StatsSection
-          character={selectedCharacter}
-          onDeathSaveSuccess={isCombatOngoing ? onDeathSaveSuccess : undefined}
-          onDeathSaveFail={isCombatOngoing ? onDeathSaveFail : undefined}
-        />
-        <PassivesSection passives={selectedCharacter.passives} />
-        <ActionsSection
-          actions={selectedCharacter.actions}
-          actionResourcesLeft={selectedCharacter.actionResourcesLeft}
-        />
-        <ConditionsSection
-          conditions={selectedCharacter.conditions}
-          onRemoveCondition={onRemoveCondition}
-        />
-        <ChipListSection
-          title={translate("stats.usableObjects", "combatTracker")}
-          items={selectedCharacter.usableObjects}
-          data-testid="character-consumables"
-        />
+        <div className={styles["character-stats__content"]}>
+          <StatsSection
+            character={selectedCharacter}
+            onDeathSaveSuccess={
+              isCombatOngoing ? onDeathSaveSuccess : undefined
+            }
+            onDeathSaveFail={isCombatOngoing ? onDeathSaveFail : undefined}
+          />
+          <PassivesSection passives={selectedCharacter.passives} />
+          <ActionsSection
+            actions={selectedCharacter.actions}
+            actionResourcesLeft={selectedCharacter.actionResourcesLeft}
+          />
+          <ConditionsSection
+            conditions={selectedCharacter.conditions}
+            onRemoveCondition={onRemoveCondition}
+          />
+          <ChipListSection
+            title={translate("stats.usableObjects", "combatTracker")}
+            items={selectedCharacter.usableObjects}
+            data-testid="character-consumables"
+          />
+        </div>
       </ContainerBox>
       <CombatActionForm
         key={drawerOpeningCount}
