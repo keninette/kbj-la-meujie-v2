@@ -1290,6 +1290,22 @@ describe("CharacterStats action tooltip and short description", () => {
     );
   });
 
+  it("shows a passive typed by hand with its name, without an english description", async () => {
+    renderStats(
+      buildCharacter({
+        passives: [{ name: "Rage", description: "Hits harder." }],
+      }),
+    );
+
+    fireEvent.mouseOver(screen.getByTestId("passive-chip"));
+    const tooltip = await screen.findByRole("tooltip");
+
+    expect(tooltip).toHaveTextContent("RageHits harder.");
+    expect(
+      within(tooltip).queryByTestId("language-switch"),
+    ).not.toBeInTheDocument();
+  });
+
   it("links a passive we don't know to the wiki, with its name only", async () => {
     renderStats(
       buildCharacter({
@@ -1307,6 +1323,7 @@ describe("CharacterStats action tooltip and short description", () => {
     );
     fireEvent.mouseOver(screen.getByTestId("passive-chip"));
     const tooltip = await screen.findByRole("tooltip");
+    expect(tooltip).toHaveTextContent("Bone Chill Aura");
     expect(within(tooltip).getByTestId("wiki-link")).toHaveAttribute(
       "href",
       "https://bg3.wiki/wiki/Bone_Chill_Aura",

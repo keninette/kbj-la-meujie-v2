@@ -16,12 +16,11 @@ type PassiveChipProps = {
 
 /**
  * A passive: icon and name (in french when translated). Its description and
- * wiki link in a tooltip, with its original name when the chip shows another one.
+ * wiki link in a tooltip, under its original name.
  */
 const PassiveChip = ({ passive, onRemove }: PassiveChipProps) => {
   const { iconUrl, wikiLink } = passive;
   const french = getPassiveText(passive, "fr");
-  const tooltipTitle = french.name !== passive.name ? passive.name : undefined;
 
   return (
     <DetailedChip
@@ -42,7 +41,7 @@ const PassiveChip = ({ passive, onRemove }: PassiveChipProps) => {
       tooltip={
         (french.description || wikiLink) && (
           <TranslatedTooltip
-            title={tooltipTitle}
+            title={passive.name}
             descriptions={{
               fr: french.description,
               en: getPassiveText(passive, "en").description,

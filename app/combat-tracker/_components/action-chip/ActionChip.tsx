@@ -30,8 +30,7 @@ type ActionChipProps = {
 
 /**
  * An action: icon, name (in french when translated), costs and details. Its
- * item, description and wiki link in a tooltip, with its original name when
- * the chip shows another one.
+ * description and wiki link in a tooltip, under its original name and item.
  */
 const ActionChip = ({
   action,
@@ -59,9 +58,7 @@ const ActionChip = ({
     )),
     describeActionDetails(action),
   ].filter(Boolean);
-  const tooltipTitle = [title !== action.name && action.name, action.item]
-    .filter(Boolean)
-    .join(" · ");
+  const tooltipTitle = [action.name, action.item].filter(Boolean).join(" · ");
 
   return (
     <DetailedChip
@@ -89,7 +86,7 @@ const ActionChip = ({
         ))
       }
       tooltip={
-        (tooltipTitle || french.description || action.wikiLink) && (
+        (action.item || french.description || action.wikiLink) && (
           <TranslatedTooltip
             title={tooltipTitle}
             descriptions={{
