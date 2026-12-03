@@ -23,7 +23,7 @@ const SpellFieldset = ({
   disabled,
   onAddHistory,
 }: SpellFieldsetProps) => {
-  const { register } = useFormContext<CombatActionFormValues>();
+  const { register, setValue } = useFormContext<CombatActionFormValues>();
   const actionResources = Object.entries(
     selectedCharacter.actionResourcesLeft ?? {},
   );
@@ -40,6 +40,8 @@ const SpellFieldset = ({
             label={translate("form.nameOrLevel", "combatTracker")}
             {...register("spellUsedLevel", {
               setValueAs: (value) => (value === "" ? null : String(value)),
+              // The amount pre-filled from an action is for its own resource
+              onChange: () => setValue("spellUsedAmount", 1),
             })}
           >
             <option value="">

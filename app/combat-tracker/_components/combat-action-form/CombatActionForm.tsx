@@ -3,8 +3,10 @@ import { useId, useState } from "react";
 import CustomDrawer from "@/app/_components/_basics/custom-drawer/CustomDrawer";
 import { FormProvider, useForm } from "react-hook-form";
 import { CombatCharacter } from "@/app/_lib/types/combat-character.type";
+import type { CombatAction } from "@/app/_lib/types/combat-action.type";
 import {
   applyCombatActionFormValues,
+  spellUsedFromAction,
   type CombatActionFormValues,
 } from "@/app/combat-tracker/_components/combat-action-form/combat-action-form.helper";
 import SubmitButton from "@/app/_components/_basics/form/submit-button/SubmitButton";
@@ -31,6 +33,8 @@ type CombatActionFormProps = {
   onCharactersChange: (characters: CombatCharacter[]) => void;
   onHistoryEdited: (historyEntry: string[]) => void;
   currentTurn?: number;
+  /** The action played, clicked in the character's actions: pre-fills its fieldset */
+  action?: CombatAction;
 };
 
 type PendingHistoryEntry = {
@@ -55,6 +59,7 @@ const CombatActionForm = ({
   onCharactersChange,
   onHistoryEdited,
   currentTurn,
+  action,
 }: CombatActionFormProps) => {
   const formId = useId();
   const dyingCharacters = characters.filter((character) => character.isDying);
@@ -67,6 +72,9 @@ const CombatActionForm = ({
       healAmount: 0,
       spellUsedName: "",
       spellUsedLevel: null,
+      spellUsedAmount: 1,
+      ...(action &&
+        spellUsedFromAction(action, selectedCharacter.actionResourcesLeft)),
       inflictedConditionTargetId: "",
       inflictedCondition: EMPTY_CONDITION_DRAFT,
       reviveTargetId: "",

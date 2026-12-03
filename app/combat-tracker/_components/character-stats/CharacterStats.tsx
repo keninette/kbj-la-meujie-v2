@@ -1,5 +1,6 @@
 import { cx } from "@/app/_lib/class-names";
 import { CombatCharacter } from "@/app/_lib/types/combat-character.type";
+import { CombatAction } from "@/app/_lib/types/combat-action.type";
 import styles from "./character-stats.module.scss";
 import { useId, useState } from "react";
 import CombatActionForm from "../combat-action-form/CombatActionForm";
@@ -40,7 +41,16 @@ const CharacterStats = ({
   const [isDrawerOpened, setIsDrawerOpened] = useState(false);
   // Changed on each opening: remounts the form, which clears it
   const [drawerOpeningCount, setDrawerOpeningCount] = useState(0);
+  const [playedAction, setPlayedAction] = useState<CombatAction>();
   const nameId = useId();
+  const canPlay =
+    isCombatOngoing && !selectedCharacter.isDying && !selectedCharacter.isDead;
+
+  const openDrawer = (action?: CombatAction) => {
+    setPlayedAction(action);
+    setIsDrawerOpened(true);
+    setDrawerOpeningCount((count) => count + 1);
+  };
 
   const updateCharacter = (updatedCharacter: CombatCharacter) => {
     onCharacterChange(updatedCharacter);
@@ -108,10 +118,7 @@ const CharacterStats = ({
           character={selectedCharacter}
           nameId={nameId}
           isCombatOngoing={isCombatOngoing}
-          onPlay={() => {
-            setIsDrawerOpened(true);
-            setDrawerOpeningCount((count) => count + 1);
-          }}
+          onPlay={() => openDrawer()}
           onEdit={onEdit}
           onDeactivate={onDeactivate}
         />
@@ -127,6 +134,7 @@ const CharacterStats = ({
           <ActionsSection
             actions={selectedCharacter.actions}
             actionResourcesLeft={selectedCharacter.actionResourcesLeft}
+            onPlayAction={canPlay ? openDrawer : undefined}
           />
           <ConditionsSection
             conditions={selectedCharacter.conditions}
@@ -154,6 +162,7 @@ const CharacterStats = ({
         }}
         onHistoryEdited={onHistoryEdited}
         currentTurn={currentTurn}
+        action={playedAction}
       />
     </>
   );

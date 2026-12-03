@@ -1,10 +1,18 @@
 import { findCharacterIndexById } from "@/app/_lib/combat/combat.helper";
 import type { CombatCharacter } from "@/app/_lib/types/combat-character.type";
+import type { CombatAction } from "@/app/_lib/types/combat-action.type";
 import { getMaxAlternativeHp } from "@/app/combat-tracker/_lib/hp.helper";
 import {
   conditionFromDraft,
   type ConditionDraft,
 } from "@/app/combat-tracker/_lib/combat-condition.helper";
+import {
+  ActionCostKind,
+  parseActionCost,
+} from "@/app/combat-tracker/_lib/combat-action.helper";
+import { findBg3ActionResource } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-action-resources";
+import { ActionResourceTypeEnum } from "@/app/_lib/enums/action-resource-type.enum";
+import { getWikiText } from "@/app/combat-tracker/_lib/wiki-text.helper";
 
 export type CombatActionFormValues = {
   attackTargetId: string;
@@ -13,6 +21,8 @@ export type CombatActionFormValues = {
   healAmount: number;
   spellUsedName: string;
   spellUsedLevel: string | null;
+  /** Uses of the resource spent, e.g. 2 for "layonh:2" */
+  spellUsedAmount: number;
   inflictedConditionTargetId: string;
   inflictedCondition: ConditionDraft;
   reviveTargetId: string;
@@ -127,6 +137,53 @@ export const resetRevivedCharacter = (
   conditions: [],
 });
 
+/**
+ * The "spell used" fieldset filled from an action played: its name, and the
+ * resource it spends when the character has enough uses left of it. A spell
+ * takes the lowest slot of its level or higher that has. Nothing for an
+ * action that is no spell and spends no resource, e.g. a weapon attack.
+ */
+export const spellUsedFromAction = (
+  action: CombatAction,
+  actionResourcesLeft: Record<string, number> = {},
+): Pick<
+  CombatActionFormValues,
+  "spellUsedName" | "spellUsedLevel" | "spellUsedAmount"
+> | null => {
+  const cost = action.costs
+    .map(parseActionCost)
+    .find(({ kind }) => kind === ActionCostKind.ACTION_RESOURCE);
+  if (!cost?.resource && action.spellLevel === undefined) {
+    return null;
+  }
+
+  const amount = cost?.amount ?? 1;
+  const hasEnough = (id: string) => (actionResourcesLeft[id] ?? 0) >= amount;
+  const isSpellSlot =
+    cost?.resource &&
+    findBg3ActionResource(cost.resource)?.type ===
+      ActionResourceTypeEnum.SPELL_SLOT;
+  const resource = isSpellSlot
+    ? Object.keys(actionResourcesLeft)
+        .filter(
+          (id) =>
+            findBg3ActionResource(id)?.type ===
+              ActionResourceTypeEnum.SPELL_SLOT &&
+            Number(id) >= Number(cost.resource) &&
+            hasEnough(id),
+        )
+        .sort((a, b) => Number(a) - Number(b))[0]
+    : cost?.resource && hasEnough(cost.resource)
+      ? cost.resource
+      : undefined;
+
+  return {
+    spellUsedName: getWikiText(action, "fr").name,
+    spellUsedLevel: resource ?? null,
+    spellUsedAmount: resource ? amount : 1,
+  };
+};
+
 export const applyCombatActionFormValues = (
   characters: CombatCharacter[],
   selectedCharacterId: string,
@@ -179,12 +236,15 @@ export const applyCombatActionFormValues = (
     const actionResourcesLeft =
       updatedCharacters[selectedCharacterIndex]?.actionResourcesLeft ?? {};
     const remainingUses = actionResourcesLeft[values.spellUsedLevel];
-    if (typeof remainingUses === "number" && remainingUses > 0) {
+    if (
+      typeof remainingUses === "number" &&
+      remainingUses >= values.spellUsedAmount
+    ) {
       updatedCharacters[selectedCharacterIndex] = {
         ...updatedCharacters[selectedCharacterIndex],
         actionResourcesLeft: {
           ...actionResourcesLeft,
-          [values.spellUsedLevel]: remainingUses - 1,
+          [values.spellUsedLevel]: remainingUses - values.spellUsedAmount,
         },
       };
       hasChanges = true;

@@ -2095,6 +2095,60 @@ describe("EditCharacterForm initiative", () => {
   });
 });
 
+describe("CharacterStats playing an action", () => {
+  const moonbeam = { name: "Moonbeam", costs: ["action", "2"], spellLevel: 2 };
+  const renderStats = (character: CombatCharacter, isCombatOngoing = true) => {
+    const onCharactersChange = jest.fn();
+    render(
+      <CharacterStats
+        selectedCharacter={character}
+        characters={[character]}
+        onCharacterChange={jest.fn()}
+        onCharactersChange={onCharactersChange}
+        onHistoryEdited={jest.fn()}
+        isCombatOngoing={isCombatOngoing}
+      />,
+    );
+    return onCharactersChange;
+  };
+
+  it("opens the turn form with the action's spell and slot, and spends it on save", async () => {
+    const onCharactersChange = renderStats(
+      buildCharacter({
+        actions: [moonbeam],
+        actionResourcesLeft: { "2": 1 },
+      }),
+    );
+
+    fireEvent.click(screen.getByTestId("action-chip"));
+
+    expect(screen.getByLabelText("form.name")).toHaveValue("Moonbeam");
+    expect(screen.getByLabelText("form.nameOrLevel")).toHaveValue("2");
+    fireEvent.click(screen.getByRole("button", { name: "form.save" }));
+    await waitFor(() =>
+      expect(onCharactersChange).toHaveBeenCalledWith([
+        expect.objectContaining({ actionResourcesLeft: { "2": 0 } }),
+      ]),
+    );
+  });
+
+  it.each([
+    { case: "outside of a combat", isCombatOngoing: false, left: { "2": 1 } },
+    { case: "without the resources", isCombatOngoing: true, left: { "2": 0 } },
+  ])("doesn't play an action $case", ({ isCombatOngoing, left }) => {
+    renderStats(
+      buildCharacter({ actions: [moonbeam], actionResourcesLeft: left }),
+      isCombatOngoing,
+    );
+
+    expect(
+      within(screen.getByTestId("character-actions")).queryByRole("button", {
+        name: /Moonbeam/,
+      }),
+    ).not.toBeInTheDocument();
+  });
+});
+
 describe("CharacterStats death saves", () => {
   const renderStats = (character: CombatCharacter, isCombatOngoing = true) => {
     const onCharacterChange = jest.fn();
