@@ -41,7 +41,7 @@ Scratchie: a Next.js (App Router) app for tabletop RPG game masters, in French. 
   - `.enum.ts`, `.type.ts`, `.dto.ts`, `.entity.ts`, `.repository.ts`, `.service.ts`, `.mapper.ts`.
   - Generic tools that don't know the domain (e.g. `class-names.ts`) have no suffix.
 - Path aliases: `@/app/…`, `@lib/…` (`app/_lib`), `@components/…` (`app/_components`).
-- `.claude/skills/`: the project's Claude Code skills (`/check`, `/new-component`, `/new-migration`). They hold the steps of a task and point to the rules of this file rather than copying them.
+- `.claude/`: Claude Code's setup. `skills/` holds the project's skills (`/check`, `/new-component`, `/new-migration`): the steps of a task, pointing to the rules of this file rather than copying them. `settings.json` holds the Stop hook: when files changed since the last check, it runs `npm run check` and sends back the failures, to fix if your changes caused them, else to report.
 - **All text shown to the user goes through `translate(key, namespace)`** with its key in `app/_dictionaries/fr/<namespace>.fr.json`. Keys are grouped by feature with a dot (`combatAction.damage`, `stats.hp`). For a count, use `key.one` / `key.other` and pass `count`.
 - **Shared components carry their own generic text** in `app/_dictionaries/fr/components.fr.json`, under the component's name (`autocompleteInput.noResult`, `customDialog.close`). The text specific to a page (a label, a title) is passed as a prop.
 - Add `data-testid` to the elements the tests need (see Tests).
