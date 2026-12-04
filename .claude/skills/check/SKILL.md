@@ -5,13 +5,7 @@ description: Run the same checks as the CI (Prettier, ESLint, BEM lint, type che
 
 # Check
 
-Run the CI checks from the project root, in this order. Run all of them, even when one fails:
-
-1. `npx prettier . --check`
-2. `npm run lint`
-3. `npm run bem-lint`
-4. `npm run typecheck`
-5. `npm run test`
+Run `npm run check` from the project root. It runs the CI checks listed in `scripts/run-checks.js`, all of them even when one fails, then prints the end of each failing check's output.
 
 Then report:
 

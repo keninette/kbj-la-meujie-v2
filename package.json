@@ -17,6 +17,7 @@
     "prettify": "npx prettier . --write",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "jest",
+    "check": "node scripts/run-checks.js",
     "db:stop": "docker compose stop",
     "migration:generate": "drizzle-kit generate --name=schema",
     "migration:create:data": "drizzle-kit generate --custom --name=data",
