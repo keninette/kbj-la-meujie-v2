@@ -39,7 +39,7 @@ npm run scripts:list
 ## Project structure
 
 ```
-.claude/             Claude Code: the project's skills, and its settings (the Stop hook)
+.claude/             Claude Code: the project's skills and agents, and its settings (the Stop hook)
 app/
   _components/
     _basics/         Shared components: buttons, chips, fieldsets and inputs, drawer, dialog, menus…
@@ -70,6 +70,7 @@ The full rules, followed by people and by Claude, are in [CLAUDE.md](CLAUDE.md).
 ## Claude Code
 
 - **Skills** (`.claude/skills/`): `/check`, `/new-component`, `/new-migration`. Each one holds the steps of a task and points to the rules of CLAUDE.md.
+- **Agent** (`.claude/agents/`): `rules-reviewer` reviews changes against the rules of CLAUDE.md, in its own context, and reports the broken rules. It only reads. Claude uses it before opening a pull request, or when you ask for it.
 - **Stop hook** (`.claude/settings.json`): when Claude finishes answering and files changed since the last check, it runs `npm run check` and sends the failures back to Claude, which then fixes them or reports them.
 - Personal settings (e.g. permissions) go in `.claude/settings.local.json`, which isn't committed.
 
