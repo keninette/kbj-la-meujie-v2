@@ -53,6 +53,7 @@ Scratchie: a Next.js (App Router) app for tabletop RPG game masters, in French. 
 - **A table is a Drizzle `pgTable` in its `<name>.entity.ts`** (`adventureTable` in `adventure/adventure.entity.ts`), which also exports its type, inferred from the table (`$inferSelect`). A repository extends `GenericRepository` and queries with `this.db` (`app/_lib/database/db.client.ts`), server-side only.
 - **A column that can be empty is `null`**, as the database returns it, down to the DTOs (`universe!: UniverseDto | null`), not an optional property.
 - **Migrations** are in `app/_lib/database/migrations/`, with schema and data apart: after changing an entity, `npm run migration:generate` writes `NNNN_schema.sql`; data goes in its own `NNNN_data.sql`, created empty by `npm run migration:create:data`. `npm run dev` runs the new ones. Never change a migration that has already run, nor the generated `meta/` folder.
+- **A new environment variable** goes in `.env.example` too, with a value that works locally (`.env.local` isn't in git).
 
 ## Shared components
 

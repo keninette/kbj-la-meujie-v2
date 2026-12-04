@@ -7,7 +7,7 @@ Stack: Next.js (App Router), React, TypeScript, Sass modules, Material UI (drawe
 
 ## Getting Started
 
-Start Docker Desktop, create the `.env.local` file described in [Database](#database), then run the development server:
+Start Docker Desktop, create your `.env.local` file from `.env.example` (see [Database](#database)), then run the development server:
 
 ```bash
 npm run dev
@@ -100,10 +100,10 @@ For raw (unsuppressed) variants and script discovery, see [Common commands](#com
 
 The adventures are stored in PostgreSQL 17, run by Docker (`docker-compose.yml`), and read with [Drizzle ORM](https://orm.drizzle.team).
 
-You need Docker Desktop running, and a `.env.local` file at the root of the project with:
+You need Docker Desktop running, and a `.env.local` file at the root of the project. It isn't in git: copy `.env.example`, which has the local database's `DATABASE_URL`:
 
 ```bash
-DATABASE_URL="postgres://scratchie:scratchie@localhost:5432/scratchie"
+cp .env.example .env.local
 ```
 
 `npm run dev` starts the database container, waits until it's ready, runs the new migrations, then starts Next.js. The container keeps running when you stop Next.js: `npm run db:stop` stops it. The data is kept in a Docker volume, which only `docker compose down -v` deletes.
