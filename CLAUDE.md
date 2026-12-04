@@ -15,7 +15,7 @@
 - **If a fix needs a long comment to justify it, look for a simpler one first.**
 - **For pixel-level tweaks, propose the simple change and let me check it in the browser**, instead of trying to prove it is exact.
 - **If I'm asking for design updates, please ask before creating an artefact**. Sometimes it's ok to edit code directly in the page, and even to duplicate a block to allow for several suggestions. Just ask what I prefer.
-- **Before saying it's done, run the same checks as the CI** (on each pull request): `npx prettier . --check`, `npm run lint`, `npm run bem-lint`, `npm run typecheck` and `npm run test`. Say which ones fail, if any.
+- **Before saying it's done, run `/check`**: the same checks as the CI (on each pull request). Say which ones fail, if any.
 - **Always update README.md and CLAUDE.md after a coding session if necessary, ask before**
 - **Keep the files' LF line endings.** A script that rewrites a file on Windows (e.g. Python in text mode) writes CRLF, and the whole file then shows as changed: write with `newline=""`, or convert back before saying it's done.
 
@@ -41,6 +41,7 @@ Scratchie: a Next.js (App Router) app for tabletop RPG game masters, in French. 
   - `.enum.ts`, `.type.ts`, `.dto.ts`, `.entity.ts`, `.repository.ts`, `.service.ts`, `.mapper.ts`.
   - Generic tools that don't know the domain (e.g. `class-names.ts`) have no suffix.
 - Path aliases: `@/app/…`, `@lib/…` (`app/_lib`), `@components/…` (`app/_components`).
+- `.claude/skills/`: the project's Claude Code skills (`/check`, `/new-component`, `/new-migration`). They hold the steps of a task and point to the rules of this file rather than copying them.
 - **All text shown to the user goes through `translate(key, namespace)`** with its key in `app/_dictionaries/fr/<namespace>.fr.json`. Keys are grouped by feature with a dot (`combatAction.damage`, `stats.hp`). For a count, use `key.one` / `key.other` and pass `count`.
 - **Shared components carry their own generic text** in `app/_dictionaries/fr/components.fr.json`, under the component's name (`autocompleteInput.noResult`, `customDialog.close`). The text specific to a page (a label, a title) is passed as a prop.
 - Add `data-testid` to the elements the tests need (see Tests).
