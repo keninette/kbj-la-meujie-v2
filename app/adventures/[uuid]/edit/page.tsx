@@ -3,6 +3,7 @@ import EditBasicData from "@/app/adventures/[uuid]/edit/components/EditBasicData
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { getAdventureService, getUniverseService } from "@lib/registry";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 export async function generateMetadata({
   params,
@@ -11,6 +12,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { uuid } = await params;
   const adventure = await getAdventureService().getOne(uuid);
+
+  if (!adventure) {
+    notFound();
+  }
 
   return { title: adventure.name };
 }
@@ -27,6 +32,10 @@ const EditAdventurePage = async ({
     getAdventureService().getOne(uuid),
     getUniverseService().getAll(),
   ]);
+
+  if (!adventure) {
+    notFound();
+  }
 
   return (
     <section className={styles["edit-adventure-page__section"]}>

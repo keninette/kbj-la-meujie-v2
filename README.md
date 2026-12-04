@@ -1,26 +1,26 @@
 Scratchie is a [Next.js](https://nextjs.org) application for tabletop RPG game masters, in French:
 
-- **Adventures**: create and edit your adventures, stored in Supabase.
+- **Adventures**: create and edit your adventures, stored in a local PostgreSQL database (see [Database](#database)).
 - **Combat tracker**: run a D&D / Baldur's Gate 3 fight, with characters imported from [bg3.wiki](https://bg3.wiki). The combat is kept in the browser's local storage. How the import works, and what to look out for when changing it: [app/combat-tracker/\_lib/bg3-wiki/README.md](app/combat-tracker/_lib/bg3-wiki/README.md).
 
-Stack: Next.js (App Router), React, TypeScript, Sass modules, Material UI (drawers, dialogs, menus), react-hook-form, Supabase, Jest + React Testing Library.
+Stack: Next.js (App Router), React, TypeScript, Sass modules, Material UI (drawers, dialogs, menus), react-hook-form, PostgreSQL (Docker) with Drizzle ORM, Jest + React Testing Library.
 
 ## Getting Started
 
-First, run the development server:
+Start Docker Desktop, create your `.env.local` file from `.env.example` (see [Database](#database)), then run the development server:
 
 ```bash
 npm run dev
 ```
 
-If needed, you can run the equivalent command with Yarn, pnpm, or Bun.
+It also starts the database and runs the new migrations.
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
 ## Common commands
 
 ```bash
-npm run dev         # Dev server (suppressed baseline warning)
+npm run dev         # Database, migrations, then dev server (suppressed baseline warning)
 npm run dev:raw     # Dev server (unsuppressed warning)
 npm run build       # Production build (suppressed baseline warning)
 npm run build:raw   # Production build (unsuppressed warning)
@@ -28,8 +28,10 @@ npm run start       # Production server (suppressed baseline warning)
 npm run start:raw   # Production server (unsuppressed warning)
 npm run lint        # ESLint
 npm run bem-lint    # Checks the BEM naming of the CSS classes
+npm run typecheck   # Generates the Next.js types, then checks the TypeScript types
 npm run prettify    # Formats every file with Prettier
 npm run test        # Jest
+npm run db:stop     # Stops the database container
 npm run scripts:list
 ```
 
@@ -40,7 +42,8 @@ app/
   _components/
     _basics/         Shared components: buttons, chips, fieldsets and inputs, drawer, dialog, menus…
   _dictionaries/fr/  Translations, one JSON file per namespace
-  _lib/              Shared types, enums and data access (Supabase repositories and services)
+  _lib/              Shared types, enums and data access (Drizzle entities, repositories, services)
+    database/        Database client and migrations
   adventures/        Pages, with their dedicated components and logic
   mixins.scss        Shared style patterns
   variables.token.scss  Raw design values (colors, spacings, sizes…)
@@ -73,10 +76,10 @@ Translations are mocked in the tests: they check translation keys, not French te
 
 ## Continuous integration
 
-Every push runs, in `.github/workflows/ci.yml`: ESLint, the BEM lint, the Prettier check, then the tests. Run them locally before pushing:
+Every pull request runs, in `.github/workflows/ci.yml`: ESLint, the BEM lint, the Prettier check and the type check, then the tests. Run them locally before pushing:
 
 ```bash
-npm run lint && npm run bem-lint && npx prettier . --check && npm run test
+npm run lint && npm run bem-lint && npx prettier . --check && npm run typecheck && npm run test
 ```
 
 ## Baseline warning suppression
@@ -93,34 +96,30 @@ If upstream data/warnings are fixed later, this suppression can be removed.
 
 For raw (unsuppressed) variants and script discovery, see [Common commands](#common-commands).
 
-## Connect to the database
+## Database
 
-Follow [the Supabase local development guide](https://supabase.com/docs/guides/local-development).
+The adventures are stored in PostgreSQL 17, run by Docker (`docker-compose.yml`), and read with [Drizzle ORM](https://orm.drizzle.team).
 
-### Locally
-
-You need Docker Desktop installed.
+You need Docker Desktop running, and a `.env.local` file at the root of the project. It isn't in git: copy `.env.example`, which has the local database's `DATABASE_URL`:
 
 ```bash
-# Start local Supabase services
-npx supabase start
-
-# Supabase Studio
-http://localhost:54323
+cp .env.example .env.local
 ```
 
-### Migrations
+`npm run dev` starts the database container, waits until it's ready, runs the new migrations, then starts Next.js. The container keeps running when you stop Next.js: `npm run db:stop` stops it. The data is kept in a Docker volume, which only `docker compose down -v` deletes.
 
-For now we have to write our migrations manually, you can use the following commands to create & run migrations:
+The database uses port 5432. If another PostgreSQL already uses it (e.g. one installed on the computer), the container can't start: change the first number of `ports` in `docker-compose.yml` (e.g. `"5433:5432"`), and the port in `DATABASE_URL`.
+
+### Schema and migrations
+
+- Each table is defined with Drizzle in a `*.entity.ts` file of `app/_lib/` (e.g. `adventure/adventure.entity.ts`), which also exports its type.
+- The migrations are SQL files in `app/_lib/database/migrations/`. They run in order, and each one only once: the database records them in `drizzle.__drizzle_migrations`. The `meta/` folder is drizzle-kit's record of the schema after each migration: commit it, never edit it.
+- Schema and data changes go in separate migrations, named after their kind:
 
 ```bash
-npm run migration:create
-npm run migration:run
+npm run migration:generate     # NNNN_schema.sql, generated from the changes in the entities
+npm run migration:create:data  # NNNN_data.sql, empty: write its SQL by hand
+npm run migration:run          # Runs the new migrations (npm run dev does it too)
 ```
 
-## Deployment
-
-Production URL: https://kbj-la-meujie-v2-a4hn.vercel.app/.
-
-Deployments are automatic on push/merge to `main`.
-For deployment details, see [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying).
+To change the schema: edit an entity, run `npm run migration:generate`, read the generated SQL, then run `npm run dev`. Never change a migration that has already run: add a new one.

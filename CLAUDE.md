@@ -15,13 +15,13 @@
 - **If a fix needs a long comment to justify it, look for a simpler one first.**
 - **For pixel-level tweaks, propose the simple change and let me check it in the browser**, instead of trying to prove it is exact.
 - **If I'm asking for design updates, please ask before creating an artefact**. Sometimes it's ok to edit code directly in the page, and even to duplicate a block to allow for several suggestions. Just ask what I prefer.
-- **Before saying it's done, run the same checks as the CI**: `npx prettier . --check`, `npm run lint`, `npm run bem-lint`, `npx tsc --noEmit` and `npm run test`. Say which ones fail, if any.
+- **Before saying it's done, run the same checks as the CI** (on each pull request): `npx prettier . --check`, `npm run lint`, `npm run bem-lint`, `npm run typecheck` and `npm run test`. Say which ones fail, if any.
 - **Always update README.md and CLAUDE.md after a coding session if necessary, ask before**
 - **Keep the files' LF line endings.** A script that rewrites a file on Windows (e.g. Python in text mode) writes CRLF, and the whole file then shows as changed: write with `newline=""`, or convert back before saying it's done.
 
 ## Project
 
-Scratchie: a Next.js (App Router) app for tabletop RPG game masters, in French. It has adventures (stored in Supabase) and a D&D / Baldur's Gate 3 combat tracker (stored in the browser's local storage, with characters imported from bg3.wiki).
+Scratchie: a Next.js (App Router) app for tabletop RPG game masters, in French. It has adventures (stored in a local PostgreSQL database run by Docker, read with Drizzle ORM) and a D&D / Baldur's Gate 3 combat tracker (stored in the browser's local storage, with characters imported from bg3.wiki).
 
 **Before changing the wiki import, read `app/combat-tracker/_lib/bg3-wiki/README.md`** (how it works, the Cargo tables, the translations, the pitfalls already met), and update it with what you change or learn.
 
@@ -47,6 +47,13 @@ Scratchie: a Next.js (App Router) app for tabletop RPG game masters, in French. 
 - Remove dead code and unused imports, variables, classes and translation keys when you see them.
 - **An item added to a list of the character form** (condition, passive, action…) is typed in a draft with `useNewItem`, turned into the item by an `<item>FromDraft` helper in `_lib/` (null when it can't be added). When it may come from one of our lists, the form offers the list (`AutocompleteInput`), then "ou" (`form-or` mixin), then the typed fields. An item with nothing else to fill in is added as soon as it's picked (`FeaturesFieldset`); otherwise picking one clears the other (`ConditionInputs`, which also has a duration and a save).
 - **Name booleans positively**, for what is true: `showTooltip` (default `true`), `isOpened`, `hasChanges`; not `hideTooltip` or `isNotOpened`. A negation is easier to read when it's written out at the call site: `showTooltip={false}`, `!isOpened`.
+
+## Database
+
+- **A table is a Drizzle `pgTable` in its `<name>.entity.ts`** (`adventureTable` in `adventure/adventure.entity.ts`), which also exports its type, inferred from the table (`$inferSelect`). A repository extends `GenericRepository` and queries with `this.db` (`app/_lib/database/db.client.ts`), server-side only.
+- **A column that can be empty is `null`**, as the database returns it, down to the DTOs (`universe!: UniverseDto | null`), not an optional property.
+- **Migrations** are in `app/_lib/database/migrations/`, with schema and data apart: after changing an entity, `npm run migration:generate` writes `NNNN_schema.sql`; data goes in its own `NNNN_data.sql`, created empty by `npm run migration:create:data`. `npm run dev` runs the new ones. Never change a migration that has already run, nor the generated `meta/` folder.
+- **A new environment variable** goes in `.env.example` too, with a value that works locally (`.env.local` isn't in git).
 
 ## Shared components
 

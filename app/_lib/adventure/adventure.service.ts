@@ -25,6 +25,8 @@ export class AdventureService {
   getOne = cache(async (uuid: string) => {
     const adventure = await this.repository.getOne(uuid);
 
-    return this.mapper.toAdventureDto(adventure, this.universeMapper);
+    return (
+      adventure && this.mapper.toAdventureDto(adventure, this.universeMapper)
+    );
   });
 }

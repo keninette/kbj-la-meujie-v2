@@ -1,13 +1,16 @@
-import { Universe } from "@lib/universe/universe.entity";
-import { v4 as uuidv4 } from "uuid";
+import { integer, pgTable, varchar } from "drizzle-orm/pg-core";
+import { Universe, universeTable } from "@lib/universe/universe.entity";
 
-export class Adventure {
-  id!: number;
-  name!: string;
-  universe?: Universe;
-  uuid!: string;
+export const adventureTable = pgTable("adventure", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  name: varchar().notNull(),
+  uuid: varchar().notNull().unique(),
+  universeCode: varchar("universe_code").references(() => universeTable.code),
+});
 
-  constructor() {
-    this.uuid = uuidv4();
-  }
-}
+export type Adventure = Omit<
+  typeof adventureTable.$inferSelect,
+  "universeCode"
+> & {
+  universe: Universe | null;
+};
