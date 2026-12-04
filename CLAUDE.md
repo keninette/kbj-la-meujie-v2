@@ -15,7 +15,7 @@
 - **If a fix needs a long comment to justify it, look for a simpler one first.**
 - **For pixel-level tweaks, propose the simple change and let me check it in the browser**, instead of trying to prove it is exact.
 - **If I'm asking for design updates, please ask before creating an artefact**. Sometimes it's ok to edit code directly in the page, and even to duplicate a block to allow for several suggestions. Just ask what I prefer.
-- **Before saying it's done, run the CI checks and the type check**: `npx prettier . --check`, `npm run lint`, `npm run bem-lint`, `npm run test` (all four run by the CI on each pull request) and `npx tsc --noEmit`. Say which ones fail, if any.
+- **Before saying it's done, run the same checks as the CI** (on each pull request): `npx prettier . --check`, `npm run lint`, `npm run bem-lint`, `npm run typecheck` and `npm run test`. Say which ones fail, if any.
 - **Always update README.md and CLAUDE.md after a coding session if necessary, ask before**
 - **Keep the files' LF line endings.** A script that rewrites a file on Windows (e.g. Python in text mode) writes CRLF, and the whole file then shows as changed: write with `newline=""`, or convert back before saying it's done.
 

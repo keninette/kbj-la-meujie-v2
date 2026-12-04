@@ -28,6 +28,7 @@ npm run start       # Production server (suppressed baseline warning)
 npm run start:raw   # Production server (unsuppressed warning)
 npm run lint        # ESLint
 npm run bem-lint    # Checks the BEM naming of the CSS classes
+npm run typecheck   # Generates the Next.js types, then checks the TypeScript types
 npm run prettify    # Formats every file with Prettier
 npm run test        # Jest
 npm run db:stop     # Stops the database container
@@ -75,10 +76,10 @@ Translations are mocked in the tests: they check translation keys, not French te
 
 ## Continuous integration
 
-Every pull request runs, in `.github/workflows/ci.yml`: ESLint, the BEM lint, the Prettier check, then the tests. Run them locally before pushing, with the type check, which the CI doesn't run:
+Every pull request runs, in `.github/workflows/ci.yml`: ESLint, the BEM lint, the Prettier check and the type check, then the tests. Run them locally before pushing:
 
 ```bash
-npm run lint && npm run bem-lint && npx prettier . --check && npx tsc --noEmit && npm run test
+npm run lint && npm run bem-lint && npx prettier . --check && npm run typecheck && npm run test
 ```
 
 ## Baseline warning suppression

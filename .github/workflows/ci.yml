@@ -32,6 +32,9 @@ jobs:
       - name: Run Prettier
         run: npx prettier . --check
 
+      - name: Run TypeScript
+        run: npm run typecheck
+
   tests:
     runs-on: ubuntu-latest
 

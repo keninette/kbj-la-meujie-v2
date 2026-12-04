@@ -15,6 +15,7 @@
     "lint": "eslint",
     "bem-lint": "postcss app/**/*.scss --dir tmp --no-map",
     "prettify": "npx prettier . --write",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "jest",
     "db:stop": "docker compose stop",
     "migration:generate": "drizzle-kit generate --name=schema",
@@ -35,8 +36,7 @@
     "postcss-reporter": "^7.1.0",
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "react-hook-form": "^7.89.0",
-    "reflect-metadata": "^0.2.2"
+    "react-hook-form": "^7.89.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
