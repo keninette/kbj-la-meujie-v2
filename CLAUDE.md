@@ -17,7 +17,7 @@
 - **If I'm asking for design updates, please ask before creating an artefact**. Sometimes it's ok to edit code directly in the page, and even to duplicate a block to allow for several suggestions. Just ask what I prefer.
 - **Before saying it's done, run `/check`**: the same checks as the CI (on each pull request). Say which ones fail, if any.
 - **Always update README.md and CLAUDE.md after a coding session if necessary, ask before**
-- **Keep the files' LF line endings.** A script that rewrites a file on Windows (e.g. Python in text mode) writes CRLF, and the whole file then shows as changed: write with `newline=""`, or convert back before saying it's done.
+- **Files use LF line endings** (`.gitattributes`). A script that rewrites a file on Windows (e.g. Python in text mode) writes CRLF, which `/check` reports through Prettier: `npm run prettify` converts it back.
 
 ## Project
 
