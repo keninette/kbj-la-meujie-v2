@@ -4,5 +4,5 @@ export class AdventureDto {
   id!: number;
   name!: string;
   uuid!: string;
-  universe?: UniverseDto;
+  universe!: UniverseDto | null;
 }

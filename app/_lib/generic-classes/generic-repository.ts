@@ -1,14 +1,7 @@
 import "server-only";
 
-import { SupabaseClient } from "@supabase/supabase-js";
-import { supabaseClient } from "@lib/supabase.client";
+import { db } from "@lib/database/db.client";
 
 export class GenericRepository {
-  protected client!: SupabaseClient;
-  protected name!: string;
-
-  constructor(name: string) {
-    this.client = supabaseClient;
-    this.name = name;
-  }
+  protected db = db;
 }
