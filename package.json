@@ -28,7 +28,6 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/material": "^7.3.6",
-    "@supabase/supabase-js": "^2.86.2",
     "drizzle-orm": "^0.45.4",
     "i18next": "^25.7.2",
     "next": "^16.0.7",
@@ -37,8 +36,7 @@
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "react-hook-form": "^7.89.0",
-    "reflect-metadata": "^0.2.2",
-    "uuid": "^13.0.0"
+    "reflect-metadata": "^0.2.2"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
@@ -66,7 +64,6 @@
     "postcss-cli": "^11.0.1",
     "prettier": "3.7.3",
     "sass": "^1.94.2",
-    "supabase": "^2.63.1",
     "tailwindcss": "^4",
     "ts-node": "^10.9.2",
     "typescript": "^5",
