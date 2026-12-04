@@ -15,6 +15,8 @@ type ActionsSectionProps = {
   actions?: CombatAction[];
   /** To grey out the actions whose resources have no use left */
   actionResourcesLeft?: Record<string, number>;
+  /** Opens the turn form with the action clicked, e.g. during a combat */
+  onPlayAction?: (action: CombatAction) => void;
 };
 
 /**
@@ -25,6 +27,7 @@ type ActionsSectionProps = {
 const ActionsSection = ({
   actions = [],
   actionResourcesLeft = {},
+  onPlayAction,
 }: ActionsSectionProps) => {
   const hasResources = Object.keys(actionResourcesLeft).length > 0;
   if (actions.length === 0 && !hasResources) {
@@ -70,6 +73,7 @@ const ActionsSection = ({
                     isDisabled={
                       !hasEnoughResources(action, actionResourcesLeft)
                     }
+                    onClick={onPlayAction && (() => onPlayAction(action))}
                   />
                 </li>
               ))}

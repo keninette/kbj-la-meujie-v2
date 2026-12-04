@@ -25,7 +25,9 @@ export const describeConditionDuration = (condition: CombatCondition): string =>
     .join(" ");
 
 /** The saving throw that ends a condition: "CON DD 13" */
-export const describeConditionSave = (condition: CombatCondition): string =>
+export const describeConditionSave = (
+  condition: Pick<CombatCondition, "saveThrowStat" | "saveThrowDc">,
+): string =>
   [
     condition.saveThrowStat,
     condition.saveThrowDc !== undefined &&

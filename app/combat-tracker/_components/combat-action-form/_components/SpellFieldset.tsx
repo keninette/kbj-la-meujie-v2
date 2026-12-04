@@ -4,9 +4,6 @@ import Fieldset, {
 } from "@/app/_components/_basics/form/fieldset/Fieldset";
 import SelectInput from "@/app/_components/_basics/form/select-input/SelectInput";
 import TextInput from "@/app/_components/_basics/form/text-input/TextInput";
-import ButtonWithIcon from "@/app/_components/_basics/button-with-icon/ButtonWithIcon";
-import { ButtonVariant } from "@/app/_lib/enums/button-variant.enum";
-import { FaIconStyleEnum } from "@/app/_lib/enums/fa-icon.style.enum";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { useFormContext } from "react-hook-form";
 import type { CombatActionFormValues } from "../combat-action-form.helper";
@@ -14,16 +11,18 @@ import { getActionResourceName } from "@/app/combat-tracker/_lib/action-resource
 
 type SpellFieldsetProps = {
   selectedCharacter: CombatCharacter;
-  disabled: boolean;
-  onAddHistory: () => void;
+  /** Pre-filled from the action played: its amount goes with its resource */
+  spellUsed?: Pick<
+    CombatActionFormValues,
+    "spellUsedLevel" | "spellUsedAmount"
+  >;
 };
 
 const SpellFieldset = ({
   selectedCharacter,
-  disabled,
-  onAddHistory,
+  spellUsed,
 }: SpellFieldsetProps) => {
-  const { register } = useFormContext<CombatActionFormValues>();
+  const { register, setValue } = useFormContext<CombatActionFormValues>();
   const actionResources = Object.entries(
     selectedCharacter.actionResourcesLeft ?? {},
   );
@@ -39,7 +38,15 @@ const SpellFieldset = ({
             id="spellUsedLevel"
             label={translate("form.nameOrLevel", "combatTracker")}
             {...register("spellUsedLevel", {
-              setValueAs: (value) => (value === "" ? null : String(value)),
+              // Also run on the default null: kept null, not "null"
+              setValueAs: (value) => value || null,
+              onChange: (event) =>
+                setValue(
+                  "spellUsedAmount",
+                  spellUsed && event.target.value === spellUsed.spellUsedLevel
+                    ? spellUsed.spellUsedAmount
+                    : 1,
+                ),
             })}
           >
             <option value="">
@@ -60,15 +67,6 @@ const SpellFieldset = ({
           id="spellUsedName"
           label={translate("form.name", "combatTracker")}
           {...register("spellUsedName")}
-        />
-        <ButtonWithIcon
-          variant={ButtonVariant.SECONDARY}
-          label={translate("combatAction.validate", "combatTracker")}
-          faIcon="check"
-          faIconStyle={FaIconStyleEnum.SOLID}
-          iconPosition="left"
-          disabled={disabled}
-          onClick={onAddHistory}
         />
       </FieldsetRow>
     </Fieldset>

@@ -16,6 +16,17 @@
     cursor: help;
   }
 
+  &--clickable {
+    cursor: pointer;
+
+    font: inherit;
+    text-align: left;
+
+    &:hover {
+      border-color: var(--color-border--dark);
+    }
+  }
+
   &--disabled {
     opacity: var(--opacity--disabled);
   }

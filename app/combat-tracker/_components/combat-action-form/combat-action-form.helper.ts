@@ -1,10 +1,23 @@
+import { translate } from "@/app/_dictionaries/dictionnary";
 import { findCharacterIndexById } from "@/app/_lib/combat/combat.helper";
 import type { CombatCharacter } from "@/app/_lib/types/combat-character.type";
+import type { CombatAction } from "@/app/_lib/types/combat-action.type";
 import { getMaxAlternativeHp } from "@/app/combat-tracker/_lib/hp.helper";
 import {
   conditionFromDraft,
+  describeConditionSave,
   type ConditionDraft,
 } from "@/app/combat-tracker/_lib/combat-condition.helper";
+import {
+  ActionCostKind,
+  parseActionCost,
+} from "@/app/combat-tracker/_lib/combat-action.helper";
+import {
+  getActionResourceName,
+  getSpellSlotsFrom,
+  isSpellSlot,
+} from "@/app/combat-tracker/_lib/action-resource.helper";
+import { getWikiText } from "@/app/combat-tracker/_lib/wiki-text.helper";
 
 export type CombatActionFormValues = {
   attackTargetId: string;
@@ -13,6 +26,8 @@ export type CombatActionFormValues = {
   healAmount: number;
   spellUsedName: string;
   spellUsedLevel: string | null;
+  /** Uses of the resource spent, e.g. 2 for "layonh:2" */
+  spellUsedAmount: number;
   inflictedConditionTargetId: string;
   inflictedCondition: ConditionDraft;
   reviveTargetId: string;
@@ -127,6 +142,154 @@ export const resetRevivedCharacter = (
   conditions: [],
 });
 
+/**
+ * The "spell used" fieldset filled from an action played: its name, and the
+ * resource it spends when the character has enough uses left of it. A spell
+ * takes the lowest slot of its level or higher that has. Nothing for an
+ * action that is no spell and spends no resource, e.g. a weapon attack.
+ * Only its first resource: our actions don't spend two.
+ */
+export const spellUsedFromAction = (
+  action: CombatAction,
+  actionResourcesLeft: Record<string, number> = {},
+): Pick<
+  CombatActionFormValues,
+  "spellUsedName" | "spellUsedLevel" | "spellUsedAmount"
+> | null => {
+  const cost = action.costs
+    .map(parseActionCost)
+    .find(({ kind }) => kind === ActionCostKind.ACTION_RESOURCE);
+  if (!cost?.resource && action.spellLevel === undefined) {
+    return null;
+  }
+
+  const amount = cost?.amount ?? 1;
+  const resource = !cost?.resource
+    ? undefined
+    : isSpellSlot(cost.resource)
+      ? getSpellSlotsFrom(cost.resource, actionResourcesLeft).find(
+          ([, left]) => left >= amount,
+        )?.[0]
+      : (actionResourcesLeft[cost.resource] ?? 0) >= amount
+        ? cost.resource
+        : undefined;
+
+  return {
+    spellUsedName: getWikiText(action, "fr").name,
+    spellUsedLevel: resource ?? null,
+    spellUsedAmount: resource ? amount : 1,
+  };
+};
+
+/**
+ * The history lines of a turn: one per fieldset whose required fields are
+ * filled, in the order of the form. What saving it will apply.
+ */
+export const describeCombatActionFormValues = (
+  values: CombatActionFormValues,
+  characters: CombatCharacter[],
+  characterName: string,
+): string[] => {
+  const targetName = (id: string) =>
+    characters.find((character) => character.id === id)?.name;
+  const character = characterName;
+  const entries: string[] = [];
+
+  const revived = targetName(values.reviveTargetId);
+  if (revived) {
+    entries.push(
+      translate("history.revive", "combatTracker", {
+        character,
+        target: revived,
+      }),
+    );
+  }
+
+  const reanimated = targetName(values.reanimateTargetId);
+  if (reanimated) {
+    entries.push(
+      translate("history.reanimate", "combatTracker", {
+        character,
+        target: reanimated,
+      }),
+    );
+  }
+
+  // A miss is recorded too: 0 damage
+  const attacked = targetName(values.attackTargetId);
+  if (attacked) {
+    entries.push(
+      translate("history.attack", "combatTracker", {
+        character,
+        target: attacked,
+        damage: String(values.attackDamage),
+      }),
+    );
+  }
+
+  const healed = targetName(values.healTargetId);
+  if (healed && values.healAmount > 0) {
+    entries.push(
+      translate("history.heal", "combatTracker", {
+        character,
+        target: healed,
+        heal: String(values.healAmount),
+      }),
+    );
+  }
+
+  const { spellUsedName, spellUsedLevel, spellUsedAmount } = values;
+  const resource =
+    spellUsedLevel !== null
+      ? `${getActionResourceName(spellUsedLevel)}${spellUsedAmount > 1 ? ` ×${spellUsedAmount}` : ""}`
+      : undefined;
+  if (spellUsedName || resource) {
+    entries.push(
+      translate(
+        !spellUsedName
+          ? "history.spellLeveled"
+          : resource
+            ? "history.spell"
+            : "history.spellNamed",
+        "combatTracker",
+        {
+          character,
+          ...(spellUsedName ? { spell: spellUsedName } : {}),
+          ...(resource ? { resource } : {}),
+        },
+      ),
+    );
+  }
+
+  const condition = conditionFromDraft(values.inflictedCondition);
+  const conditionTarget = targetName(values.inflictedConditionTargetId);
+  if (condition && conditionTarget) {
+    const save = describeConditionSave(condition);
+    const line = translate(
+      condition.numberOfTurns !== undefined
+        ? "history.condition"
+        : "history.conditionWithoutDuration",
+      "combatTracker",
+      {
+        character,
+        condition: condition.name,
+        target: conditionTarget,
+        ...(condition.numberOfTurns !== undefined
+          ? { duration: String(condition.numberOfTurns) }
+          : {}),
+      },
+    );
+    // "… pendant 3 tours (sauvegarde CON DD 13)", as in the condition's chip
+    entries.push(
+      save
+        ? `${line} ${translate("history.conditionSave", "combatTracker", { save })}`
+        : line,
+    );
+  }
+
+  return entries;
+};
+
 export const applyCombatActionFormValues = (
   characters: CombatCharacter[],
   selectedCharacterId: string,
@@ -179,12 +342,15 @@ export const applyCombatActionFormValues = (
     const actionResourcesLeft =
       updatedCharacters[selectedCharacterIndex]?.actionResourcesLeft ?? {};
     const remainingUses = actionResourcesLeft[values.spellUsedLevel];
-    if (typeof remainingUses === "number" && remainingUses > 0) {
+    if (
+      typeof remainingUses === "number" &&
+      remainingUses >= values.spellUsedAmount
+    ) {
       updatedCharacters[selectedCharacterIndex] = {
         ...updatedCharacters[selectedCharacterIndex],
         actionResourcesLeft: {
           ...actionResourcesLeft,
-          [values.spellUsedLevel]: remainingUses - 1,
+          [values.spellUsedLevel]: remainingUses - values.spellUsedAmount,
         },
       };
       hasChanges = true;

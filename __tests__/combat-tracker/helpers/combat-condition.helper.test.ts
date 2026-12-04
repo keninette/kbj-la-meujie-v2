@@ -49,8 +49,6 @@ describe("describeConditionSave", () => {
     ["only the DC", { saveThrowDc: 10 }, "DD 10"],
     ["nothing without a save", {}, ""],
   ])("shows %s", (_, known, expected) => {
-    expect(describeConditionSave({ id: "c1", name: "Prone", ...known })).toBe(
-      expected,
-    );
+    expect(describeConditionSave(known)).toBe(expected);
   });
 });

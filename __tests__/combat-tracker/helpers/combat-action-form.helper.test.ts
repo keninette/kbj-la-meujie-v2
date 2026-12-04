@@ -3,8 +3,11 @@ import {
   CombatActionFormValues,
   applyDamageToCharacter,
   applyHealToCharacter,
+  describeCombatActionFormValues,
   resetRevivedCharacter,
+  spellUsedFromAction,
 } from "@/app/combat-tracker/_components/combat-action-form/combat-action-form.helper";
+import type { CombatAction } from "@/app/_lib/types/combat-action.type";
 import { EMPTY_CONDITION_DRAFT } from "@/app/combat-tracker/_lib/combat-condition.helper";
 import { buildCharacter } from "../_fixtures/combat-tracker.fixtures";
 
@@ -159,6 +162,7 @@ describe("applyCombatActionFormValues inflicted condition", () => {
     healAmount: 0,
     spellUsedName: "",
     spellUsedLevel: null,
+    spellUsedAmount: 1,
     inflictedConditionTargetId: "goblin",
     inflictedCondition: {
       ...EMPTY_CONDITION_DRAFT,
@@ -198,5 +202,171 @@ describe("applyCombatActionFormValues inflicted condition", () => {
     );
 
     expect(updated[0].conditions?.[0].appliedOnTurn).toBeUndefined();
+  });
+});
+
+describe("spellUsedFromAction", () => {
+  it.each<{
+    case: string;
+    action: CombatAction;
+    left: Record<string, number>;
+    expected: object;
+  }>([
+    {
+      case: "the slot of the spell's level",
+      action: { name: "Moonbeam", costs: ["action", "2"], spellLevel: 2 },
+      left: { "1": 2, "2": 1 },
+      expected: { spellUsedLevel: "2", spellUsedAmount: 1 },
+    },
+    {
+      case: "the lowest higher slot left, to upcast",
+      action: { name: "Moonbeam", costs: ["action", "2"], spellLevel: 2 },
+      left: { "1": 2, "2": 0, "4": 1, "3": 1 },
+      expected: { spellUsedLevel: "3", spellUsedAmount: 1 },
+    },
+    {
+      case: "a class resource",
+      action: { name: "Rage", costs: ["bonus", "rage"] },
+      left: { rage: 1 },
+      expected: { spellUsedLevel: "rage", spellUsedAmount: 1 },
+    },
+    {
+      case: "several uses of a resource",
+      action: { name: "Lay on Hands", costs: ["action", "layonh:2"] },
+      left: { layonh: 3 },
+      expected: { spellUsedLevel: "layonh", spellUsedAmount: 2 },
+    },
+    {
+      case: "no resource without enough uses left",
+      action: { name: "Lay on Hands", costs: ["action", "layonh:2"] },
+      left: { layonh: 1 },
+      expected: { spellUsedLevel: null, spellUsedAmount: 1 },
+    },
+    {
+      case: "no resource the character doesn't track",
+      action: { name: "Rage", costs: ["bonus", "rage"] },
+      left: {},
+      expected: { spellUsedLevel: null, spellUsedAmount: 1 },
+    },
+    {
+      case: "only the name of a cantrip",
+      action: { name: "Fire Bolt", costs: ["action"], spellLevel: 0 },
+      left: { "1": 2 },
+      expected: { spellUsedLevel: null, spellUsedAmount: 1 },
+    },
+  ])("fills $case", ({ action, left, expected }) => {
+    expect(spellUsedFromAction(action, left)).toEqual({
+      spellUsedName: action.name,
+      ...expected,
+    });
+  });
+
+  it("fills nothing for an action that is no spell and spends no resource", () => {
+    expect(
+      spellUsedFromAction({ name: "Main Hand Attack", costs: ["action"] }),
+    ).toBeNull();
+  });
+});
+
+describe("applyCombatActionFormValues spell used", () => {
+  it("spends the amount of uses of the resource", () => {
+    const character = buildCharacter({
+      id: "paladin",
+      actionResourcesLeft: { layonh: 3 },
+    });
+    const { characters } = applyCombatActionFormValues(
+      [character],
+      "paladin",
+      {
+        attackTargetId: "",
+        attackDamage: 0,
+        healTargetId: "",
+        healAmount: 0,
+        spellUsedName: "Lay on Hands",
+        spellUsedLevel: "layonh",
+        spellUsedAmount: 2,
+        inflictedConditionTargetId: "",
+        inflictedCondition: EMPTY_CONDITION_DRAFT,
+        reviveTargetId: "",
+        reanimateTargetId: "",
+      },
+      () => "condition-1",
+    );
+
+    expect(characters[0].actionResourcesLeft).toEqual({ layonh: 1 });
+  });
+});
+
+describe("describeCombatActionFormValues", () => {
+  const empty: CombatActionFormValues = {
+    attackTargetId: "",
+    attackDamage: 0,
+    healTargetId: "",
+    healAmount: 0,
+    spellUsedName: "",
+    spellUsedLevel: null,
+    spellUsedAmount: 1,
+    inflictedConditionTargetId: "",
+    inflictedCondition: EMPTY_CONDITION_DRAFT,
+    reviveTargetId: "",
+    reanimateTargetId: "",
+  };
+  const characters = [buildCharacter({ id: "goblin", name: "Goblin" })];
+  const entriesOf = (values: Partial<CombatActionFormValues>) =>
+    describeCombatActionFormValues({ ...empty, ...values }, characters, "Hero");
+
+  it.each<{ case: string; values: Partial<CombatActionFormValues> }>([
+    { case: "a revive with its target", values: { reviveTargetId: "goblin" } },
+    {
+      case: "a reanimation with its target",
+      values: { reanimateTargetId: "goblin" },
+    },
+    {
+      case: "a miss: an attack without damage",
+      values: { attackTargetId: "goblin" },
+    },
+    {
+      case: "a heal with its target and amount",
+      values: { healTargetId: "goblin", healAmount: 3 },
+    },
+    { case: "a spell with its name only", values: { spellUsedName: "Hex" } },
+    { case: "a spell with its slot only", values: { spellUsedLevel: "1" } },
+    {
+      case: "a condition with its target",
+      values: {
+        inflictedConditionTargetId: "goblin",
+        inflictedCondition: { ...EMPTY_CONDITION_DRAFT, name: "Poisoned" },
+      },
+    },
+  ])("records $case", ({ values }) => {
+    expect(entriesOf(values)).toHaveLength(1);
+  });
+
+  it("adds the saving throw of a condition, as in its chip", () => {
+    expect(
+      entriesOf({
+        inflictedConditionTargetId: "goblin",
+        inflictedCondition: {
+          ...EMPTY_CONDITION_DRAFT,
+          name: "Poisoned",
+          saveThrowStat: "CON",
+          saveThrowDc: "13",
+        },
+      }),
+    ).toEqual(["history.conditionWithoutDuration history.conditionSave"]);
+  });
+
+  it.each<{ case: string; values: Partial<CombatActionFormValues> }>([
+    { case: "nothing filled in", values: {} },
+    { case: "a heal without amount", values: { healTargetId: "goblin" } },
+    { case: "an attack without target", values: { attackDamage: 4 } },
+    {
+      case: "a condition without target",
+      values: {
+        inflictedCondition: { ...EMPTY_CONDITION_DRAFT, name: "Poisoned" },
+      },
+    },
+  ])("records nothing for $case", ({ values }) => {
+    expect(entriesOf(values)).toEqual([]);
   });
 });

@@ -26,6 +26,8 @@ type ActionChipProps = {
   onRemove?: () => void;
   /** Greyed out, e.g. when its resource has no use left */
   isDisabled?: boolean;
+  /** Makes the chip a button, e.g. to play the action */
+  onClick?: () => void;
 };
 
 /**
@@ -37,6 +39,7 @@ const ActionChip = ({
   group,
   onRemove,
   isDisabled,
+  onClick,
 }: ActionChipProps) => {
   const costs = action.costs
     .map(parseActionCost)
@@ -107,6 +110,7 @@ const ActionChip = ({
         }
       }
       isDisabled={isDisabled}
+      onClick={onClick}
       data-testid="action-chip"
     />
   );

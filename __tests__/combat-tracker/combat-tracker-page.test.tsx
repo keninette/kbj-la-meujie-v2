@@ -205,9 +205,6 @@ describe("Playing a turn", () => {
     fireEvent.change(screen.getByTestId("attackDamage"), {
       target: { value: "4" },
     });
-    fireEvent.click(
-      screen.getAllByRole("button", { name: "combatAction.validate" })[0],
-    );
     clickButton("form.save");
 
     expect(

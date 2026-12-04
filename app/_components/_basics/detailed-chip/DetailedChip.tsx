@@ -19,6 +19,8 @@ type DetailedChipProps = {
   deleteAction?: { onClick: () => void; tooltip: string };
   /** Greyed out, e.g. an action whose resource has no use left */
   isDisabled?: boolean;
+  /** Makes the chip a button; not with a delete button, nor when disabled */
+  onClick?: () => void;
   "data-testid"?: string;
 };
 
@@ -34,16 +36,23 @@ const DetailedChip = ({
   tooltip,
   deleteAction,
   isDisabled,
+  onClick,
   "data-testid": dataTestId,
 }: DetailedChipProps) => {
+  // A button can't hold the delete button
+  const isClickable = Boolean(onClick) && !isDisabled && !deleteAction;
+  const Root = isClickable ? "button" : "span";
   const chip = (
-    <span
+    <Root
       className={cx(
         styles["detailed-chip"],
         Boolean(tooltip) && styles["detailed-chip--with-tooltip"],
+        isClickable && styles["detailed-chip--clickable"],
         isDisabled && styles["detailed-chip--disabled"],
       )}
-      tabIndex={tooltip ? 0 : undefined}
+      {...(isClickable
+        ? { type: "button" as const, onClick }
+        : { tabIndex: tooltip ? 0 : undefined })}
       data-testid={dataTestId}
     >
       <span className={styles["detailed-chip__icon"]} aria-hidden={!icon}>
@@ -69,7 +78,7 @@ const DetailedChip = ({
           className={styles["detailed-chip__delete"]}
         />
       )}
-    </span>
+    </Root>
   );
 
   return <Tooltip content={tooltip}>{chip}</Tooltip>;

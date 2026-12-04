@@ -17,8 +17,8 @@ type IdentitySectionProps = {
   character: CombatCharacter;
   /** Id of the name, which labels the whole character stats */
   nameId: string;
-  isCombatOngoing: boolean;
-  onPlay: () => void;
+  /** Shows the play button, e.g. during a combat */
+  onPlay?: () => void;
   onEdit?: (character: CombatCharacter) => void;
   onDeactivate?: (character: CombatCharacter) => void;
 };
@@ -27,7 +27,6 @@ type IdentitySectionProps = {
 const IdentitySection = ({
   character,
   nameId,
-  isCombatOngoing,
   onPlay,
   onEdit,
   onDeactivate,
@@ -116,7 +115,7 @@ const IdentitySection = ({
           )}
         </span>
       </div>
-      {isCombatOngoing && !character.isDying && !character.isDead && (
+      {onPlay && (
         <ButtonWithIcon
           variant={ButtonVariant.FAB}
           label={translate("stats.play", "combatTracker")}

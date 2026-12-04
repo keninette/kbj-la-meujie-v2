@@ -1586,7 +1586,7 @@ describe("CombatActionForm isDying/isDead behavior", () => {
     ).toMatchObject({ name: "Restrained", numberOfTurns: 2 });
   });
 
-  it("records an attack from registered inputs before saving", async () => {
+  it("shows an attack in the turn's history as it's filled in, and records it on save", async () => {
     const attacker = buildCharacter({ id: "attacker", name: "Attacker" });
     const target = buildCharacter({ id: "target", name: "Target", hp: 5 });
     const onHistoryEdited = jest.fn();
@@ -1607,9 +1607,6 @@ describe("CombatActionForm isDying/isDead behavior", () => {
     fireEvent.change(screen.getByTestId("attackDamage"), {
       target: { value: "3" },
     });
-    fireEvent.click(
-      screen.getAllByRole("button", { name: "combatAction.validate" })[0],
-    );
 
     expect(screen.getByText("history.attack")).toBeInTheDocument();
 
@@ -1620,31 +1617,40 @@ describe("CombatActionForm isDying/isDead behavior", () => {
     });
   });
 
-  it("records each action only once", () => {
-    const attacker = buildCharacter({ id: "attacker", name: "Attacker" });
-    const target = buildCharacter({ id: "target", name: "Target" });
+  it("applies and records nothing from fieldsets not filled in", async () => {
+    const attacker = buildCharacter({
+      id: "attacker",
+      name: "Attacker",
+      actionResourcesLeft: { "1": 2 },
+    });
+    const target = buildCharacter({ id: "target", name: "Target", hp: 5 });
+    const onCharactersChange = jest.fn();
+    const onHistoryEdited = jest.fn();
     render(
       <CombatActionForm
         {...drawerProps}
         characters={[attacker, target]}
         selectedCharacter={attacker}
-        onCharactersChange={jest.fn()}
-        onHistoryEdited={jest.fn()}
+        onCharactersChange={onCharactersChange}
+        onHistoryEdited={onHistoryEdited}
       />,
     );
-    const validateAttack = () =>
-      screen.getAllByRole("button", { name: "combatAction.validate" })[0];
 
-    fireEvent.change(screen.getByTestId("targetName"), {
+    // A heal without amount, a condition without target
+    fireEvent.change(screen.getByTestId("healTargetId"), {
       target: { value: target.id },
     });
-    fireEvent.change(screen.getByTestId("attackDamage"), {
-      target: { value: "3" },
+    fireEvent.change(screen.getByTestId("conditionName"), {
+      target: { value: "Restrained" },
     });
-    fireEvent.click(validateAttack());
+    expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "form.save" }));
 
-    expect(validateAttack()).toBeDisabled();
-    expect(screen.getAllByText("history.attack")).toHaveLength(1);
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "form.save" })).toBeDisabled(),
+    );
+    expect(onCharactersChange).not.toHaveBeenCalled();
+    expect(onHistoryEdited).not.toHaveBeenCalled();
   });
 
   it("heals a target and records it before saving", async () => {
@@ -1679,9 +1685,6 @@ describe("CombatActionForm isDying/isDead behavior", () => {
     fireEvent.change(screen.getByTestId("healAmount"), {
       target: { value: "4" },
     });
-    fireEvent.click(
-      screen.getAllByRole("button", { name: "combatAction.validate" })[1],
-    );
     fireEvent.click(screen.getByRole("button", { name: "form.save" }));
 
     await waitFor(() => expect(onCharactersChange).toHaveBeenCalled());
@@ -2092,6 +2095,84 @@ describe("EditCharacterForm initiative", () => {
       expect.objectContaining({ name: "Goblin" }),
     );
     expect(screen.getByTestId("name")).toHaveValue("");
+  });
+});
+
+describe("CharacterStats playing an action", () => {
+  const moonbeam = { name: "Moonbeam", costs: ["action", "2"], spellLevel: 2 };
+  const renderStats = (character: CombatCharacter, isCombatOngoing = true) => {
+    const onCharactersChange = jest.fn();
+    render(
+      <CharacterStats
+        selectedCharacter={character}
+        characters={[character]}
+        onCharacterChange={jest.fn()}
+        onCharactersChange={onCharactersChange}
+        onHistoryEdited={jest.fn()}
+        isCombatOngoing={isCombatOngoing}
+      />,
+    );
+    return onCharactersChange;
+  };
+
+  it("opens the turn form with the action's spell and slot, and spends it on save", async () => {
+    const onCharactersChange = renderStats(
+      buildCharacter({
+        actions: [moonbeam],
+        actionResourcesLeft: { "2": 1 },
+      }),
+    );
+
+    fireEvent.click(screen.getByTestId("action-chip"));
+
+    expect(screen.getByLabelText("form.name")).toHaveValue("Moonbeam");
+    expect(screen.getByLabelText("form.nameOrLevel")).toHaveValue("2");
+    expect(screen.getByText("history.spell")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "form.save" }));
+    await waitFor(() =>
+      expect(onCharactersChange).toHaveBeenCalledWith([
+        expect.objectContaining({ actionResourcesLeft: { "2": 0 } }),
+      ]),
+    );
+  });
+
+  it("spends the uses of the action's resource after picking another one and back", async () => {
+    const onCharactersChange = renderStats(
+      buildCharacter({
+        actions: [{ name: "Lay on Hands", costs: ["action", "layonh:2"] }],
+        actionResourcesLeft: { layonh: 3, rage: 1 },
+      }),
+    );
+
+    fireEvent.click(screen.getByTestId("action-chip"));
+    const resource = screen.getByLabelText("form.nameOrLevel");
+    fireEvent.change(resource, { target: { value: "rage" } });
+    fireEvent.change(resource, { target: { value: "layonh" } });
+    fireEvent.click(screen.getByRole("button", { name: "form.save" }));
+
+    await waitFor(() =>
+      expect(onCharactersChange).toHaveBeenCalledWith([
+        expect.objectContaining({
+          actionResourcesLeft: { layonh: 1, rage: 1 },
+        }),
+      ]),
+    );
+  });
+
+  it.each([
+    { case: "outside of a combat", isCombatOngoing: false, left: { "2": 1 } },
+    { case: "without the resources", isCombatOngoing: true, left: { "2": 0 } },
+  ])("doesn't play an action $case", ({ isCombatOngoing, left }) => {
+    renderStats(
+      buildCharacter({ actions: [moonbeam], actionResourcesLeft: left }),
+      isCombatOngoing,
+    );
+
+    expect(
+      within(screen.getByTestId("character-actions")).queryByRole("button", {
+        name: /Moonbeam/,
+      }),
+    ).not.toBeInTheDocument();
   });
 });
 
