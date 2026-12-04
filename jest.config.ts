@@ -10,6 +10,11 @@ const createJestConfig = nextJest({
 const config: Config = {
   coverageProvider: "v8",
   testEnvironment: "jsdom",
+  // The tsconfig.json aliases that next/jest doesn't map
+  moduleNameMapper: {
+    "^@lib/(.*)$": "<rootDir>/app/_lib/$1",
+    "^@components/(.*)$": "<rootDir>/app/_components/$1",
+  },
   // Test fixtures live in _fixtures/ folders under __tests__ but aren't test suites themselves.
   // .history/ holds the editor's local history: old copies of the tests.
   testPathIgnorePatterns: [

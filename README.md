@@ -108,6 +108,8 @@ cp .env.example .env.local
 
 `npm run dev` starts the database container, waits until it's ready, runs the new migrations, then starts Next.js. The container keeps running when you stop Next.js: `npm run db:stop` stops it. The data is kept in a Docker volume, which only `docker compose down -v` deletes.
 
+The database uses port 5432. If another PostgreSQL already uses it (e.g. one installed on the computer), the container can't start: change the first number of `ports` in `docker-compose.yml` (e.g. `"5433:5432"`), and the port in `DATABASE_URL`.
+
 ### Schema and migrations
 
 - Each table is defined with Drizzle in a `*.entity.ts` file of `app/_lib/` (e.g. `adventure/adventure.entity.ts`), which also exports its type.

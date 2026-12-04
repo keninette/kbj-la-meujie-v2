@@ -10,7 +10,7 @@ export class AdventureRepository extends GenericRepository {
     return this.selectWithUniverse();
   };
 
-  getOne = async (uuid: string): Promise<Adventure> => {
+  getOne = async (uuid: string): Promise<Adventure | undefined> => {
     const [adventure] = await this.selectWithUniverse().where(
       eq(adventureTable.uuid, uuid),
     );
