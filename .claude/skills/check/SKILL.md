@@ -12,4 +12,4 @@ Then report:
 - one line per check: passed or failed;
 - for a failed check, its errors (file, line, message), not the whole output.
 
-Don't fix anything unless asked. Files that Prettier flags are formatted by `npm run prettify`.
+Fix the failures your changes caused, and report the others. Files that Prettier flags are formatted by `npm run prettify`.

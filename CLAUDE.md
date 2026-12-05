@@ -26,7 +26,7 @@ The setup is in `.claude/`:
 
 - `skills/`: the project's skills (`/check`, `/new-component`, `/new-migration`, `/pr`). They give the steps of a task and point to the rules of this file, never copy them.
 - `agents/`: the `rules-reviewer` subagent, which reviews changes against this file.
-- `reports/`: **where a subagent writes its findings when they must outlast the conversation** (e.g. `reports/adventure-review.md`). Ignored by git and Prettier; delete a report once we're done with it.
+- `reports/`: **when a subagent's findings must outlast the conversation, tell it to write them there** (e.g. `reports/adventure-review.md`). Ignored by git and Prettier; delete a report once we're done with it.
 - `settings.json`: the Stop hook. When files changed since the last check, it runs `npm run check` and sends back the failures: fix them if your changes caused them, else report them.
 
 ## Project
