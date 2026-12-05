@@ -1,5 +1,11 @@
 import "@testing-library/jest-dom";
-import { render, screen, fireEvent, within } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import CombatTracker from "@/app/combat-tracker/_components/combat-tracker/CombatTracker";
 import { saveCombat } from "@/app/combat-tracker/_lib/local-storage";
 import { CombatStatusEnum } from "@/app/_lib/enums/combat-status.enum";
@@ -134,7 +140,11 @@ describe("Characters added and edited in the drawer", () => {
     fireEvent.change(screen.getByTestId("initiativeRoll"), {
       target: { name: "initiativeRoll", value: "8" },
     });
-    fireEvent.submit(screen.getByTestId("edit-character-form"));
+    // Required by the form
+    fireEvent.change(screen.getByTestId("maxHp"), {
+      target: { name: "maxHp", value: "12" },
+    });
+    clickButton("form.save");
 
     expect(
       await within(screen.getByTestId("active-characters-list")).findByText(
@@ -168,18 +178,30 @@ describe("Characters added and edited in the drawer", () => {
     expect(screen.getByTestId("name")).toHaveValue("Aragorn");
   });
 
-  it("clears the unsaved changes when the drawer is opened again", async () => {
-    await renderPage(buildCombat([aragorn]));
+  // The drawer removes the form once closed: it starts again from the start
+  it.each([
+    ["edited", "Aragorn", () => editMenuItem("aragorn")],
+    ["added", "", () => clickButton("manager.addCharacter")],
+  ])(
+    "clears the unsaved changes of a character %s when the drawer is opened again",
+    async (_, initialName, openDrawer) => {
+      await renderPage(buildCombat([aragorn]));
 
-    editMenuItem("aragorn");
-    fireEvent.change(screen.getByTestId("name"), {
-      target: { name: "name", value: "Strider" },
-    });
-    fireEvent.click(screen.getByTestId("custom-drawer-close"));
-    editMenuItem("aragorn");
+      openDrawer();
+      fireEvent.change(screen.getByTestId("name"), {
+        target: { name: "name", value: "Strider" },
+      });
+      fireEvent.click(screen.getByTestId("custom-drawer-close"));
+      await waitFor(() =>
+        expect(
+          screen.queryByTestId("edit-character-form"),
+        ).not.toBeInTheDocument(),
+      );
+      openDrawer();
 
-    expect(screen.getByTestId("name")).toHaveValue("Aragorn");
-  });
+      expect(screen.getByTestId("name")).toHaveValue(initialName);
+    },
+  );
 
   it("deactivates the selected character from its stats", async () => {
     await renderPage(buildCombat([aragorn, legolas]));

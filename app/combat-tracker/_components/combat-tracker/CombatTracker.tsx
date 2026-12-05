@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import ContainerBox from "@/app/_components/_basics/container-box/ContainerBox";
+import CustomDrawer from "@/app/_components/_basics/custom-drawer/CustomDrawer";
 import CharacterList from "../characters-list/CharacterList";
 import styles from "./combat-tracker.module.scss";
 import CharacterStats from "../character-stats/CharacterStats";
@@ -30,8 +31,6 @@ const CombatTracker = () => {
   const [characterToEdit, setCharacterToEdit] =
     useState<CombatCharacter | null>(null);
   const [isDrawerOpened, setIsDrawerOpened] = useState(false);
-  // Changed on each opening: remounts the form, which clears it
-  const [drawerOpeningCount, setDrawerOpeningCount] = useState(0);
   const selectedCharacter =
     combat?.characters?.[combat.selectedCharacterIndex] ?? null;
   const idleCharacters = combat?.idleCharacters ?? [];
@@ -54,7 +53,6 @@ const CombatTracker = () => {
 
   const handleCharacterClick = (character: CombatCharacter) => {
     setIsDrawerOpened(true);
-    setDrawerOpeningCount((count) => count + 1);
     setCharacterToEdit(character);
   };
 
@@ -254,15 +252,17 @@ const CombatTracker = () => {
           )}
         </div>
       </div>
-      <EditCharacterForm
-        key={drawerOpeningCount}
+      <CustomDrawer
         isOpened={isDrawerOpened}
         onClose={() => setIsDrawerOpened(false)}
         title={translate("form.editCharacter", "combatTracker")}
-        initialCharacter={characterToEdit}
-        currentTurn={getOngoingTurn(combat)}
-        onSubmit={onCharacterEdited}
-      />
+      >
+        <EditCharacterForm
+          initialCharacter={characterToEdit}
+          currentTurn={getOngoingTurn(combat)}
+          onSubmit={onCharacterEdited}
+        />
+      </CustomDrawer>
     </>
   );
 };

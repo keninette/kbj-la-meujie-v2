@@ -21,7 +21,17 @@
   &__form {
     display: flex;
     flex-direction: column;
+    flex-grow: 1;
     gap: var(--spacing-layout-section-content-margin);
+  }
+
+  /* Like a drawer's actions: at the bottom, even when the form scrolls */
+  &__actions {
+    @include mixins.overlay--actions;
+    position: sticky;
+    bottom: 0;
+    margin-top: auto;
+    padding-top: var(--spacing-padding--text);
   }
 
   &__import-summary {

@@ -46,17 +46,12 @@ const mockedCreateFromWiki = jest.mocked(createCharacterFromWiki);
 const mockedCreatePassiveFromWiki = jest.mocked(createPassiveFromWiki);
 const mockedCreateActionFromWiki = jest.mocked(createActionFromWiki);
 
-// The forms are shown in their own drawer, opened here
+// The combat action form is shown in its own drawer, opened here
 const drawerProps = { isOpened: true, onClose: jest.fn(), title: "Drawer" };
 
 describe("EditCharacterForm hp/isDying/isDead behavior", () => {
   it("sets isDying to true and reveals the isDead checkbox when hp is set to 0", () => {
-    render(
-      <EditCharacterForm
-        {...drawerProps}
-        initialCharacter={buildCharacter()}
-      />,
-    );
+    render(<EditCharacterForm initialCharacter={buildCharacter()} />);
 
     expect(screen.queryByTestId("isDead")).not.toBeInTheDocument();
 
@@ -70,7 +65,6 @@ describe("EditCharacterForm hp/isDying/isDead behavior", () => {
   it("clears isDying and forces isDead back to false when hp goes back to 1 or more", () => {
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter({
           hp: 0,
           isDying: true,
@@ -91,7 +85,6 @@ describe("EditCharacterForm hp/isDying/isDead behavior", () => {
   it("keeps isDead checked while hp stays at 0 or less across unrelated field edits", () => {
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter({
           hp: 0,
           isDying: true,
@@ -112,11 +105,7 @@ describe("EditCharacterForm fields", () => {
   const renderForm = (character: CombatCharacter) => {
     const onSubmit = jest.fn();
     render(
-      <EditCharacterForm
-        {...drawerProps}
-        initialCharacter={character}
-        onSubmit={onSubmit}
-      />,
+      <EditCharacterForm initialCharacter={character} onSubmit={onSubmit} />,
     );
     return onSubmit;
   };
@@ -249,7 +238,6 @@ describe("EditCharacterForm import from wiki", () => {
   it("pre-fills the URL from the character's name, editable", () => {
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter({ name: "Kagha" })}
       />,
     );
@@ -266,7 +254,6 @@ describe("EditCharacterForm import from wiki", () => {
   it("pre-fills the URL with the wiki link when there is one", () => {
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter({
           name: "Archdruid",
           wikiLink: "https://bg3.wiki/wiki/Kagha",
@@ -281,7 +268,6 @@ describe("EditCharacterForm import from wiki", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter({ name: "My Kagha", ac: 16 })}
         onSubmit={onSubmit}
       />,
@@ -321,7 +307,6 @@ describe("EditCharacterForm import from wiki", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter()}
         onSubmit={onSubmit}
       />,
@@ -347,7 +332,7 @@ describe("EditCharacterForm import from wiki", () => {
   });
 
   it("marks a new character imported from the wiki as an NPC", async () => {
-    render(<EditCharacterForm {...drawerProps} initialCharacter={null} />);
+    render(<EditCharacterForm initialCharacter={null} />);
     expect(screen.getByLabelText("form.npc")).not.toBeChecked();
 
     await runImport(false);
@@ -358,10 +343,7 @@ describe("EditCharacterForm import from wiki", () => {
 
   it("keeps the NPC status of an existing character", async () => {
     render(
-      <EditCharacterForm
-        {...drawerProps}
-        initialCharacter={buildCharacter({ isNpc: false })}
-      />,
+      <EditCharacterForm initialCharacter={buildCharacter({ isNpc: false })} />,
     );
 
     await runImport(true);
@@ -370,12 +352,7 @@ describe("EditCharacterForm import from wiki", () => {
   });
 
   it("lets every field be selected at once, or one by one", () => {
-    render(
-      <EditCharacterForm
-        {...drawerProps}
-        initialCharacter={buildCharacter()}
-      />,
-    );
+    render(<EditCharacterForm initialCharacter={buildCharacter()} />);
     openImport();
 
     const all = screen.getByTestId("wiki-override-all");
@@ -401,7 +378,6 @@ describe("EditCharacterForm import from wiki", () => {
   it("only replaces the fields selected in the dialog", async () => {
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter({ name: "My Kagha", ac: 16 })}
       />,
     );
@@ -420,7 +396,6 @@ describe("EditCharacterForm import from wiki", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter({ name: "My Kagha", ac: 16 })}
         onSubmit={onSubmit}
       />,
@@ -460,7 +435,6 @@ describe("EditCharacterForm import from wiki", () => {
     });
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter({ name: "My Kagha", ac: 14 })}
       />,
     );
@@ -499,9 +473,7 @@ describe("EditCharacterForm import from wiki", () => {
   });
 
   it("says so when the import changed nothing", async () => {
-    render(
-      <EditCharacterForm {...drawerProps} initialCharacter={kaghaFromWiki} />,
-    );
+    render(<EditCharacterForm initialCharacter={kaghaFromWiki} />);
 
     await runImport(true);
 
@@ -518,7 +490,7 @@ describe("EditCharacterForm import from wiki", () => {
       character: kaghaFromWiki,
       hasMissingData: true,
     });
-    render(<EditCharacterForm {...drawerProps} initialCharacter={null} />);
+    render(<EditCharacterForm initialCharacter={null} />);
 
     await runImport(false);
 
@@ -539,7 +511,6 @@ describe("EditCharacterForm import from wiki", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter({ actions: ownActions })}
         onSubmit={onSubmit}
       />,
@@ -557,7 +528,6 @@ describe("EditCharacterForm NPC attitude", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter({ isNpc: false })}
         onSubmit={onSubmit}
       />,
@@ -582,7 +552,6 @@ describe("EditCharacterForm conditions", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter({
           conditions: [
             {
@@ -616,7 +585,6 @@ describe("EditCharacterForm conditions", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter()}
         onSubmit={onSubmit}
       />,
@@ -646,7 +614,6 @@ describe("EditCharacterForm conditions", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter()}
         onSubmit={onSubmit}
       />,
@@ -667,7 +634,6 @@ describe("EditCharacterForm conditions", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter()}
         onSubmit={onSubmit}
       />,
@@ -707,7 +673,6 @@ describe("EditCharacterForm conditions", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter()}
         onSubmit={onSubmit}
         currentTurn={4}
@@ -738,11 +703,7 @@ describe("EditCharacterForm passives", () => {
   const renderForm = (character = buildCharacter()) => {
     const onSubmit = jest.fn();
     render(
-      <EditCharacterForm
-        {...drawerProps}
-        initialCharacter={character}
-        onSubmit={onSubmit}
-      />,
+      <EditCharacterForm initialCharacter={character} onSubmit={onSubmit} />,
     );
     return onSubmit;
   };
@@ -966,13 +927,7 @@ describe("EditCharacterForm actions", () => {
 
   it("keeps a whole character when an action is the first thing added", () => {
     const onSubmit = jest.fn();
-    render(
-      <EditCharacterForm
-        {...drawerProps}
-        initialCharacter={null}
-        onSubmit={onSubmit}
-      />,
-    );
+    render(<EditCharacterForm initialCharacter={null} onSubmit={onSubmit} />);
 
     fireEvent.change(screen.getByTestId("actionName"), {
       target: { value: "Dodge" },
@@ -994,7 +949,6 @@ describe("EditCharacterForm actions", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter()}
         onSubmit={onSubmit}
       />,
@@ -1015,7 +969,6 @@ describe("EditCharacterForm actions", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter({
           actionResourcesLeft: { "2": 3, rage: 2 },
         })}
@@ -1044,7 +997,6 @@ describe("EditCharacterForm actions", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter({ actionResourcesLeft: { rage: 2 } })}
         onSubmit={onSubmit}
       />,
@@ -1068,7 +1020,6 @@ describe("EditCharacterForm actions", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter({
           actions: [
             { name: "Moonbeam", costs: ["action", "2"] },
@@ -1102,11 +1053,7 @@ describe("EditCharacterForm actions", () => {
     const renderForm = (character = buildCharacter()) => {
       const onSubmit = jest.fn();
       render(
-        <EditCharacterForm
-          {...drawerProps}
-          initialCharacter={character}
-          onSubmit={onSubmit}
-        />,
+        <EditCharacterForm initialCharacter={character} onSubmit={onSubmit} />,
       );
       return onSubmit;
     };
@@ -1487,7 +1434,6 @@ describe("EditCharacterForm action resources", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter()}
         onSubmit={onSubmit}
       />,
@@ -1511,7 +1457,6 @@ describe("EditCharacterForm action resources", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter()}
         onSubmit={onSubmit}
       />,
@@ -1852,7 +1797,7 @@ describe("CombatActionForm isDying/isDead behavior", () => {
 
 describe("EditCharacterForm save and restart", () => {
   it("is hidden when the parent does not handle it", () => {
-    render(<EditCharacterForm {...drawerProps} initialCharacter={null} />);
+    render(<EditCharacterForm initialCharacter={null} />);
 
     expect(screen.queryByTestId("save-and-restart")).not.toBeInTheDocument();
   });
@@ -1862,7 +1807,6 @@ describe("EditCharacterForm save and restart", () => {
     const onSaveAndRestart = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={null}
         onSubmit={onSubmit}
         onSaveAndRestart={onSaveAndRestart}
@@ -1906,7 +1850,6 @@ describe("EditCharacterForm save and restart", () => {
     const onSaveAndRestart = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={null}
         onSaveAndRestart={onSaveAndRestart}
       />,
@@ -1926,7 +1869,6 @@ describe("EditCharacterForm save and restart", () => {
     const onSaveAndRestart = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter({ maxHp: 7 })}
         onSaveAndRestart={onSaveAndRestart}
       />,
@@ -1951,7 +1893,6 @@ describe("EditCharacterForm save and restart", () => {
     const onSaveAndRestart = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={null}
         onSaveAndRestart={onSaveAndRestart}
       />,
@@ -1975,7 +1916,6 @@ describe("EditCharacterForm initiative", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter({ abilities: { dex: 16 } })}
         onSubmit={onSubmit}
       />,
@@ -1993,7 +1933,6 @@ describe("EditCharacterForm initiative", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter()}
         onSubmit={onSubmit}
       />,
@@ -2010,7 +1949,6 @@ describe("EditCharacterForm initiative", () => {
   it("shows the saved roll, not the initiative, when editing again", () => {
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter({
           abilities: { dex: 16 },
           initiativeRoll: 14,
@@ -2024,13 +1962,7 @@ describe("EditCharacterForm initiative", () => {
 
   it("reminds to roll the initiative, then saves anyway on confirm", () => {
     const onSubmit = jest.fn();
-    render(
-      <EditCharacterForm
-        {...drawerProps}
-        initialCharacter={null}
-        onSubmit={onSubmit}
-      />,
-    );
+    render(<EditCharacterForm initialCharacter={null} onSubmit={onSubmit} />);
 
     fireEvent.change(screen.getByTestId("name"), {
       target: { name: "name", value: "Goblin" },
@@ -2055,7 +1987,6 @@ describe("EditCharacterForm initiative", () => {
     const onSubmit = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={buildCharacter({ initiativeRoll: 0 })}
         onSubmit={onSubmit}
       />,
@@ -2074,7 +2005,6 @@ describe("EditCharacterForm initiative", () => {
     const onSaveAndRestart = jest.fn();
     render(
       <EditCharacterForm
-        {...drawerProps}
         initialCharacter={null}
         onSaveAndRestart={onSaveAndRestart}
       />,
