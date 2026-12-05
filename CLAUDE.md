@@ -51,6 +51,7 @@ Scratchie: a Next.js (App Router) app for tabletop RPG game masters, in French. 
   - `.enum.ts`, `.type.ts`, `.dto.ts`, `.entity.ts`, `.repository.ts`, `.service.ts`, `.mapper.ts`.
   - Generic tools that don't know the domain (e.g. `class-names.ts`) have no suffix.
 - Path aliases: `@/app/…`, `@lib/…` (`app/_lib`), `@components/…` (`app/_components`).
+- **Internal links go through `routes`** (`app/_lib/routes.ts`, e.g. `routes.adventure(uuid)`), one function per page, returning its path `as const`. Next.js typed routes (`typedRoutes` in `next.config.ts`) make the type check fail on a link to a page that doesn't exist. A component taking a link types it `Route<T>` (`LinkWithIcon`); an external URL stored as a `string` (a wiki link) is cast `as Route`.
 - **All text shown to the user goes through `translate(key, namespace)`** with its key in `app/_dictionaries/fr/<namespace>.fr.json`. Keys are grouped by feature with a dot (`combatAction.damage`, `stats.hp`). For a count, use `key.one` / `key.other` and pass `count`.
 - **Shared components carry their own generic text** in `app/_dictionaries/fr/components.fr.json`, under the component's name (`autocompleteInput.noResult`, `customDialog.close`). The text specific to a page (a label, a title) is passed as a prop.
 - Add `data-testid` to the elements the tests need (see Tests).

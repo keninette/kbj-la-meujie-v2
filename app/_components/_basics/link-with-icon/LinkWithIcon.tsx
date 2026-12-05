@@ -1,13 +1,14 @@
 import { cx } from "@/app/_lib/class-names";
+import type { Route } from "next";
 import Link from "next/link";
 import styles from "./link-with-icon.module.scss";
 import Tooltip from "../tooltip/Tooltip";
 import { FaIconStyleEnum } from "@lib/enums/fa-icon.style.enum";
 
-type LinkWithIconProps = {
+type LinkWithIconProps<T extends string> = {
   /** Optional: without it, only the icon is shown and `title` is the tooltip */
   label?: string;
-  href: string;
+  href: Route<T>;
   faIcon: string;
   iconPosition?: "left" | "right";
   faIconStyle?: FaIconStyleEnum;
@@ -18,7 +19,7 @@ type LinkWithIconProps = {
   "data-testid"?: string;
 };
 
-const LinkWithIcon = ({
+const LinkWithIcon = <T extends string>({
   label,
   href,
   faIcon,
@@ -28,7 +29,7 @@ const LinkWithIcon = ({
   title,
   openInNewTab = false,
   "data-testid": dataTestId,
-}: LinkWithIconProps) => {
+}: LinkWithIconProps<T>) => {
   // The spacing between icon and label is only needed when there is a label
   const iconPositionClassName = label
     ? styles[`link-with-icon--${iconPosition}`]

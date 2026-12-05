@@ -5,6 +5,7 @@ import { translate } from "@/app/_dictionaries/dictionnary";
 import { ButtonVariant } from "@/app/_lib/enums/button-variant.enum";
 import { FaIconStyleEnum } from "@/app/_lib/enums/fa-icon.style.enum";
 import type { TextLanguage } from "@/app/_lib/types/text-language.type";
+import type { Route } from "next";
 import styles from "./translated-tooltip.module.scss";
 
 type TranslatedTooltipProps = {
@@ -53,7 +54,7 @@ const TranslatedTooltip = ({
       {descriptions[language]}
       {wikiLink && (
         <LinkWithIcon
-          href={wikiLink}
+          href={wikiLink as Route}
           label={translate("stats.wikiLink", "combatTracker")}
           faIcon="arrow-up-right-from-square"
           iconPosition="right"
