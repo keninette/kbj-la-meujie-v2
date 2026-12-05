@@ -34,6 +34,8 @@
   --color-highlight: var(--color-default-grey--light);
   --color-info: var(--color-default-purple--primary);
   --color-link: var(--color-default-purple--primary);
+  --color-number-badge: var(--color-default-pink--light);
+  --color-number-badge-text: var(--color-default-purple--primary);
   --color-picture-frame: var(--color-default-pink--light);
   --color-chip: var(--color-default-white);
   --color-chip-border: var(--color-default-blue--pale);
@@ -79,10 +81,12 @@
   --color-attitude--neutral: var(--color-default-grey--neutral);
   --color-attitude--enemy: var(--color-default-red--primary);
 
-  --font-size--title: var(--font-size--l);
-  --font-size--subtitle: var(--font-size--m);
-  --font-size--section-title: var(--font-size--m);
-  --font-size--section-content-title: var(--font-size--s);
+  --font-size--title: var(--font-size--xxl);
+  --font-size--subtitle: var(--font-size--l);
+  --font-size--page-title: var(--font-size--xl);
+  --font-size--section-title: var(--font-size--l);
+  --font-size--section-content-title: var(--font-size--m);
+  --font-size--section-content: var(--font-size--s);
   --font-size--caption: var(--font-size--xs);
   --font-size--caption-small: var(--font-size--xxs);
 
@@ -117,7 +121,7 @@
   --spacing-layout-section: var(--spacing--l);
   --spacing-layout-section-margin: var(--spacing--s);
   --spacing-layout-section-content-margin: var(--spacing--s);
-  --spacing-title: var(--font-size--s);
+  --spacing-title: var(--font-size--m);
   --spacing-padding--text: var(--spacing--xs);
   --spacing-padding--button: var(--spacing--xxs);
   --spacing-padding--list: var(--spacing--xxs);

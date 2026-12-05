@@ -9,6 +9,7 @@ export class ActMapper {
     return {
       id: rawAct.id,
       name: rawAct.name,
+      description: rawAct.description,
       chapters: rawAct.chapters.map((rawChapter) =>
         this.chapterMapper.toChapterDto(rawChapter),
       ),

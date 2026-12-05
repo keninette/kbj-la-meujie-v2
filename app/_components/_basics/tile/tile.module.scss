@@ -1,11 +1,11 @@
+@use "app/mixins";
+
 .tile {
   display: flex;
   flex-direction: column;
   padding: var(--spacing-padding--text) var(--spacing-panel);
 
-  background-color: var(--color-surface--card);
-  border-radius: var(--radius--panel);
-  box-shadow: var(--shadow--card);
+  @include mixins.card;
 
   &__header {
     display: flex;

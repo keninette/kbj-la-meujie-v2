@@ -10,6 +10,7 @@ const rawAdventure: AdventureWithActs = {
     {
       id: 1,
       name: "Acte 1",
+      description: "Les héros s'échappent du nautiloïde.",
       adventureId: 1,
       chapters: [
         {
@@ -38,7 +39,13 @@ const rawAdventure: AdventureWithActs = {
         },
       ],
     },
-    { id: 2, name: "Acte 2", adventureId: 1, chapters: [] },
+    {
+      id: 2,
+      name: "Acte 2",
+      description: null,
+      adventureId: 1,
+      chapters: [],
+    },
   ],
 };
 
@@ -53,6 +60,7 @@ describe("Map an adventure to its DTO", () => {
         {
           id: 1,
           name: "Acte 1",
+          description: "Les héros s'échappent du nautiloïde.",
           chapters: [
             {
               id: 1,
@@ -76,7 +84,7 @@ describe("Map an adventure to its DTO", () => {
             },
           ],
         },
-        { id: 2, name: "Acte 2", chapters: [] },
+        { id: 2, name: "Acte 2", description: null, chapters: [] },
       ],
     });
   });

@@ -254,6 +254,12 @@
   text-transform: uppercase;
 }
 
+@mixin card {
+  background-color: var(--color-surface--card);
+  border-radius: var(--radius--panel);
+  box-shadow: var(--shadow--card);
+}
+
 @mixin caption {
   color: var(--color-text--muted);
   font-size: var(--font-size--caption);

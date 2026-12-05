@@ -1,3 +1,5 @@
+@use "app/mixins";
+
 .characters-list {
   &__title {
     display: flex;
@@ -53,9 +55,7 @@
     gap: var(--spacing-padding--text);
     padding: var(--spacing-padding--button) var(--spacing-padding--text);
 
-    background-color: var(--color-surface--card);
-    border-radius: var(--radius--panel);
-    box-shadow: var(--shadow--card);
+    @include mixins.card;
 
     &--current {
       outline: 2px solid var(--color-border--dark);
