@@ -1,8 +1,15 @@
+@use "app/mixins";
+
 .combat-action-form {
   display: flex;
   flex-direction: column;
+  flex-grow: 1;
   gap: var(--spacing-layout-section-content-margin);
   min-width: 25rem;
+
+  &__actions {
+    @include mixins.form-actions--sticky;
+  }
 
   &__history {
     display: flex;

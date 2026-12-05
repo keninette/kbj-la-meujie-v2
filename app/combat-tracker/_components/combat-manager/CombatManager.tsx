@@ -12,6 +12,7 @@ import {
   getPreviousTurnPosition,
 } from "@/app/_lib/combat/combat.helper";
 import { useState } from "react";
+import dndLogo from "@/public/assets/universes/dnd.png";
 import ContainerBox from "@/app/_components/_basics/container-box/ContainerBox";
 import CustomDrawer from "@/app/_components/_basics/custom-drawer/CustomDrawer";
 import CustomDialog from "@/app/_components/_basics/custom-dialog/CustomDialog";
@@ -270,6 +271,11 @@ const CombatManager = ({
           drawerContent
             ? translate(DRAWER_TITLE_KEYS[drawerContent], "combatTracker")
             : ""
+        }
+        logo={
+          drawerContent === DrawerContentEnum.CHARACTER_FORM
+            ? dndLogo
+            : undefined
         }
       >
         {drawerContent === DrawerContentEnum.CHARACTER_FORM && (

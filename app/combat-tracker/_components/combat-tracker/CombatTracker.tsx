@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dndLogo from "@/public/assets/universes/dnd.png";
 import ContainerBox from "@/app/_components/_basics/container-box/ContainerBox";
 import CustomDrawer from "@/app/_components/_basics/custom-drawer/CustomDrawer";
 import CharacterList from "../characters-list/CharacterList";
@@ -246,6 +247,7 @@ const CombatTracker = () => {
         isOpened={isDrawerOpened}
         onClose={() => setIsDrawerOpened(false)}
         title={translate("form.editCharacter", "combatTracker")}
+        logo={dndLogo}
       >
         <EditCharacterForm
           initialCharacter={characterToEdit}

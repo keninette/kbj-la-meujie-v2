@@ -4,6 +4,7 @@ import { CombatAction } from "@/app/_lib/types/combat-action.type";
 import styles from "./character-stats.module.scss";
 import { useId, useState } from "react";
 import CombatActionForm from "../combat-action-form/CombatActionForm";
+import CustomDrawer from "@/app/_components/_basics/custom-drawer/CustomDrawer";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import ContainerBox from "@/app/_components/_basics/container-box/ContainerBox";
 import IdentitySection from "./_components/identity-section/IdentitySection";
@@ -39,8 +40,6 @@ const CharacterStats = ({
   ...restProps
 }: CharacterStatsProps) => {
   const [isDrawerOpened, setIsDrawerOpened] = useState(false);
-  // Changed on each opening: remounts the form, which clears it
-  const [drawerOpeningCount, setDrawerOpeningCount] = useState(0);
   const [playedAction, setPlayedAction] = useState<CombatAction>();
   const nameId = useId();
   const canPlay =
@@ -49,7 +48,6 @@ const CharacterStats = ({
   const openDrawer = (action?: CombatAction) => {
     setPlayedAction(action);
     setIsDrawerOpened(true);
-    setDrawerOpeningCount((count) => count + 1);
   };
 
   const updateCharacter = (updatedCharacter: CombatCharacter) => {
@@ -146,23 +144,25 @@ const CharacterStats = ({
           />
         </div>
       </ContainerBox>
-      <CombatActionForm
-        key={drawerOpeningCount}
+      <CustomDrawer
         isOpened={isDrawerOpened}
         onClose={() => setIsDrawerOpened(false)}
         title={translate("combatAction.turnTitle", "combatTracker", {
           character: selectedCharacter.name,
         })}
-        characters={characters ?? []}
-        selectedCharacter={selectedCharacter}
-        onCharactersChange={(updatedCharacters) => {
-          onCharactersChange(updatedCharacters);
-          setIsDrawerOpened(false);
-        }}
-        onHistoryEdited={onHistoryEdited}
-        currentTurn={currentTurn}
-        playedAction={playedAction}
-      />
+      >
+        <CombatActionForm
+          characters={characters ?? []}
+          selectedCharacter={selectedCharacter}
+          onCharactersChange={(updatedCharacters) => {
+            onCharactersChange(updatedCharacters);
+            setIsDrawerOpened(false);
+          }}
+          onHistoryEdited={onHistoryEdited}
+          currentTurn={currentTurn}
+          playedAction={playedAction}
+        />
+      </CustomDrawer>
     </>
   );
 };

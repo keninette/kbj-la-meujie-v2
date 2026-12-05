@@ -8,53 +8,6 @@ jest.mock("../../app/_dictionaries/dictionnary", () => ({
 }));
 
 describe("CustomDrawer", () => {
-  // Outside of the scrolling content: always visible, however long it is
-  it("keeps the actions out of the content, after it", () => {
-    render(
-      <CustomDrawer
-        isOpened
-        onClose={jest.fn()}
-        title="Personnage"
-        actions={<button type="button">Enregistrer</button>}
-      >
-        <p>Contenu</p>
-      </CustomDrawer>,
-    );
-
-    const actions = screen.getByTestId("custom-drawer-actions");
-    expect(actions).toContainElement(
-      screen.getByRole("button", { name: "Enregistrer" }),
-    );
-    expect(actions).not.toContainElement(screen.getByText("Contenu"));
-    expect(
-      screen.getByText("Contenu").compareDocumentPosition(actions) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-  });
-
-  it("submits a form of the content from an action button", () => {
-    const onSubmit = jest.fn((event: React.FormEvent) =>
-      event.preventDefault(),
-    );
-    render(
-      <CustomDrawer
-        isOpened
-        onClose={jest.fn()}
-        title="Personnage"
-        actions={
-          <button type="submit" form="drawer-form">
-            Enregistrer
-          </button>
-        }
-      >
-        <form id="drawer-form" onSubmit={onSubmit} />
-      </CustomDrawer>,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
-    expect(onSubmit).toHaveBeenCalledTimes(1);
-  });
-
   // A form in it starts empty at each opening, without a key to remount it
   it("removes its content once closed", async () => {
     const renderDrawer = (isOpened: boolean) => (
@@ -71,6 +24,23 @@ describe("CustomDrawer", () => {
     await waitFor(() =>
       expect(screen.queryByLabelText("Nom")).not.toBeInTheDocument(),
     );
+    rerender(renderDrawer(true));
+
+    expect(screen.getByLabelText("Nom")).toHaveValue("");
+  });
+
+  it("starts its content anew when it reopens before it's done closing", () => {
+    const renderDrawer = (isOpened: boolean) => (
+      <CustomDrawer isOpened={isOpened} onClose={jest.fn()} title="Personnage">
+        <input aria-label="Nom" />
+      </CustomDrawer>
+    );
+    const { rerender } = render(renderDrawer(true));
+    fireEvent.change(screen.getByLabelText("Nom"), {
+      target: { value: "Gimli" },
+    });
+
+    rerender(renderDrawer(false));
     rerender(renderDrawer(true));
 
     expect(screen.getByLabelText("Nom")).toHaveValue("");

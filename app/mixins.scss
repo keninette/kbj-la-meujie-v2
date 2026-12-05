@@ -100,6 +100,15 @@
   justify-content: flex-end;
 }
 
+/* A form's buttons: at its bottom, even when it scrolls (e.g. in a drawer) */
+@mixin form-actions--sticky {
+  @include overlay--actions;
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding-top: var(--spacing-padding--text);
+}
+
 @mixin overlay--title {
   @include section__title;
   margin: 0;

@@ -1,8 +1,6 @@
 "use client";
 
 import { Fragment, useRef, useState } from "react";
-import Image from "next/image";
-import dndLogo from "@/public/assets/universes/dnd.png";
 import styles from "./edit-character-form.module.scss";
 import { CombatCharacter } from "@/app/_lib/types/combat-character.type";
 import ButtonWithIcon from "@/app/_components/_basics/button-with-icon/ButtonWithIcon";
@@ -250,13 +248,6 @@ const EditCharacterForm = ({
 
   return (
     <>
-      <Image
-        src={dndLogo}
-        alt=""
-        width={72}
-        className={styles["edit-character-form__logo"]}
-        data-testid="edit-character-form-logo"
-      />
       <InitiativeReminderDialog
         isOpened={pendingSave !== null}
         onBack={backToInitiativeRoll}

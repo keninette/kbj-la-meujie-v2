@@ -1,17 +1,6 @@
 @use "app/mixins";
 
 .edit-character-form {
-  &__logo {
-    height: auto;
-    pointer-events: none;
-    position: absolute;
-    right: calc(
-      var(--spacing-overlay) + var(--button-height--regular) +
-        var(--spacing-padding--text)
-    );
-    top: var(--spacing-layout-section-margin);
-  }
-
   &__picture {
     border-radius: var(--radius--field);
     flex-shrink: 0;
@@ -25,13 +14,8 @@
     gap: var(--spacing-layout-section-content-margin);
   }
 
-  /* Like a drawer's actions: at the bottom, even when the form scrolls */
   &__actions {
-    @include mixins.overlay--actions;
-    position: sticky;
-    bottom: 0;
-    margin-top: auto;
-    padding-top: var(--spacing-padding--text);
+    @include mixins.form-actions--sticky;
   }
 
   &__import-summary {

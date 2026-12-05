@@ -46,9 +46,6 @@ const mockedCreateFromWiki = jest.mocked(createCharacterFromWiki);
 const mockedCreatePassiveFromWiki = jest.mocked(createPassiveFromWiki);
 const mockedCreateActionFromWiki = jest.mocked(createActionFromWiki);
 
-// The combat action form is shown in its own drawer, opened here
-const drawerProps = { isOpened: true, onClose: jest.fn(), title: "Drawer" };
-
 describe("EditCharacterForm hp/isDying/isDead behavior", () => {
   it("sets isDying to true and reveals the isDead checkbox when hp is set to 0", () => {
     render(<EditCharacterForm initialCharacter={buildCharacter()} />);
@@ -1494,7 +1491,6 @@ describe("CombatActionForm isDying/isDead behavior", () => {
 
     render(
       <CombatActionForm
-        {...drawerProps}
         characters={[attacker, target]}
         selectedCharacter={attacker}
         onCharactersChange={onCharactersChange}
@@ -1538,7 +1534,6 @@ describe("CombatActionForm isDying/isDead behavior", () => {
 
     render(
       <CombatActionForm
-        {...drawerProps}
         characters={[attacker, target]}
         selectedCharacter={attacker}
         onCharactersChange={jest.fn()}
@@ -1573,7 +1568,6 @@ describe("CombatActionForm isDying/isDead behavior", () => {
     const onHistoryEdited = jest.fn();
     render(
       <CombatActionForm
-        {...drawerProps}
         characters={[attacker, target]}
         selectedCharacter={attacker}
         onCharactersChange={onCharactersChange}
@@ -1613,7 +1607,6 @@ describe("CombatActionForm isDying/isDead behavior", () => {
 
     render(
       <CombatActionForm
-        {...drawerProps}
         characters={[healer, target, dead]}
         selectedCharacter={healer}
         onCharactersChange={onCharactersChange}
@@ -1650,7 +1643,6 @@ describe("CombatActionForm isDying/isDead behavior", () => {
 
     render(
       <CombatActionForm
-        {...drawerProps}
         characters={[attacker, target]}
         selectedCharacter={attacker}
         onCharactersChange={onCharactersChange}
@@ -1690,7 +1682,6 @@ describe("CombatActionForm isDying/isDead behavior", () => {
 
     render(
       <CombatActionForm
-        {...drawerProps}
         characters={[attacker, target]}
         selectedCharacter={attacker}
         onCharactersChange={onCharactersChange}
@@ -1730,7 +1721,6 @@ describe("CombatActionForm isDying/isDead behavior", () => {
 
     render(
       <CombatActionForm
-        {...drawerProps}
         characters={[attacker, dyingCharacter]}
         selectedCharacter={attacker}
         onCharactersChange={onCharactersChange}
@@ -1768,7 +1758,6 @@ describe("CombatActionForm isDying/isDead behavior", () => {
 
     render(
       <CombatActionForm
-        {...drawerProps}
         characters={[attacker, deadCharacter]}
         selectedCharacter={attacker}
         onCharactersChange={onCharactersChange}
