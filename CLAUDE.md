@@ -16,9 +16,18 @@
 - **For pixel-level tweaks, propose the simple change and let me check it in the browser**, instead of trying to prove it is exact.
 - **If I'm asking for design updates, please ask before creating an artefact**. Sometimes it's ok to edit code directly in the page, and even to duplicate a block to allow for several suggestions. Just ask what I prefer.
 - **Before saying it's done, run `/check`**: the same checks as the CI (on each pull request). Say which ones fail, if any.
-- **Before opening a pull request, review the changes with the `rules-reviewer` agent**, and fix or report what it finds.
+- **When I ask to push or to open a pull request, use `/pr`**: it reviews the branch (`/code-review` for bugs, the `rules-reviewer` agent for the rules), fixes or reports what they find, then pushes and opens the pull request.
 - **Always update README.md and CLAUDE.md after a coding session if necessary, ask before**
-- **Files use LF line endings** (`.gitattributes`). A script that rewrites a file on Windows (e.g. Python in text mode) writes CRLF, which `/check` reports through Prettier: `npm run prettify` converts it back.
+- **Files use LF line endings**: `.gitattributes` makes git store them with LF. A script that rewrites a file on Windows (e.g. Python in text mode) writes CRLF; Prettier reports it in the files it reads, and `npm run prettify` converts them back.
+
+## Claude Code
+
+The setup is in `.claude/`:
+
+- `skills/`: the project's skills (`/check`, `/new-component`, `/new-migration`, `/pr`). They give the steps of a task and point to the rules of this file, never copy them.
+- `agents/`: the `rules-reviewer` subagent, which reviews changes against this file.
+- `reports/`: **where a subagent writes its findings when they must outlast the conversation** (e.g. `reports/adventure-review.md`). Ignored by git and Prettier; delete a report once we're done with it.
+- `settings.json`: the Stop hook. When files changed since the last check, it runs `npm run check` and sends back the failures: fix them if your changes caused them, else report them.
 
 ## Project
 
@@ -42,7 +51,6 @@ Scratchie: a Next.js (App Router) app for tabletop RPG game masters, in French. 
   - `.enum.ts`, `.type.ts`, `.dto.ts`, `.entity.ts`, `.repository.ts`, `.service.ts`, `.mapper.ts`.
   - Generic tools that don't know the domain (e.g. `class-names.ts`) have no suffix.
 - Path aliases: `@/app/…`, `@lib/…` (`app/_lib`), `@components/…` (`app/_components`).
-- `.claude/`: Claude Code's setup. `skills/` holds the project's skills (`/check`, `/new-component`, `/new-migration`): the steps of a task, pointing to the rules of this file rather than copying them. `agents/` holds the `rules-reviewer` subagent, which reviews changes against this file. `settings.json` holds the Stop hook: when files changed since the last check, it runs `npm run check` and sends back the failures, to fix if your changes caused them, else to report.
 - **All text shown to the user goes through `translate(key, namespace)`** with its key in `app/_dictionaries/fr/<namespace>.fr.json`. Keys are grouped by feature with a dot (`combatAction.damage`, `stats.hp`). For a count, use `key.one` / `key.other` and pass `count`.
 - **Shared components carry their own generic text** in `app/_dictionaries/fr/components.fr.json`, under the component's name (`autocompleteInput.noResult`, `customDialog.close`). The text specific to a page (a label, a title) is passed as a prop.
 - Add `data-testid` to the elements the tests need (see Tests).
@@ -122,6 +130,6 @@ Jest + React Testing Library, in `__tests__/`:
 
 ## Git
 
-- Work on a branch named `feat/<issue>-<description>` (e.g. `feat/25-add-enemy-status`), never directly on `main`.
-- Commit messages: `Feat #<issue> - <what changed>`.
+- Work on a branch named `<type>/<issue>-<description>`, never directly on `main`. The type is `feat` (a feature), `task` (setup, tooling, docs) or `refactoring`; the issue is `0` when there's none (e.g. `feat/25-add-enemy-status`, `task/0-improve-claude-code-use`).
+- Commit messages: `<Type> #<issue> - <what changed>` (e.g. `Feat #25 - …`, `Task #0 - …`).
 - Only commit or push when I ask.

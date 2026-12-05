@@ -65,12 +65,13 @@ The full rules, followed by people and by Claude, are in [CLAUDE.md](CLAUDE.md).
 - **All user-facing text** goes through `translate(key, namespace)` and the French dictionaries.
 - **CSS**: one module per component, BEM naming (`block__element--modifier`, kebab-case, no element in an element, no tag selectors). Components only use the **sys** variables of `variables.sys.scss`; the raw **token** values are only used there. Shared patterns are mixins.
 - **Tests**: test behaviour, conditional display, the main flows of a page, domain rules and data parsing; not plain display of props. Find elements by test id, role or label, never by class or DOM structure.
-- **Git**: branches `feat/<issue>-<description>`, commits `Feat #<issue> - <what changed>`.
+- **Git**: branches `<type>/<issue>-<description>` with the type `feat`, `task` or `refactoring` (issue `0` when there's none), commits `<Type> #<issue> - <what changed>`.
 
 ## Claude Code
 
-- **Skills** (`.claude/skills/`): `/check`, `/new-component`, `/new-migration`. Each one holds the steps of a task and points to the rules of CLAUDE.md.
-- **Agent** (`.claude/agents/`): `rules-reviewer` reviews changes against the rules of CLAUDE.md, in its own context, and reports the broken rules. It only reads. Claude uses it before opening a pull request, or when you ask for it.
+- **Skills** (`.claude/skills/`): `/check`, `/new-component`, `/new-migration`, `/pr`. Each one holds the steps of a task and points to the rules of CLAUDE.md. `/pr` runs when you ask Claude to push: it runs the checks, reviews the branch (`/code-review` for bugs, `rules-reviewer` for the rules), fixes what they find, then pushes and opens the pull request.
+- **Agent** (`.claude/agents/`): `rules-reviewer` reviews changes against the rules of CLAUDE.md, in its own context, and reports the broken rules. It only reads. `/pr` uses it, and you can also ask for it.
+- **Reports** (`.claude/reports/`): when a subagent's findings must outlast the conversation (e.g. a review of a page), it writes them there. The folder is ignored by git and Prettier.
 - **Stop hook** (`.claude/settings.json`): when Claude finishes answering and files changed since the last check, it runs `npm run check` and sends the failures back to Claude, which then fixes them or reports them.
 - Personal settings (e.g. permissions) go in `.claude/settings.local.json`, which isn't committed.
 
