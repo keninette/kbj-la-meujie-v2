@@ -6,9 +6,7 @@
   gap: var(--spacing-padding--text);
   padding: var(--spacing-panel);
 
-  background-color: var(--color-surface--card);
-  border-radius: var(--radius--panel);
-  box-shadow: var(--shadow--card);
+  @include mixins.card;
 
   &__header {
     display: flex;
@@ -39,6 +37,7 @@
   &__description {
     margin: 0;
     font-size: var(--font-size--section-content);
+    white-space: pre-line;
   }
 
   &__chapters {

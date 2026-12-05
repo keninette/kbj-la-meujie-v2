@@ -26,7 +26,10 @@ const AdventurePage = async ({
         <h3 className={styles["adventure-page__title"]}>{adventure.name}</h3>
       </div>
       {adventure.acts.length > 0 && (
-        <div className={styles["adventure-page__acts"]}>
+        <div
+          className={styles["adventure-page__acts"]}
+          data-testid="adventure-acts"
+        >
           <span className={styles["adventure-page__caption"]}>
             {translate("acts", translationsNamespace)}
           </span>

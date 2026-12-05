@@ -17,13 +17,12 @@
   }
 
   &__title {
+    @include mixins.section__title;
     margin: 0;
 
     font-size: var(--font-size--page-title);
     font-weight: var(--font-weight--title);
-    letter-spacing: var(--letter-spacing--section-title);
     line-height: 1.2;
-    text-transform: uppercase;
   }
 
   &__acts {
