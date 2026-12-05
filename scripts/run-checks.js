@@ -20,13 +20,19 @@ const isStopHook = process.argv.includes("--on-stop");
 
 process.chdir(`${import.meta.dirname}/..`);
 
-const run = (command) => execSync(command, { encoding: "utf8", stdio: "pipe" });
+const run = (command) =>
+  execSync(command, {
+    encoding: "utf8",
+    stdio: "pipe",
+    maxBuffer: 64 * 1024 * 1024,
+  });
 
 /** Changes from the last commit, new files included */
 const getChangesHash = () => {
-  const newFiles = run("git ls-files --others --exclude-standard")
-    .split("\n")
-    .filter(Boolean);
+  // -z: names with accents aren't quoted; a nested git repository ends with "/"
+  const newFiles = run("git ls-files -z --others --exclude-standard")
+    .split("\0")
+    .filter((file) => file && !file.endsWith("/"));
 
   return createHash("sha1")
     .update(run("git diff HEAD"))
@@ -37,34 +43,31 @@ const getChangesHash = () => {
 const changesHash = getChangesHash();
 
 if (isStopHook) {
-  // Set when Claude is already going on because of this hook: checking again could loop
-  const { stop_hook_active: isStopHookActive } = JSON.parse(
-    readFileSync(0, "utf8"),
-  );
   const hasChanges = run("git status --porcelain") !== "";
   const lastRunHash = existsSync(LAST_RUN_FILE)
     ? readFileSync(LAST_RUN_FILE, "utf8")
     : "";
 
-  if (isStopHookActive || !hasChanges || changesHash === lastRunHash) {
+  if (!hasChanges || changesHash === lastRunHash) {
     process.exit(0);
   }
 }
 
-mkdirSync(CACHE_FOLDER, { recursive: true });
-writeFileSync(LAST_RUN_FILE, changesHash);
-
 const failures = [];
 for (const [name, command] of CHECKS) {
   try {
-    run(command);
+    run(`${command} 2>&1`);
     console.log(`✔ ${name}`);
   } catch (error) {
     console.log(`✘ ${name}`);
-    const output = `${error.stdout}${error.stderr}`.trim().split("\n");
-    failures.push(`## ${name} (${command})\n${output.slice(-30).join("\n")}`);
+    const output = (error.stdout ?? "").trim().split("\n");
+    failures.push(`## ${name} (${command})\n${output.slice(-50).join("\n")}`);
   }
 }
+
+// Saved once all checks ran, so an interrupted run is done again
+mkdirSync(CACHE_FOLDER, { recursive: true });
+writeFileSync(LAST_RUN_FILE, changesHash);
 
 if (failures.length === 0) {
   process.exit(0);
