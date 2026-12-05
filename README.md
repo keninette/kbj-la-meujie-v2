@@ -1,6 +1,6 @@
 Scratchie is a [Next.js](https://nextjs.org) application for tabletop RPG game masters, in French:
 
-- **Adventures**: create and edit your adventures, stored in a local PostgreSQL database (see [Database](#database)).
+- **Adventures**: create, view and edit your adventures, stored in a local PostgreSQL database (see [Database](#database)).
 - **Combat tracker**: run a D&D / Baldur's Gate 3 fight, with characters imported from [bg3.wiki](https://bg3.wiki). The combat is kept in the browser's local storage. How the import works, and what to look out for when changing it: [app/combat-tracker/\_lib/bg3-wiki/README.md](app/combat-tracker/_lib/bg3-wiki/README.md).
 
 Stack: Next.js (App Router), React, TypeScript, Sass modules, Material UI (drawers, dialogs, menus), react-hook-form, PostgreSQL (Docker) with Drizzle ORM, Jest + React Testing Library.
@@ -52,6 +52,7 @@ app/
   variables.sys.scss    Their meaning in the app: what the components use
 __tests__/
   components/        Tests of the shared components
+  adventures/        Adventure pages
   combat-tracker/    Page and components, helpers/, parsers/, _fixtures/
 scripts/             run-checks.js (npm run check), the baseline warning suppression
 ```
@@ -63,6 +64,7 @@ The full rules, followed by people and by Claude, are in [CLAUDE.md](CLAUDE.md).
 - **KISS**: keep the code as simple as possible, as long as it respects the best practices and the existing infrastructure. Don't write code that isn't used yet (optional props, options, abstractions "for later"): add it when it's needed. Simple code keeps the app maintainable.
 - **Reuse the shared components** of `app/_components/_basics` before creating new ones. **Never override their style**: if a different look is needed, add a variant to the component (a prop mapped to a BEM modifier) or create a new one.
 - **All user-facing text** goes through `translate(key, namespace)` and the French dictionaries.
+- **Internal links** go through `routes` (`app/_lib/routes.ts`), and Next.js typed routes make the type check fail on a link to a page that doesn't exist.
 - **CSS**: one module per component, BEM naming (`block__element--modifier`, kebab-case, no element in an element, no tag selectors). Components only use the **sys** variables of `variables.sys.scss`; the raw **token** values are only used there. Shared patterns are mixins.
 - **Tests**: test behaviour, conditional display, the main flows of a page, domain rules and data parsing; not plain display of props. Find elements by test id, role or label, never by class or DOM structure.
 - **Git**: branches `<type>/<issue>-<description>` with the type `feat`, `task` or `refactoring` (issue `0` when there's none), commits `<Type> #<issue> - <what changed>`.

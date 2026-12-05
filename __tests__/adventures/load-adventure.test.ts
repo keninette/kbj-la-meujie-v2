@@ -1,4 +1,7 @@
-import AdventurePage, { generateMetadata } from "@/app/adventures/[uuid]/page";
+import {
+  generateAdventureMetadata,
+  loadAdventure,
+} from "@/app/adventures/_lib/load-adventure";
 import { notFound } from "next/navigation";
 
 jest.mock("@lib/registry", () => ({
@@ -11,16 +14,16 @@ jest.mock("next/navigation", () => ({
   }),
 }));
 
-describe("Adventure page", () => {
+describe("Load an adventure page", () => {
   const params = Promise.resolve({ uuid: "unknown-uuid" });
 
   it.each([
-    ["the page", () => AdventurePage({ params })],
-    ["its metadata", () => generateMetadata({ params })],
+    ["the page", () => loadAdventure(params)],
+    ["its metadata", () => generateAdventureMetadata({ params })],
   ])(
     "shows the not found page when %s asks for an unknown adventure",
-    async (_, render) => {
-      await expect(render()).rejects.toThrow("NEXT_NOT_FOUND");
+    async (_, load) => {
+      await expect(load()).rejects.toThrow("NEXT_NOT_FOUND");
       expect(notFound).toHaveBeenCalled();
     },
   );

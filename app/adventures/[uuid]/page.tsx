@@ -1,34 +1,17 @@
 import styles from "./adventure-page.module.scss";
-import { getAdventureService } from "@lib/registry";
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import {
+  generateAdventureMetadata,
+  loadAdventure,
+} from "@/app/adventures/_lib/load-adventure";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ uuid: string }>;
-}): Promise<Metadata> {
-  const { uuid } = await params;
-  const adventure = await getAdventureService().getOne(uuid);
-
-  if (!adventure) {
-    notFound();
-  }
-
-  return { title: adventure.name };
-}
+export const generateMetadata = generateAdventureMetadata;
 
 const AdventurePage = async ({
   params,
 }: {
   params: Promise<{ uuid: string }>;
 }) => {
-  const { uuid } = await params;
-  const adventure = await getAdventureService().getOne(uuid);
-
-  if (!adventure) {
-    notFound();
-  }
+  const adventure = await loadAdventure(params);
 
   return (
     <section className={styles["adventure-page__section"]}>
