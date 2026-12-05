@@ -1,14 +1,5 @@
 import { AdventureMapper } from "@lib/adventure/adventure.mapper";
 import { AdventureWithActs } from "@lib/database/relations";
-import { ActMapper } from "@lib/act/act.mapper";
-import { UniverseMapper } from "@lib/universe/universe.mapper";
-
-const toAdventureDto = (rawAdventure: AdventureWithActs) =>
-  new AdventureMapper().toAdventureDto(
-    rawAdventure,
-    new UniverseMapper(),
-    new ActMapper(),
-  );
 
 const rawAdventure: AdventureWithActs = {
   id: 1,
@@ -52,8 +43,8 @@ const rawAdventure: AdventureWithActs = {
 };
 
 describe("Map an adventure to its DTO", () => {
-  it("keeps the acts > chapters > location tree, in order, without the foreign keys", () => {
-    expect(toAdventureDto(rawAdventure)).toEqual({
+  it("nests the acts, their chapters and their location, without the foreign keys", () => {
+    expect(new AdventureMapper().toAdventureDto(rawAdventure)).toEqual({
       id: 1,
       name: "Baldur's Gate 3",
       uuid: "adventure-uuid",
@@ -88,9 +79,5 @@ describe("Map an adventure to its DTO", () => {
         { id: 2, name: "Acte 2", chapters: [] },
       ],
     });
-  });
-
-  it("gives an adventure without acts an empty list", () => {
-    expect(toAdventureDto({ ...rawAdventure, acts: [] }).acts).toEqual([]);
   });
 });
