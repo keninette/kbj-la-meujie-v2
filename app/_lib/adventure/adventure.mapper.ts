@@ -1,7 +1,9 @@
 import { Adventure } from "@/app/_lib/adventure/adventure.entity";
+import { AdventureWithActs } from "@lib/database/relations";
 import { AdventureListDto } from "@lib/adventure/dtos/adventure-list.dto";
 import { UniverseMapper } from "@lib/universe/universe.mapper";
 import { AdventureDto } from "@lib/adventure/dtos/adventure.dto";
+import { ActMapper } from "@lib/act/act.mapper";
 
 export class AdventureMapper {
   toAdventureListDto(
@@ -18,14 +20,18 @@ export class AdventureMapper {
   }
 
   toAdventureDto(
-    rawAdventure: Adventure,
+    rawAdventure: AdventureWithActs,
     universeMapper: UniverseMapper,
+    actMapper: ActMapper,
   ): AdventureDto {
     return {
-      ...rawAdventure,
+      id: rawAdventure.id,
+      name: rawAdventure.name,
+      uuid: rawAdventure.uuid,
       universe:
         rawAdventure.universe &&
         universeMapper.toUniverseDto(rawAdventure.universe),
+      acts: rawAdventure.acts.map((rawAct) => actMapper.toActDto(rawAct)),
     };
   }
 
