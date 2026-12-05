@@ -24,7 +24,7 @@
 
 The setup is in `.claude/`:
 
-- `skills/`: the project's skills (`/check`, `/new-component`, `/new-migration`, `/pr`). They give the steps of a task and point to the rules of this file, never copy them.
+- `skills/`: the project's skills (`/check`, `/new-component`, `/new-migration`, `/pr`, `/run-worktree`). They give the steps of a task and point to the rules of this file, never copy them.
 - `agents/`: the `rules-reviewer` subagent, which reviews changes against this file.
 - `reports/`: **when a subagent's findings must outlast the conversation, tell it to write them there** (e.g. `reports/adventure-review.md`). Ignored by git and Prettier; delete a report once we're done with it.
 - `settings.json`: the Stop hook. When files changed since the last check, it runs `npm run check` and sends back the failures: fix them if your changes caused them, else report them.
@@ -131,5 +131,6 @@ Jest + React Testing Library, in `__tests__/`:
 ## Git
 
 - Work on a branch named `<type>/<issue>-<description>`, never directly on `main`. The type is `feat` (a feature), `task` (setup, tooling, docs) or `refactoring`; the issue is `0` when there's none (e.g. `feat/25-add-enemy-status`, `task/0-improve-claude-code-use`).
+- **Before creating a branch, ask me for its type and issue number.** Propose the type you infer from my request; I validate both.
 - Commit messages: `<Type> #<issue> - <what changed>` (e.g. `Feat #25 - …`, `Task #0 - …`).
 - Only commit or push when I ask.

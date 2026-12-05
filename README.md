@@ -69,7 +69,7 @@ The full rules, followed by people and by Claude, are in [CLAUDE.md](CLAUDE.md).
 
 ## Claude Code
 
-- **Skills** (`.claude/skills/`): `/check`, `/new-component`, `/new-migration`, `/pr`. Each one holds the steps of a task and points to the rules of CLAUDE.md. `/pr` runs when you ask Claude to push or to open a pull request: it runs the checks, reviews the branch (`/code-review` for bugs, `rules-reviewer` for the rules), fixes or reports what they find, then pushes, opens the pull request and switches back to plan mode.
+- **Skills** (`.claude/skills/`): `/check`, `/new-component`, `/new-migration`, `/pr`, `/run-worktree`. Each one holds the steps of a task and points to the rules of CLAUDE.md. `/run-worktree` starts the app from a git worktree while the main project runs: it reuses its database (no Docker, no migrations) and lets Next.js pick a free port. `/pr` runs when you ask Claude to push or to open a pull request: it runs the checks, reviews the branch (`/code-review` for bugs, `rules-reviewer` for the rules), fixes or reports what they find, then pushes, opens the pull request and switches back to plan mode.
 - **Agent** (`.claude/agents/`): `rules-reviewer` reviews changes against the rules of CLAUDE.md, in its own context, and reports the broken rules. It only reads. `/pr` uses it, and you can also ask for it.
 - **Reports** (`.claude/reports/`): when a subagent's findings must outlast the conversation (e.g. a review of a page), it writes them there. The folder is ignored by git and Prettier.
 - **Stop hook** (`.claude/settings.json`): when Claude finishes answering and files changed since the last check, it runs `npm run check` and sends the failures back to Claude, which then fixes them or reports them.
@@ -116,6 +116,8 @@ cp .env.example .env.local
 `npm run dev` starts the database container, waits until it's ready, runs the new migrations, then starts Next.js. The container keeps running when you stop Next.js: `npm run db:stop` stops it. The data is kept in a Docker volume, which only `docker compose down -v` deletes.
 
 The database uses port 5432. If another PostgreSQL already uses it (e.g. one installed on the computer), the container can't start: change the first number of `ports` in `docker-compose.yml` (e.g. `"5433:5432"`), and the port in `DATABASE_URL`.
+
+A git worktree (`/run-worktree`) shares the main project's database and doesn't run migrations: it only works on a branch with the same migrations as the main project's. Run a branch that adds migrations from the main project, knowing that they then apply to the database the worktrees use.
 
 ### Schema and migrations
 
