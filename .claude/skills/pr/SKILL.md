@@ -18,3 +18,4 @@ The branch and commit conventions are in the "Git" section of CLAUDE.md; this sk
    - a title in the format of the commit messages;
    - a body with a short summary of the changes, then a "Review" section: what the review found and fixed, and what it left, and why.
 7. **Give me the link** to the pull request.
+8. **Switch back to plan mode** (`EnterPlanMode`), ready for the next task.
