@@ -7,6 +7,8 @@ description: Review the branch (bugs with /code-review, project rules with the r
 
 The branch and commit conventions are in the "Git" section of CLAUDE.md; this skill only gives the steps.
 
+**Windows PowerShell 5.1 breaks the double quotes inside an argument it passes to `git` or `gh`.** So write each commit message and the pull request's body to a file in the scratchpad with the Write tool (UTF-8, unlike PowerShell's cmdlets), and pass it with `git commit -F <file>` or `gh pr create --body-file <file>`. In the pull request's title, escape each double quote as `\"`.
+
 1. **Check the branch.** Stop if it's `main`. If there are uncommitted changes, ask whether to commit them first.
 2. **Run the `/check` skill.** If a check fails, report it and stop.
 3. **Review the branch** (`main...HEAD`), both at the same time:
