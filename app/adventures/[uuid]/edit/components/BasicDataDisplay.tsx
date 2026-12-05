@@ -1,5 +1,5 @@
 import { AdventureDto } from "@lib/adventure/dtos/adventure.dto";
-import { EditAdventureForm } from "@/app/adventures/[uuid]/edit/components/EditBasicData";
+import { EditAdventureForm } from "@/app/adventures/_lib/edit-adventure-form.enum";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import ButtonWithIcon from "@components/_basics/button-with-icon/ButtonWithIcon";
 import styles from "@/app/adventures/[uuid]/edit/edit-adventure-page.module.scss";

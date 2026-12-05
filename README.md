@@ -124,6 +124,7 @@ A git worktree (`/run-worktree`) shares the main project's database and doesn't 
 ### Schema and migrations
 
 - Each table is defined with Drizzle in a `*.entity.ts` file of `app/_lib/` (e.g. `adventure/adventure.entity.ts`), which also exports its type.
+- The relations between tables (`relations()`) are in `app/_lib/database/relations.ts`, apart from the entities so that they don't import each other. With them, a repository reads nested data in one query, with `this.db.query` (e.g. an adventure with its acts, chapters and locations). The entities and the relations are all in the `schema` of `app/_lib/database/db.client.ts`.
 - The migrations are SQL files in `app/_lib/database/migrations/`. They run in order, and each one only once: the database records them in `drizzle.__drizzle_migrations`. The `meta/` folder is drizzle-kit's record of the schema after each migration: commit it, never edit it.
 - Schema and data changes go in separate migrations, named after their kind:
 

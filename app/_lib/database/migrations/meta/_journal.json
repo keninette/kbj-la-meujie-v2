@@ -15,6 +15,13 @@
       "when": 1796384641588,
       "tag": "0001_data",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796475476075,
+      "tag": "0002_schema",
+      "breakpoints": true
     }
   ]
 }
