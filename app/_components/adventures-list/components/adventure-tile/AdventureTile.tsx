@@ -3,10 +3,11 @@ import SplitButton from "@components/_basics/split-button/SplitButton";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { AdventureListDto } from "@lib/adventure/dtos/adventure-list.dto";
 import Image from "next/image";
+import Link from "next/link";
 import LinkWithIcon from "@components/_basics/link-with-icon/LinkWithIcon";
 import Tooltip from "@components/_basics/tooltip/Tooltip";
 import { FaIconStyleEnum } from "@lib/enums/fa-icon.style.enum";
-import { Route } from "@lib/enums/route.enum";
+import { routes } from "@lib/routes";
 
 type AdventureTileProps = {
   adventure: AdventureListDto;
@@ -32,13 +33,18 @@ const AdventureTile = ({ adventure }: AdventureTileProps) => {
         <div className={styles["adventure-tile__name"]}>
           <LinkWithIcon
             label={""}
-            href={Route.EDIT_ADVENTURE.replace("{{uuid}}", adventure.uuid)}
+            href={routes.editAdventure(adventure.uuid)}
             faIcon={"pen-to-square"}
             title={translate("edit", translationsName)}
             className={styles["adventure-tile__name-action"]}
           />
           <p className={styles["adventure-tile__name-text"]}>
-            {adventure.name}
+            <Link
+              href={routes.adventure(adventure.uuid)}
+              className={styles["adventure-tile__name-link"]}
+            >
+              {adventure.name}
+            </Link>
           </p>
         </div>
         <div className={styles["adventure-tile__actions"]}>

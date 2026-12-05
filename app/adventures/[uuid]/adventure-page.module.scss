@@ -1,0 +1,11 @@
+@use "../../mixins";
+
+.adventure-page {
+  &__section {
+    @include mixins.section;
+  }
+
+  &__section-title {
+    @include mixins.section__title;
+  }
+}

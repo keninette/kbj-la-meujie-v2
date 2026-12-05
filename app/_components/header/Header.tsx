@@ -5,10 +5,14 @@ import Link from "next/link";
 import dog from "@/public/assets/themes/default/dog.png";
 import dice from "@/public/assets/themes/default/dice.png";
 import { translate } from "@/app/_dictionaries/dictionnary";
+import { routes } from "@lib/routes";
 
 export default function Header() {
   return (
-    <Link href="/" className={cx(styles["header"], styles["header__link"])}>
+    <Link
+      href={routes.home()}
+      className={cx(styles["header"], styles["header__link"])}
+    >
       <div className={styles["header__logo"]}>
         <Image src={dog} alt={"dog"} height={140} />
         <Image
