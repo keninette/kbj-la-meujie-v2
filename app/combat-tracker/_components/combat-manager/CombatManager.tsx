@@ -25,7 +25,6 @@ type CombatManagerProps = {
   title: string;
   ongoingCombat: Combat | null;
   onCombatChange: (combat: Combat | null) => void;
-  onCharacterAdded: (character: CombatCharacter) => void;
 };
 
 enum DrawerContentEnum {

@@ -56,15 +56,6 @@ const CombatTracker = () => {
     setCharacterToEdit(character);
   };
 
-  const onCharacterAdded = (character: CombatCharacter) => {
-    if (!combat) {
-      return;
-    }
-    const updatedCharacters = [...(combat?.characters ?? []), character];
-    onCombatChange({ ...combat, characters: updatedCharacters });
-    setIsDrawerOpened(false);
-  };
-
   const onCharacterEdited = (character: CombatCharacter) => {
     setCombat((previousCombat) => {
       if (!previousCombat) {
@@ -186,7 +177,6 @@ const CombatTracker = () => {
           title={translate("title", "combatTracker")}
           ongoingCombat={combat}
           onCombatChange={onCombatChange}
-          onCharacterAdded={onCharacterAdded}
         />
         <div className={styles["combat-tracker__container"]}>
           {!hasCharacters && <>Créez un personnage pour commencer</>}
