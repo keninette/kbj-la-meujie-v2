@@ -31,6 +31,7 @@ npm run bem-lint    # Checks the BEM naming of the CSS classes
 npm run typecheck   # Generates the Next.js types, then checks the TypeScript types
 npm run prettify    # Formats every file with Prettier
 npm run test        # Jest
+npm run check       # All the CI checks, then which ones fail
 npm run db:stop     # Stops the database container
 npm run scripts:list
 ```
@@ -38,6 +39,7 @@ npm run scripts:list
 ## Project structure
 
 ```
+.claude/             Claude Code: the project's skills and agents, subagents' reports (not committed), and its settings (the Stop hook)
 app/
   _components/
     _basics/         Shared components: buttons, chips, fieldsets and inputs, drawer, dialog, menus…
@@ -51,6 +53,7 @@ app/
 __tests__/
   components/        Tests of the shared components
   combat-tracker/    Page and components, helpers/, parsers/, _fixtures/
+scripts/             run-checks.js (npm run check), the baseline warning suppression
 ```
 
 ## Conventions
@@ -62,7 +65,15 @@ The full rules, followed by people and by Claude, are in [CLAUDE.md](CLAUDE.md).
 - **All user-facing text** goes through `translate(key, namespace)` and the French dictionaries.
 - **CSS**: one module per component, BEM naming (`block__element--modifier`, kebab-case, no element in an element, no tag selectors). Components only use the **sys** variables of `variables.sys.scss`; the raw **token** values are only used there. Shared patterns are mixins.
 - **Tests**: test behaviour, conditional display, the main flows of a page, domain rules and data parsing; not plain display of props. Find elements by test id, role or label, never by class or DOM structure.
-- **Git**: branches `feat/<issue>-<description>`, commits `Feat #<issue> - <what changed>`.
+- **Git**: branches `<type>/<issue>-<description>` with the type `feat`, `task` or `refactoring` (issue `0` when there's none), commits `<Type> #<issue> - <what changed>`.
+
+## Claude Code
+
+- **Skills** (`.claude/skills/`): `/check`, `/new-component`, `/new-migration`, `/pr`. Each one holds the steps of a task and points to the rules of CLAUDE.md. `/pr` runs when you ask Claude to push or to open a pull request: it runs the checks, reviews the branch (`/code-review` for bugs, `rules-reviewer` for the rules), fixes or reports what they find, then pushes and opens the pull request.
+- **Agent** (`.claude/agents/`): `rules-reviewer` reviews changes against the rules of CLAUDE.md, in its own context, and reports the broken rules. It only reads. `/pr` uses it, and you can also ask for it.
+- **Reports** (`.claude/reports/`): when a subagent's findings must outlast the conversation (e.g. a review of a page), it writes them there. The folder is ignored by git and Prettier.
+- **Stop hook** (`.claude/settings.json`): when Claude finishes answering and files changed since the last check, it runs `npm run check` and sends the failures back to Claude, which then fixes them or reports them.
+- Personal settings (e.g. permissions) go in `.claude/settings.local.json`, which isn't committed.
 
 ## Tests
 
@@ -76,11 +87,7 @@ Translations are mocked in the tests: they check translation keys, not French te
 
 ## Continuous integration
 
-Every pull request runs, in `.github/workflows/ci.yml`: ESLint, the BEM lint, the Prettier check and the type check, then the tests. Run them locally before pushing:
-
-```bash
-npm run lint && npm run bem-lint && npx prettier . --check && npm run typecheck && npm run test
-```
+Every pull request runs, in `.github/workflows/ci.yml`: ESLint, the BEM lint, the Prettier check and the type check, then the tests. Run them locally before pushing, with `npm run check`. It runs all of them, even when one fails, and lists the ones that fail.
 
 ## Baseline warning suppression
 

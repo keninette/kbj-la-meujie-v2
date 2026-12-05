@@ -15,9 +15,19 @@
 - **If a fix needs a long comment to justify it, look for a simpler one first.**
 - **For pixel-level tweaks, propose the simple change and let me check it in the browser**, instead of trying to prove it is exact.
 - **If I'm asking for design updates, please ask before creating an artefact**. Sometimes it's ok to edit code directly in the page, and even to duplicate a block to allow for several suggestions. Just ask what I prefer.
-- **Before saying it's done, run the same checks as the CI** (on each pull request): `npx prettier . --check`, `npm run lint`, `npm run bem-lint`, `npm run typecheck` and `npm run test`. Say which ones fail, if any.
+- **Before saying it's done, run `/check`**: the same checks as the CI (on each pull request). Say which ones fail, if any.
+- **When I ask to push or to open a pull request, use `/pr`**: it reviews the branch (`/code-review` for bugs, the `rules-reviewer` agent for the rules), fixes or reports what they find, then pushes and opens the pull request.
 - **Always update README.md and CLAUDE.md after a coding session if necessary, ask before**
-- **Keep the files' LF line endings.** A script that rewrites a file on Windows (e.g. Python in text mode) writes CRLF, and the whole file then shows as changed: write with `newline=""`, or convert back before saying it's done.
+- **Files use LF line endings**: `.gitattributes` makes git store them with LF. A script that rewrites a file on Windows (e.g. Python in text mode) writes CRLF; Prettier reports it in the files it reads, and `npm run prettify` converts them back.
+
+## Claude Code
+
+The setup is in `.claude/`:
+
+- `skills/`: the project's skills (`/check`, `/new-component`, `/new-migration`, `/pr`). They give the steps of a task and point to the rules of this file, never copy them.
+- `agents/`: the `rules-reviewer` subagent, which reviews changes against this file.
+- `reports/`: **when a subagent's findings must outlast the conversation, tell it to write them there** (e.g. `reports/adventure-review.md`). Ignored by git and Prettier; delete a report once we're done with it.
+- `settings.json`: the Stop hook. When files changed since the last check, it runs `npm run check` and sends back the failures: fix them if your changes caused them, else report them.
 
 ## Project
 
@@ -120,6 +130,6 @@ Jest + React Testing Library, in `__tests__/`:
 
 ## Git
 
-- Work on a branch named `feat/<issue>-<description>` (e.g. `feat/25-add-enemy-status`), never directly on `main`.
-- Commit messages: `Feat #<issue> - <what changed>`.
+- Work on a branch named `<type>/<issue>-<description>`, never directly on `main`. The type is `feat` (a feature), `task` (setup, tooling, docs) or `refactoring`; the issue is `0` when there's none (e.g. `feat/25-add-enemy-status`, `task/0-improve-claude-code-use`).
+- Commit messages: `<Type> #<issue> - <what changed>` (e.g. `Feat #25 - …`, `Task #0 - …`).
 - Only commit or push when I ask.

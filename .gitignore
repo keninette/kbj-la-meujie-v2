@@ -48,3 +48,9 @@ next-env.d.ts
 .vscode/*
 .history/*
 *.code-workspace
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# Claude Code subagents' reports
+.claude/reports/
