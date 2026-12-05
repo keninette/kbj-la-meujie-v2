@@ -17,4 +17,5 @@ The branch and commit conventions are in the "Git" section of CLAUDE.md; this sk
 6. **Open the pull request**, unless `gh pr view` finds one already open: `gh pr create --base main`, with:
    - a title in the format of the commit messages;
    - a body with a short summary of the changes, then a "Review" section: what the review found and fixed, and what it left, and why.
-7. **Give me the link** to the pull request.
+7. **Switch back to plan mode** (`EnterPlanMode`), ready for the next task, also when you stopped at an earlier step.
+8. **Give me the link** to the pull request, as the last line.
