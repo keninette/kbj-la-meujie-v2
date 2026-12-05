@@ -117,7 +117,7 @@ cp .env.example .env.local
 
 The database uses port 5432. If another PostgreSQL already uses it (e.g. one installed on the computer), the container can't start: change the first number of `ports` in `docker-compose.yml` (e.g. `"5433:5432"`), and the port in `DATABASE_URL`.
 
-A git worktree (`/run-worktree`) shares the main project's database, so run a branch that adds migrations from the main project.
+A git worktree (`/run-worktree`) shares the main project's database and doesn't run migrations: it only works on a branch with the same migrations as the main project's. Run a branch that adds migrations from the main project, knowing that they then apply to the database the worktrees use.
 
 ### Schema and migrations
 
