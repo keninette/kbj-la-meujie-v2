@@ -57,6 +57,7 @@ Scratchie: a Next.js (App Router) app for tabletop RPG game masters, in French. 
 - **Shared components carry their own generic text** in `app/_dictionaries/fr/components.fr.json`, under the component's name (`autocompleteInput.noResult`, `customDialog.close`). The text specific to a page (a label, a title) is passed as a prop.
 - Add `data-testid` to the elements the tests need (see Tests).
 - Remove dead code and unused imports, variables, classes and translation keys when you see them.
+- **No circular imports** (two files importing each other, directly or not), checked by ESLint (`import/no-cycle`). Imports go one way: what both sides need goes in its own file (e.g. an enum used by a component and its sub-component, in `_lib/`).
 - **An item added to a list of the character form** (condition, passive, action…) is typed in a draft with `useNewItem`, turned into the item by an `<item>FromDraft` helper in `_lib/` (null when it can't be added). When it may come from one of our lists, the form offers the list (`AutocompleteInput`), then "ou" (`form-or` mixin), then the typed fields. An item with nothing else to fill in is added as soon as it's picked (`FeaturesFieldset`); otherwise picking one clears the other (`ConditionInputs`, which also has a duration and a save).
 - **Name booleans positively**, for what is true: `showTooltip` (default `true`), `isOpened`, `hasChanges`; not `hideTooltip` or `isNotOpened`. A negation is easier to read when it's written out at the call site: `showTooltip={false}`, `!isOpened`.
 

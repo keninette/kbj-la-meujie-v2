@@ -8,15 +8,12 @@ import BasicDataForm from "@/app/adventures/[uuid]/edit/components/BasicDataForm
 import CustomDrawer from "@/app/_components/_basics/custom-drawer/CustomDrawer";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import BasicDataDisplay from "@/app/adventures/[uuid]/edit/components/BasicDataDisplay";
+import { EditAdventureForm } from "@/app/adventures/_lib/edit-adventure-form.enum";
 
 type EditAdventureProps = {
   adventure: AdventureDto;
   universes: UniverseDto[];
 };
-
-export enum EditAdventureForm {
-  BASIC_DATA = "BASIC_DATA",
-}
 
 const EditBasicData = ({ adventure, universes }: EditAdventureProps) => {
   const [isDrawerOpened, setIsDrawerOpened] = useState(false);
