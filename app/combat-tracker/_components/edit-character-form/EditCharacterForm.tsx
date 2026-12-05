@@ -1,9 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
-import CustomDrawer from "@/app/_components/_basics/custom-drawer/CustomDrawer";
-import Image from "next/image";
-import dndLogo from "@/public/assets/universes/dnd.png";
+import { Fragment, useRef, useState } from "react";
 import styles from "./edit-character-form.module.scss";
 import { CombatCharacter } from "@/app/_lib/types/combat-character.type";
 import ButtonWithIcon from "@/app/_components/_basics/button-with-icon/ButtonWithIcon";
@@ -40,10 +37,6 @@ import { getInitiativeBonus } from "@/app/combat-tracker/_lib/ability.helper";
 import InitiativeReminderDialog from "./_components/initiative-reminder-dialog/InitiativeReminderDialog";
 
 type EditCharacterFormProps = {
-  /** Shown in a drawer, with the buttons always visible at the bottom */
-  isOpened: boolean;
-  onClose: () => void;
-  title: string;
   initialCharacter: CombatCharacter | null;
   onSubmit?: (character: CombatCharacter) => void;
   /** Saves the character, and keeps the form open and empty for the next
@@ -69,15 +62,11 @@ const createEmptyCharacter = (): CombatCharacter => ({
 });
 
 const EditCharacterForm = ({
-  isOpened,
-  onClose,
-  title,
   initialCharacter,
   onSubmit,
   onSaveAndRestart,
   currentTurn,
 }: EditCharacterFormProps) => {
-  const formId = useId();
   const [character, setCharacter] = useState<CombatCharacter | null>(
     initialCharacter,
   );
@@ -258,36 +247,7 @@ const EditCharacterForm = ({
   };
 
   return (
-    <CustomDrawer
-      isOpened={isOpened}
-      onClose={onClose}
-      title={title}
-      actions={
-        <>
-          {onSaveAndRestart && (
-            <ButtonWithIcon
-              label={translate("form.saveAndRestart", "combatTracker")}
-              onClick={saveAndRestart}
-              faIcon="refresh"
-              faIconStyle={FaIconStyleEnum.SOLID}
-              iconPosition="left"
-              data-testid="save-and-restart"
-            />
-          )}
-          <SubmitButton
-            label={translate("form.save", "combatTracker")}
-            form={formId}
-          />
-        </>
-      }
-    >
-      <Image
-        src={dndLogo}
-        alt=""
-        width={72}
-        className={styles["edit-character-form__logo"]}
-        data-testid="edit-character-form-logo"
-      />
+    <>
       <InitiativeReminderDialog
         isOpened={pendingSave !== null}
         onBack={backToInitiativeRoll}
@@ -323,90 +283,104 @@ const EditCharacterForm = ({
             ` ${translate("form.missingData", "combatTracker")}`}
         </p>
       )}
-      {/* The buttons are in the drawer actions: they submit it by its id */}
       <form
-        key={formKey}
-        id={formId}
         ref={formRef}
         className={styles["edit-character-form__form"]}
         onSubmit={handleSubmit}
         data-testid="edit-character-form"
       >
-        <IdentityFieldset
-          character={character}
-          onInputChange={handleInputChange}
-          imageUrl={imageUrl}
-          onAttitudeChange={(attitude) => updateCharacter({ attitude })}
-          isImported={isImported}
-        />
-        <CombatFieldset
-          character={character}
-          initiativeRoll={initiativeRoll}
-          onInputChange={handleInputChange}
-          isImported={isImported}
-        />
-        <AbilitiesFieldset
-          abilities={character?.abilities}
-          savingThrows={character?.savingThrows}
-          onChange={(changes) => {
-            clearHighlight("abilities");
-            clearHighlight("savingThrows");
-            updateCharacter(changes);
-          }}
-          isHighlighted={
-            highlightedFields.includes("abilities") ||
-            highlightedFields.includes("savingThrows")
-          }
-        />
-        <ActionResourcesFieldset
-          actionResources={character?.actionResourcesLeft ?? {}}
-          onChange={(actionResourcesLeft) =>
-            updateCharacter({ actionResourcesLeft }, "actionResourcesLeft")
-          }
-          isHighlighted={highlightedFields.includes("actionResourcesLeft")}
-        />
-        <FeaturesFieldset
-          kind={PASSIVE_FEATURE}
-          features={character?.passives ?? []}
-          onChange={(passives) => updateCharacter({ passives }, "passives")}
-          renderChip={(passive, onRemove) => (
-            <PassiveChip passive={passive} onRemove={onRemove} />
-          )}
-          titleIcon="book-open"
-          isHighlighted={highlightedFields.includes("passives")}
-        />
-        <FeaturesFieldset
-          kind={ACTION_FEATURE}
-          features={character?.actions ?? []}
-          onChange={(actions) => updateCharacter({ actions }, "actions")}
-          renderChip={(action, onRemove) => (
-            <ActionChip action={action} onRemove={onRemove} />
-          )}
-          renderDetailFields={(details, onChange) => (
-            <ActionCostInputs
-              costs={details.costs ?? []}
-              actionResources={character?.actionResourcesLeft ?? {}}
-              onChange={(costs) => onChange({ ...details, costs })}
+        {/* Remounts the fieldsets only: the buttons keep the focus */}
+        <Fragment key={formKey}>
+          <IdentityFieldset
+            character={character}
+            onInputChange={handleInputChange}
+            imageUrl={imageUrl}
+            onAttitudeChange={(attitude) => updateCharacter({ attitude })}
+            isImported={isImported}
+          />
+          <CombatFieldset
+            character={character}
+            initiativeRoll={initiativeRoll}
+            onInputChange={handleInputChange}
+            isImported={isImported}
+          />
+          <AbilitiesFieldset
+            abilities={character?.abilities}
+            savingThrows={character?.savingThrows}
+            onChange={(changes) => {
+              clearHighlight("abilities");
+              clearHighlight("savingThrows");
+              updateCharacter(changes);
+            }}
+            isHighlighted={
+              highlightedFields.includes("abilities") ||
+              highlightedFields.includes("savingThrows")
+            }
+          />
+          <ActionResourcesFieldset
+            actionResources={character?.actionResourcesLeft ?? {}}
+            onChange={(actionResourcesLeft) =>
+              updateCharacter({ actionResourcesLeft }, "actionResourcesLeft")
+            }
+            isHighlighted={highlightedFields.includes("actionResourcesLeft")}
+          />
+          <FeaturesFieldset
+            kind={PASSIVE_FEATURE}
+            features={character?.passives ?? []}
+            onChange={(passives) => updateCharacter({ passives }, "passives")}
+            renderChip={(passive, onRemove) => (
+              <PassiveChip passive={passive} onRemove={onRemove} />
+            )}
+            titleIcon="book-open"
+            isHighlighted={highlightedFields.includes("passives")}
+          />
+          <FeaturesFieldset
+            kind={ACTION_FEATURE}
+            features={character?.actions ?? []}
+            onChange={(actions) => updateCharacter({ actions }, "actions")}
+            renderChip={(action, onRemove) => (
+              <ActionChip action={action} onRemove={onRemove} />
+            )}
+            renderDetailFields={(details, onChange) => (
+              <ActionCostInputs
+                costs={details.costs ?? []}
+                actionResources={character?.actionResourcesLeft ?? {}}
+                onChange={(costs) => onChange({ ...details, costs })}
+              />
+            )}
+            titleIcon="hand-fist"
+            isHighlighted={highlightedFields.includes("actions")}
+          />
+          <TextListFieldset
+            title={translate("form.usableObjects", "combatTracker")}
+            titleIcon="flask"
+            inputId="usableObjectName"
+            inputLabel={translate("form.usableObjectName", "combatTracker")}
+            items={character?.usableObjects ?? []}
+            onChange={(usableObjects) => updateCharacter({ usableObjects })}
+          />
+          <ConditionsFieldset
+            conditions={character?.conditions ?? []}
+            onChange={(conditions) => updateCharacter({ conditions })}
+            currentTurn={currentTurn}
+          />
+        </Fragment>
+        {/* Always visible at the bottom, however long the form is */}
+        <footer className={styles["edit-character-form__actions"]}>
+          {onSaveAndRestart && (
+            <ButtonWithIcon
+              label={translate("form.saveAndRestart", "combatTracker")}
+              onClick={saveAndRestart}
+              faIcon="refresh"
+              faIconStyle={FaIconStyleEnum.SOLID}
+              iconPosition="left"
+              data-testid="save-and-restart"
             />
           )}
-          titleIcon="hand-fist"
-          isHighlighted={highlightedFields.includes("actions")}
-        />
-        <TextListFieldset
-          title={translate("form.usableObjects", "combatTracker")}
-          titleIcon="flask"
-          inputId="usableObjectName"
-          inputLabel={translate("form.usableObjectName", "combatTracker")}
-          items={character?.usableObjects ?? []}
-          onChange={(usableObjects) => updateCharacter({ usableObjects })}
-        />
-        <ConditionsFieldset
-          conditions={character?.conditions ?? []}
-          onChange={(conditions) => updateCharacter({ conditions })}
-          currentTurn={currentTurn}
-        />
+          <SubmitButton label={translate("form.save", "combatTracker")} />
+        </footer>
       </form>
-    </CustomDrawer>
+    </>
   );
 };
 

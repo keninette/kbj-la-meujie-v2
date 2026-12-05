@@ -1,6 +1,7 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
+import Image, { StaticImageData } from "next/image";
 import { Drawer } from "@mui/material";
 import IconButton from "@/app/_components/_basics/icon-button/IconButton";
 import { translate } from "@/app/_dictionaries/dictionnary";
@@ -13,18 +14,29 @@ type DrawerProps = {
   onClose: () => void;
   title: string;
   children: React.ReactNode;
-  actions?: React.ReactNode;
+  /** Shown next to the close button, e.g. the universe of what's edited */
+  logo?: StaticImageData;
 };
 
-/** Title and separator, then the scrollable content, then the actions */
+/** Title and separator, then the scrollable content */
 const CustomDrawer = ({
   isOpened,
   onClose,
   title,
   children,
-  actions,
+  logo,
 }: DrawerProps) => {
   const titleId = useId();
+  // Changed on each opening: the content starts anew, even when the drawer
+  // reopens before it's done closing (it's only removed once closed)
+  const [openingCount, setOpeningCount] = useState(0);
+  const [wasOpened, setWasOpened] = useState(isOpened);
+  if (isOpened !== wasOpened) {
+    setWasOpened(isOpened);
+    if (isOpened) {
+      setOpeningCount((count) => count + 1);
+    }
+  }
 
   return (
     <Drawer
@@ -45,6 +57,15 @@ const CustomDrawer = ({
             <h2 id={titleId} className={styles["custom-drawer__title"]}>
               {title}
             </h2>
+            {logo && (
+              <Image
+                src={logo}
+                alt=""
+                width={72}
+                className={styles["custom-drawer__logo"]}
+                data-testid="custom-drawer-logo"
+              />
+            )}
             {/* Only closes: whatever is in the drawer is not saved */}
             <IconButton
               variant={ButtonVariant.TERTIARY}
@@ -58,15 +79,9 @@ const CustomDrawer = ({
           </div>
           <hr className={styles["custom-drawer__separator"]} />
         </header>
-        <div className={styles["custom-drawer__body"]}>{children}</div>
-        {actions && (
-          <footer
-            className={styles["custom-drawer__actions"]}
-            data-testid="custom-drawer-actions"
-          >
-            {actions}
-          </footer>
-        )}
+        <div key={openingCount} className={styles["custom-drawer__body"]}>
+          {children}
+        </div>
       </div>
     </Drawer>
   );

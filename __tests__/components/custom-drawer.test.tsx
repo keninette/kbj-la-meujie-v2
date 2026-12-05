@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import CustomDrawer from "@/app/_components/_basics/custom-drawer/CustomDrawer";
 
 // dictionnary.ts uses top-level await, unsupported by Jest's CJS environment.
@@ -8,51 +8,42 @@ jest.mock("../../app/_dictionaries/dictionnary", () => ({
 }));
 
 describe("CustomDrawer", () => {
-  // Outside of the scrolling content: always visible, however long it is
-  it("keeps the actions out of the content, after it", () => {
-    render(
-      <CustomDrawer
-        isOpened
-        onClose={jest.fn()}
-        title="Personnage"
-        actions={<button type="button">Enregistrer</button>}
-      >
-        <p>Contenu</p>
-      </CustomDrawer>,
+  // A form in it starts empty at each opening, without a key to remount it
+  it("removes its content once closed", async () => {
+    const renderDrawer = (isOpened: boolean) => (
+      <CustomDrawer isOpened={isOpened} onClose={jest.fn()} title="Personnage">
+        <input aria-label="Nom" />
+      </CustomDrawer>
     );
+    const { rerender } = render(renderDrawer(true));
+    fireEvent.change(screen.getByLabelText("Nom"), {
+      target: { value: "Gimli" },
+    });
 
-    const actions = screen.getByTestId("custom-drawer-actions");
-    expect(actions).toContainElement(
-      screen.getByRole("button", { name: "Enregistrer" }),
+    rerender(renderDrawer(false));
+    await waitFor(() =>
+      expect(screen.queryByLabelText("Nom")).not.toBeInTheDocument(),
     );
-    expect(actions).not.toContainElement(screen.getByText("Contenu"));
-    expect(
-      screen.getByText("Contenu").compareDocumentPosition(actions) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    rerender(renderDrawer(true));
+
+    expect(screen.getByLabelText("Nom")).toHaveValue("");
   });
 
-  it("submits a form of the content from an action button", () => {
-    const onSubmit = jest.fn((event: React.FormEvent) =>
-      event.preventDefault(),
+  it("starts its content anew when it reopens before it's done closing", () => {
+    const renderDrawer = (isOpened: boolean) => (
+      <CustomDrawer isOpened={isOpened} onClose={jest.fn()} title="Personnage">
+        <input aria-label="Nom" />
+      </CustomDrawer>
     );
-    render(
-      <CustomDrawer
-        isOpened
-        onClose={jest.fn()}
-        title="Personnage"
-        actions={
-          <button type="submit" form="drawer-form">
-            Enregistrer
-          </button>
-        }
-      >
-        <form id="drawer-form" onSubmit={onSubmit} />
-      </CustomDrawer>,
-    );
+    const { rerender } = render(renderDrawer(true));
+    fireEvent.change(screen.getByLabelText("Nom"), {
+      target: { value: "Gimli" },
+    });
 
-    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
-    expect(onSubmit).toHaveBeenCalledTimes(1);
+    rerender(renderDrawer(false));
+    rerender(renderDrawer(true));
+
+    expect(screen.getByLabelText("Nom")).toHaveValue("");
   });
 
   it("closes with its close button", () => {

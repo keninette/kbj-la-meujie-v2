@@ -13,13 +13,11 @@
     @include mixins.overlay--backdrop;
   }
 
-  /* Fills the drawer: only the body scrolls, between the header and actions */
+  /* Fills the drawer: only the body scrolls, under the header */
   &__content {
     @include mixins.overlay--content;
     flex: 1;
     min-height: 0;
-    /* Lets the content be positioned against the header, e.g. a logo next to */
-    /* the title: the body is not positioned, so such an element doesn't scroll */
     position: relative;
   }
 
@@ -33,20 +31,24 @@
     overflow-y: auto;
   }
 
-  &__actions {
-    @include mixins.overlay--actions;
-    flex-shrink: 0;
-    padding-top: var(--spacing-padding--text);
-
-    border-top: 1px solid var(--color-border--light);
-  }
-
   &__header {
     @include mixins.overlay--header;
   }
 
   &__title-bar {
     @include mixins.overlay--title-bar;
+  }
+
+  /* Out of the title bar's flow, so the bar keeps its height */
+  &__logo {
+    height: auto;
+    pointer-events: none;
+    position: absolute;
+    right: calc(
+      var(--spacing-overlay) + var(--button-height--regular) +
+        var(--spacing-padding--text)
+    );
+    top: var(--spacing-layout-section-margin);
   }
 
   &__close {

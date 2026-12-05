@@ -1,17 +1,6 @@
 @use "app/mixins";
 
 .edit-character-form {
-  &__logo {
-    height: auto;
-    pointer-events: none;
-    position: absolute;
-    right: calc(
-      var(--spacing-overlay) + var(--button-height--regular) +
-        var(--spacing-padding--text)
-    );
-    top: var(--spacing-layout-section-margin);
-  }
-
   &__picture {
     border-radius: var(--radius--field);
     flex-shrink: 0;
@@ -21,7 +10,12 @@
   &__form {
     display: flex;
     flex-direction: column;
+    flex-grow: 1;
     gap: var(--spacing-layout-section-content-margin);
+  }
+
+  &__actions {
+    @include mixins.form-actions--sticky;
   }
 
   &__import-summary {

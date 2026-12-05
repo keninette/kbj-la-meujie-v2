@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dndLogo from "@/public/assets/universes/dnd.png";
 import ContainerBox from "@/app/_components/_basics/container-box/ContainerBox";
+import CustomDrawer from "@/app/_components/_basics/custom-drawer/CustomDrawer";
 import CharacterList from "../characters-list/CharacterList";
 import styles from "./combat-tracker.module.scss";
 import CharacterStats from "../character-stats/CharacterStats";
@@ -30,8 +32,6 @@ const CombatTracker = () => {
   const [characterToEdit, setCharacterToEdit] =
     useState<CombatCharacter | null>(null);
   const [isDrawerOpened, setIsDrawerOpened] = useState(false);
-  // Changed on each opening: remounts the form, which clears it
-  const [drawerOpeningCount, setDrawerOpeningCount] = useState(0);
   const selectedCharacter =
     combat?.characters?.[combat.selectedCharacterIndex] ?? null;
   const idleCharacters = combat?.idleCharacters ?? [];
@@ -54,17 +54,7 @@ const CombatTracker = () => {
 
   const handleCharacterClick = (character: CombatCharacter) => {
     setIsDrawerOpened(true);
-    setDrawerOpeningCount((count) => count + 1);
     setCharacterToEdit(character);
-  };
-
-  const onCharacterAdded = (character: CombatCharacter) => {
-    if (!combat) {
-      return;
-    }
-    const updatedCharacters = [...(combat?.characters ?? []), character];
-    onCombatChange({ ...combat, characters: updatedCharacters });
-    setIsDrawerOpened(false);
   };
 
   const onCharacterEdited = (character: CombatCharacter) => {
@@ -188,7 +178,6 @@ const CombatTracker = () => {
           title={translate("title", "combatTracker")}
           ongoingCombat={combat}
           onCombatChange={onCombatChange}
-          onCharacterAdded={onCharacterAdded}
         />
         <div className={styles["combat-tracker__container"]}>
           {!hasCharacters && <>Créez un personnage pour commencer</>}
@@ -254,15 +243,18 @@ const CombatTracker = () => {
           )}
         </div>
       </div>
-      <EditCharacterForm
-        key={drawerOpeningCount}
+      <CustomDrawer
         isOpened={isDrawerOpened}
         onClose={() => setIsDrawerOpened(false)}
         title={translate("form.editCharacter", "combatTracker")}
-        initialCharacter={characterToEdit}
-        currentTurn={getOngoingTurn(combat)}
-        onSubmit={onCharacterEdited}
-      />
+        logo={dndLogo}
+      >
+        <EditCharacterForm
+          initialCharacter={characterToEdit}
+          currentTurn={getOngoingTurn(combat)}
+          onSubmit={onCharacterEdited}
+        />
+      </CustomDrawer>
     </>
   );
 };

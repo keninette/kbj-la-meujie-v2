@@ -1,6 +1,5 @@
 import { createId } from "@/app/combat-tracker/_lib/create-id";
-import { useId, useState } from "react";
-import CustomDrawer from "@/app/_components/_basics/custom-drawer/CustomDrawer";
+import { useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { CombatCharacter } from "@/app/_lib/types/combat-character.type";
 import type { CombatAction } from "@/app/_lib/types/combat-action.type";
@@ -22,10 +21,6 @@ import { EMPTY_CONDITION_DRAFT } from "@/app/combat-tracker/_lib/combat-conditio
 import styles from "./combat-action-form.module.scss";
 
 type CombatActionFormProps = {
-  /** Shown in a drawer, with the save button always visible at the bottom */
-  isOpened: boolean;
-  onClose: () => void;
-  title: string;
   characters: CombatCharacter[];
   selectedCharacter: CombatCharacter;
   onCharactersChange: (characters: CombatCharacter[]) => void;
@@ -36,9 +31,6 @@ type CombatActionFormProps = {
 };
 
 const CombatActionForm = ({
-  isOpened,
-  onClose,
-  title,
   characters,
   selectedCharacter,
   onCharactersChange,
@@ -46,7 +38,6 @@ const CombatActionForm = ({
   currentTurn,
   playedAction,
 }: CombatActionFormProps) => {
-  const formId = useId();
   const dyingCharacters = characters.filter((character) => character.isDying);
   const deadCharacters = characters.filter((character) => character.isDead);
   const spellUsed =
@@ -107,48 +98,37 @@ const CombatActionForm = ({
   });
 
   return (
-    <CustomDrawer
-      isOpened={isOpened}
-      onClose={onClose}
-      title={title}
-      actions={
-        <SubmitButton
-          label={translate("form.save", "combatTracker")}
-          disabled={isSubmitted}
-          form={formId}
+    <FormProvider {...formMethods}>
+      <form className={styles["combat-action-form"]} onSubmit={onSubmit}>
+        {dyingCharacters.length > 0 && (
+          <ReviveFieldset characters={dyingCharacters} />
+        )}
+        {deadCharacters.length > 0 && (
+          <ReanimateFieldset characters={deadCharacters} />
+        )}
+        <AttackFieldset characters={characters} />
+        <HealFieldset characters={characters} />
+        <SpellFieldset
+          selectedCharacter={selectedCharacter}
+          spellUsed={spellUsed ?? undefined}
         />
-      }
-    >
-      <FormProvider {...formMethods}>
-        {/* The save button is in the drawer actions: it submits it by its id */}
-        <form
-          id={formId}
-          className={styles["combat-action-form"]}
-          onSubmit={onSubmit}
-        >
-          {dyingCharacters.length > 0 && (
-            <ReviveFieldset characters={dyingCharacters} />
-          )}
-          {deadCharacters.length > 0 && (
-            <ReanimateFieldset characters={deadCharacters} />
-          )}
-          <AttackFieldset characters={characters} />
-          <HealFieldset characters={characters} />
-          <SpellFieldset
-            selectedCharacter={selectedCharacter}
-            spellUsed={spellUsed ?? undefined}
+        <ConditionFieldset characters={characters} />
+        {historyEntries.length > 0 && (
+          <ul className={styles["combat-action-form__history"]}>
+            {historyEntries.map((entry) => (
+              <li key={entry}>{entry}</li>
+            ))}
+          </ul>
+        )}
+        {/* Always visible at the bottom, however long the form is */}
+        <footer className={styles["combat-action-form__actions"]}>
+          <SubmitButton
+            label={translate("form.save", "combatTracker")}
+            disabled={isSubmitted}
           />
-          <ConditionFieldset characters={characters} />
-          {historyEntries.length > 0 && (
-            <ul className={styles["combat-action-form__history"]}>
-              {historyEntries.map((entry) => (
-                <li key={entry}>{entry}</li>
-              ))}
-            </ul>
-          )}
-        </form>
-      </FormProvider>
-    </CustomDrawer>
+        </footer>
+      </form>
+    </FormProvider>
   );
 };
 
