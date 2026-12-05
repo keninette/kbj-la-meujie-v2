@@ -3,9 +3,42 @@
 .adventure-page {
   &__section {
     @include mixins.section;
+    gap: var(--spacing-panel);
   }
 
-  &__section-title {
-    @include mixins.section__title;
+  &__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-gap--tight);
+  }
+
+  &__caption {
+    @include mixins.caption;
+  }
+
+  &__title {
+    margin: 0;
+
+    font-size: var(--font-size--page-title);
+    font-weight: var(--font-weight--title);
+    letter-spacing: var(--letter-spacing--section-title);
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  &__acts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-padding--text);
+  }
+
+  &__acts-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+    gap: var(--spacing-panel);
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
   }
 }

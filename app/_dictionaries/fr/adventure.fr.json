@@ -1,0 +1,6 @@
+{
+  "kind": "Aventure",
+  "acts": "Actes",
+  "act.chapters.one": "{{count}} chapitre",
+  "act.chapters.other": "{{count}} chapitres"
+}

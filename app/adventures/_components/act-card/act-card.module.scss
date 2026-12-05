@@ -1,0 +1,47 @@
+@use "app/mixins";
+
+.act-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-padding--text);
+  padding: var(--spacing-panel);
+
+  background-color: var(--color-surface--card);
+  border-radius: var(--radius--panel);
+  box-shadow: var(--shadow--card);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-padding--text);
+  }
+
+  &__number {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+
+    background-color: var(--color-number-badge);
+    border-radius: 50%;
+    color: var(--color-number-badge-text);
+    font-size: var(--font-size--caption);
+  }
+
+  &__name {
+    margin: 0;
+
+    font-size: var(--font-size--section-content-title);
+  }
+
+  &__description {
+    margin: 0;
+    font-size: var(--font-size--section-content);
+  }
+
+  &__chapters {
+    @include mixins.caption;
+  }
+}
