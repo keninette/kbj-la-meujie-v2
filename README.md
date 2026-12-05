@@ -69,7 +69,7 @@ The full rules, followed by people and by Claude, are in [CLAUDE.md](CLAUDE.md).
 
 ## Claude Code
 
-- **Skills** (`.claude/skills/`): `/check`, `/new-component`, `/new-migration`, `/pr`. Each one holds the steps of a task and points to the rules of CLAUDE.md. `/pr` runs when you ask Claude to push or to open a pull request: it runs the checks, reviews the branch (`/code-review` for bugs, `rules-reviewer` for the rules), fixes or reports what they find, then pushes and opens the pull request.
+- **Skills** (`.claude/skills/`): `/check`, `/new-component`, `/new-migration`, `/pr`. Each one holds the steps of a task and points to the rules of CLAUDE.md. `/pr` runs when you ask Claude to push or to open a pull request: it runs the checks, reviews the branch (`/code-review` for bugs, `rules-reviewer` for the rules), fixes or reports what they find, then pushes, opens the pull request and switches back to plan mode.
 - **Agent** (`.claude/agents/`): `rules-reviewer` reviews changes against the rules of CLAUDE.md, in its own context, and reports the broken rules. It only reads. `/pr` uses it, and you can also ask for it.
 - **Reports** (`.claude/reports/`): when a subagent's findings must outlast the conversation (e.g. a review of a page), it writes them there. The folder is ignored by git and Prettier.
 - **Stop hook** (`.claude/settings.json`): when Claude finishes answering and files changed since the last check, it runs `npm run check` and sends the failures back to Claude, which then fixes them or reports them.
