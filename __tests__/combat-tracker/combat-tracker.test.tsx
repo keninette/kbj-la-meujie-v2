@@ -1557,83 +1557,6 @@ describe("CombatActionForm isDying/isDead behavior", () => {
     });
   });
 
-  it("hides the removal of conditions when nobody has one", () => {
-    const attacker = buildCharacter({ id: "attacker", name: "Attacker" });
-
-    render(
-      <CombatActionForm
-        characters={[attacker]}
-        selectedCharacter={attacker}
-        onCharactersChange={jest.fn()}
-        onHistoryEdited={jest.fn()}
-      />,
-    );
-
-    expect(
-      screen.queryByTestId("removedConditionsTargetName"),
-    ).not.toBeInTheDocument();
-  });
-
-  it("removes the conditions picked from a target, and records it", async () => {
-    const attacker = buildCharacter({ id: "attacker", name: "Attacker" });
-    const target = buildCharacter({
-      id: "target",
-      name: "Target",
-      conditions: [
-        { id: "poisoned", name: "Poisoned" },
-        { id: "blessed", name: "Blessed" },
-      ],
-    });
-    const other = buildCharacter({
-      id: "other",
-      name: "Other",
-      conditions: [{ id: "prone", name: "Prone" }],
-    });
-    const onCharactersChange = jest.fn();
-    const onHistoryEdited = jest.fn();
-
-    render(
-      <CombatActionForm
-        characters={[attacker, target, other]}
-        selectedCharacter={attacker}
-        onCharactersChange={onCharactersChange}
-        onHistoryEdited={onHistoryEdited}
-      />,
-    );
-
-    const targetInput = screen.getByTestId("removedConditionsTargetName");
-    // Only the characters with conditions, after the empty option
-    expect(
-      within(targetInput)
-        .getAllByRole("option")
-        .map((option) => option.textContent),
-    ).toEqual(["-", "Target", "Other"]);
-
-    fireEvent.change(targetInput, { target: { value: target.id } });
-    fireEvent.click(screen.getByTestId("removed-condition-poisoned"));
-    expect(screen.getByText("history.removeConditions")).toBeInTheDocument();
-
-    // The conditions picked belong to the previous target
-    fireEvent.change(targetInput, { target: { value: other.id } });
-    expect(screen.getByTestId("removed-condition-prone")).not.toBeChecked();
-    expect(
-      screen.queryByText("history.removeConditions"),
-    ).not.toBeInTheDocument();
-
-    fireEvent.change(targetInput, { target: { value: target.id } });
-    fireEvent.click(screen.getByTestId("removed-condition-poisoned"));
-    fireEvent.click(screen.getByRole("button", { name: "form.save" }));
-
-    await waitFor(() => expect(onCharactersChange).toHaveBeenCalled());
-    const [updatedCharacters] = onCharactersChange.mock.calls[0];
-    expect(
-      updatedCharacters.find(
-        (character: CombatCharacter) => character.id === target.id,
-      ).conditions,
-    ).toEqual([{ id: "blessed", name: "Blessed" }]);
-    expect(onHistoryEdited).toHaveBeenCalledWith(["history.removeConditions"]);
-  });
-
   it("applies and records nothing from fieldsets not filled in", async () => {
     const attacker = buildCharacter({
       id: "attacker",
@@ -1858,6 +1781,85 @@ describe("CombatActionForm isDying/isDead behavior", () => {
     expect(updatedCharacter.isDying).toBe(false);
     expect(updatedCharacter.isDead).toBe(false);
     expect(updatedCharacter.deathSaveThrowsLeft).toBe(3);
+  });
+});
+
+describe("CombatActionForm removed conditions", () => {
+  it("hides the removal of conditions when nobody has one", () => {
+    const attacker = buildCharacter({ id: "attacker", name: "Attacker" });
+
+    render(
+      <CombatActionForm
+        characters={[attacker]}
+        selectedCharacter={attacker}
+        onCharactersChange={jest.fn()}
+        onHistoryEdited={jest.fn()}
+      />,
+    );
+
+    expect(
+      screen.queryByTestId("removedConditionsTargetName"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("removes the conditions picked from a target, and records it", async () => {
+    const attacker = buildCharacter({ id: "attacker", name: "Attacker" });
+    const target = buildCharacter({
+      id: "target",
+      name: "Target",
+      conditions: [
+        { id: "poisoned", name: "Poisoned" },
+        { id: "blessed", name: "Blessed" },
+      ],
+    });
+    const other = buildCharacter({
+      id: "other",
+      name: "Other",
+      conditions: [{ id: "prone", name: "Prone" }],
+    });
+    const onCharactersChange = jest.fn();
+    const onHistoryEdited = jest.fn();
+
+    render(
+      <CombatActionForm
+        characters={[attacker, target, other]}
+        selectedCharacter={attacker}
+        onCharactersChange={onCharactersChange}
+        onHistoryEdited={onHistoryEdited}
+      />,
+    );
+
+    const targetInput = screen.getByTestId("removedConditionsTargetName");
+    // Only the characters with conditions, after the empty option
+    expect(
+      within(targetInput)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["-", "Target", "Other"]);
+
+    fireEvent.change(targetInput, { target: { value: target.id } });
+    fireEvent.click(screen.getByTestId("removed-condition-poisoned"));
+    expect(screen.getByText("history.removeConditions")).toBeInTheDocument();
+
+    // The conditions picked belong to the previous target
+    fireEvent.change(targetInput, { target: { value: other.id } });
+    expect(screen.getByTestId("removed-condition-prone")).not.toBeChecked();
+    expect(
+      screen.queryByText("history.removeConditions"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.change(targetInput, { target: { value: target.id } });
+    fireEvent.click(screen.getByTestId("removed-condition-poisoned"));
+    fireEvent.click(screen.getByRole("button", { name: "form.save" }));
+
+    await waitFor(() => expect(onCharactersChange).toHaveBeenCalled());
+    const [updatedCharacters] = onCharactersChange.mock.calls[0];
+    expect(
+      updatedCharacters.find(
+        (character: CombatCharacter) => character.id === target.id,
+      ).conditions,
+    ).toEqual([{ id: "blessed", name: "Blessed" }]);
+    expect(onHistoryEdited).toHaveBeenCalledWith(["history.removeConditions"]);
   });
 });
 
