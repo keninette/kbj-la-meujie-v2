@@ -3,7 +3,14 @@
     "allow": [
       "PowerShell(npx prettier --write __tests__/adventures/adventure-page.test.tsx \"app/adventures/[[]uuid]/page.tsx\")",
       "PowerShell(npx jest __tests__/adventures/adventure-page.test.tsx)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "PowerShell(npx tsc --noEmit -p . 2>&1)",
+      "PowerShell(npx jest __tests__/combat-tracker 2>&1)",
+      "PowerShell(npm run check 2>&1)",
+      "PowerShell(npx prettier --write __tests__/combat-tracker/combat-tracker.test.tsx)",
+      "PowerShell(npx prettier . --check 2>&1)",
+      "PowerShell(git add -A)",
+      "PowerShell(git commit -F \"C:\\\\Users\\\\kbj\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\454800673995\\\\scratchpad\\\\commit-msg.txt\")"
     ]
   },
   "hooks": {

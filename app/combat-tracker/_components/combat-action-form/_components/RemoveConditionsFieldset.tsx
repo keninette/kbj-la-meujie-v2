@@ -32,7 +32,7 @@ const RemoveConditionsFieldset = ({
         <TargetInput
           characters={characters}
           // The ids picked belong to the previous target
-          registration={register("removedConditionsTargetId", {
+          {...register("removedConditionsTargetId", {
             onChange: () => setValue("removedConditionIds", []),
           })}
           inputName="removedConditionsTargetName"

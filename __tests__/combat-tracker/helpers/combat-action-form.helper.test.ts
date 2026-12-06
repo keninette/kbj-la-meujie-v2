@@ -18,6 +18,23 @@ jest.mock("../../../app/_dictionaries/dictionnary", () => ({
   hasTranslation: () => false,
 }));
 
+const emptyValues: CombatActionFormValues = {
+  attackTargetIds: [],
+  attackDamage: 0,
+  healTargetIds: [],
+  healAmount: 0,
+  spellUsedName: "",
+  spellUsedLevel: null,
+  spellUsedAmount: 1,
+  spellUsedTargetIds: [],
+  inflictedConditionTargetIds: [],
+  inflictedCondition: EMPTY_CONDITION_DRAFT,
+  removedConditionsTargetId: "",
+  removedConditionIds: [],
+  reviveTargetIds: [],
+  reanimateTargetIds: [],
+};
+
 describe("applyDamageToCharacter", () => {
   it("applies damage to temporary HP, alternative HP, then regular HP", () => {
     const character = buildCharacter({
@@ -170,24 +187,13 @@ describe("resetRevivedCharacter", () => {
 
 describe("applyCombatActionFormValues inflicted condition", () => {
   const values: CombatActionFormValues = {
-    attackTargetId: "",
-    attackDamage: 0,
-    healTargetId: "",
-    healAmount: 0,
-    spellUsedName: "",
-    spellUsedLevel: null,
-    spellUsedAmount: 1,
-    spellUsedTargetId: "",
-    inflictedConditionTargetId: "goblin",
+    ...emptyValues,
+    inflictedConditionTargetIds: ["goblin"],
     inflictedCondition: {
       ...EMPTY_CONDITION_DRAFT,
       name: "Poisoned",
       duration: "3",
     },
-    removedConditionsTargetId: "",
-    removedConditionIds: [],
-    reviveTargetId: "",
-    reanimateTargetId: "",
   };
   const characters = [buildCharacter({ id: "goblin", conditions: [] })];
 
@@ -220,6 +226,68 @@ describe("applyCombatActionFormValues inflicted condition", () => {
 
     expect(updated[0].conditions?.[0].appliedOnTurn).toBeUndefined();
   });
+
+  it("gives each target its own condition", () => {
+    let conditionCount = 0;
+    const { characters: updated } = applyCombatActionFormValues(
+      [...characters, buildCharacter({ id: "orc", conditions: [] })],
+      "hero",
+      { ...values, inflictedConditionTargetIds: ["goblin", "orc"] },
+      () => `condition-${++conditionCount}`,
+    );
+
+    expect(updated.map((character) => character.conditions)).toEqual([
+      [{ id: "condition-1", name: "Poisoned", numberOfTurns: 3 }],
+      [{ id: "condition-2", name: "Poisoned", numberOfTurns: 3 }],
+    ]);
+  });
+});
+
+describe("applyCombatActionFormValues several targets", () => {
+  const characters = [
+    buildCharacter({ id: "goblin", hp: 6, maxHp: 10 }),
+    buildCharacter({ id: "orc", hp: 6, maxHp: 10 }),
+    buildCharacter({ id: "wolf", hp: 6, maxHp: 10 }),
+  ];
+
+  it.each<{
+    case: string;
+    values: Partial<CombatActionFormValues>;
+    hp: number[];
+  }>([
+    {
+      case: "damages",
+      values: { attackTargetIds: ["goblin", "orc"], attackDamage: 4 },
+      hp: [2, 2, 6],
+    },
+    {
+      case: "heals",
+      values: { healTargetIds: ["goblin", "orc"], healAmount: 4 },
+      hp: [10, 10, 6],
+    },
+  ])("$case each target, and only them", ({ values, hp }) => {
+    const { characters: updated } = applyCombatActionFormValues(
+      characters,
+      "hero",
+      { ...emptyValues, ...values },
+      () => "condition-1",
+    );
+
+    expect(updated.map((character) => character.hp)).toEqual(hp);
+  });
+
+  it("reports the attack targets not found, and still damages the others", () => {
+    const { characters: updated, missingAttackTargetIds } =
+      applyCombatActionFormValues(
+        characters,
+        "hero",
+        { ...emptyValues, attackTargetIds: ["gone", "orc"], attackDamage: 4 },
+        () => "condition-1",
+      );
+
+    expect(missingAttackTargetIds).toEqual(["gone"]);
+    expect(updated.map((character) => character.hp)).toEqual([6, 2, 6]);
+  });
 });
 
 describe("applyCombatActionFormValues removed conditions", () => {
@@ -231,20 +299,9 @@ describe("applyCombatActionFormValues removed conditions", () => {
     buildCharacter({ id: "orc", conditions: [poisoned] }),
   ];
   const values: CombatActionFormValues = {
-    attackTargetId: "",
-    attackDamage: 0,
-    healTargetId: "",
-    healAmount: 0,
-    spellUsedName: "",
-    spellUsedLevel: null,
-    spellUsedAmount: 1,
-    spellUsedTargetId: "",
-    inflictedConditionTargetId: "",
-    inflictedCondition: EMPTY_CONDITION_DRAFT,
+    ...emptyValues,
     removedConditionsTargetId: "goblin",
     removedConditionIds: ["poisoned", "prone"],
-    reviveTargetId: "",
-    reanimateTargetId: "",
   };
 
   it("removes only the selected conditions of the target", () => {
@@ -266,7 +323,7 @@ describe("applyCombatActionFormValues removed conditions", () => {
       "hero",
       {
         ...values,
-        inflictedConditionTargetId: "goblin",
+        inflictedConditionTargetIds: ["goblin"],
         inflictedCondition: { ...EMPTY_CONDITION_DRAFT, name: "Burning" },
       },
       () => "condition-1",
@@ -363,20 +420,10 @@ describe("applyCombatActionFormValues spell used", () => {
       [character],
       "paladin",
       {
-        attackTargetId: "",
-        attackDamage: 0,
-        healTargetId: "",
-        healAmount: 0,
+        ...emptyValues,
         spellUsedName: "Lay on Hands",
         spellUsedLevel: "layonh",
         spellUsedAmount: 2,
-        spellUsedTargetId: "",
-        inflictedConditionTargetId: "",
-        inflictedCondition: EMPTY_CONDITION_DRAFT,
-        removedConditionsTargetId: "",
-        removedConditionIds: [],
-        reviveTargetId: "",
-        reanimateTargetId: "",
       },
       () => "condition-1",
     );
@@ -388,22 +435,6 @@ describe("applyCombatActionFormValues spell used", () => {
 describe("describeCombatActionFormValues", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  const empty: CombatActionFormValues = {
-    attackTargetId: "",
-    attackDamage: 0,
-    healTargetId: "",
-    healAmount: 0,
-    spellUsedName: "",
-    spellUsedLevel: null,
-    spellUsedAmount: 1,
-    spellUsedTargetId: "",
-    inflictedConditionTargetId: "",
-    inflictedCondition: EMPTY_CONDITION_DRAFT,
-    removedConditionsTargetId: "",
-    removedConditionIds: [],
-    reviveTargetId: "",
-    reanimateTargetId: "",
-  };
   const characters = [
     buildCharacter({
       id: "goblin",
@@ -413,30 +444,38 @@ describe("describeCombatActionFormValues", () => {
         { id: "blessed", name: "Blessed" },
       ],
     }),
+    buildCharacter({ id: "orc", name: "Orc" }),
   ];
   const entriesOf = (values: Partial<CombatActionFormValues>) =>
-    describeCombatActionFormValues({ ...empty, ...values }, characters, "Hero");
+    describeCombatActionFormValues(
+      { ...emptyValues, ...values },
+      characters,
+      "Hero",
+    );
 
   it.each<{ case: string; values: Partial<CombatActionFormValues> }>([
-    { case: "a revive with its target", values: { reviveTargetId: "goblin" } },
+    {
+      case: "a revive with its target",
+      values: { reviveTargetIds: ["goblin"] },
+    },
     {
       case: "a reanimation with its target",
-      values: { reanimateTargetId: "goblin" },
+      values: { reanimateTargetIds: ["goblin"] },
     },
     {
       case: "a miss: an attack without damage",
-      values: { attackTargetId: "goblin" },
+      values: { attackTargetIds: ["goblin"] },
     },
     {
       case: "a heal with its target and amount",
-      values: { healTargetId: "goblin", healAmount: 3 },
+      values: { healTargetIds: ["goblin"], healAmount: 3 },
     },
     { case: "a spell with its name only", values: { spellUsedName: "Hex" } },
     { case: "a spell with its slot only", values: { spellUsedLevel: "1" } },
     {
       case: "a condition with its target",
       values: {
-        inflictedConditionTargetId: "goblin",
+        inflictedConditionTargetIds: ["goblin"],
         inflictedCondition: { ...EMPTY_CONDITION_DRAFT, name: "Poisoned" },
       },
     },
@@ -444,10 +483,21 @@ describe("describeCombatActionFormValues", () => {
     expect(entriesOf(values)).toHaveLength(1);
   });
 
+  it("records an action on several targets in one line, their names joined in the order picked", () => {
+    expect(
+      entriesOf({ attackTargetIds: ["orc", "goblin"], attackDamage: 4 }),
+    ).toEqual(["history.attack"]);
+    expect(translate).toHaveBeenCalledWith("history.attack", "combatTracker", {
+      character: "Hero",
+      target: "Orc et Goblin",
+      damage: "4",
+    });
+  });
+
   it("adds the saving throw of a condition, as in its chip", () => {
     expect(
       entriesOf({
-        inflictedConditionTargetId: "goblin",
+        inflictedConditionTargetIds: ["goblin"],
         inflictedCondition: {
           ...EMPTY_CONDITION_DRAFT,
           name: "Poisoned",
@@ -460,7 +510,7 @@ describe("describeCombatActionFormValues", () => {
 
   it("adds the target of a spell", () => {
     expect(
-      entriesOf({ spellUsedName: "Hex", spellUsedTargetId: "goblin" }),
+      entriesOf({ spellUsedName: "Hex", spellUsedTargetIds: ["goblin"] }),
     ).toEqual(["history.spellNamed history.spellTarget"]);
     expect(translate).toHaveBeenCalledWith(
       "history.spellTarget",
@@ -494,11 +544,11 @@ describe("describeCombatActionFormValues", () => {
 
   it.each<{ case: string; values: Partial<CombatActionFormValues> }>([
     { case: "nothing filled in", values: {} },
-    { case: "a heal without amount", values: { healTargetId: "goblin" } },
+    { case: "a heal without amount", values: { healTargetIds: ["goblin"] } },
     { case: "an attack without target", values: { attackDamage: 4 } },
     {
       case: "a spell target without spell",
-      values: { spellUsedTargetId: "goblin" },
+      values: { spellUsedTargetIds: ["goblin"] },
     },
     {
       case: "a condition without target",

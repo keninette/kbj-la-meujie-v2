@@ -24,30 +24,42 @@ import {
 import { getWikiText } from "@/app/combat-tracker/_lib/wiki-text.helper";
 
 export type CombatActionFormValues = {
-  attackTargetId: string;
+  attackTargetIds: string[];
+  /** Taken by each target */
   attackDamage: number;
-  healTargetId: string;
+  healTargetIds: string[];
+  /** Given to each target */
   healAmount: number;
   spellUsedName: string;
   spellUsedLevel: string | null;
   /** Uses of the resource spent, e.g. 2 for "layonh:2" */
   spellUsedAmount: number;
   /** Optional: only shown in the history */
-  spellUsedTargetId: string;
-  inflictedConditionTargetId: string;
+  spellUsedTargetIds: string[];
+  inflictedConditionTargetIds: string[];
   inflictedCondition: ConditionDraft;
+  /** One target: the conditions picked are its own */
   removedConditionsTargetId: string;
   /** Ids of the target's conditions to remove */
   removedConditionIds: string[];
-  reviveTargetId: string;
-  reanimateTargetId: string;
+  reviveTargetIds: string[];
+  reanimateTargetIds: string[];
 };
+
+/** The fields holding the targets of a fieldset, picked in a TargetsInput */
+export type TargetIdsField = Extract<
+  keyof CombatActionFormValues,
+  `${string}TargetIds`
+>;
 
 export type ApplyCombatActionFormResult = {
   characters: CombatCharacter[];
   hasChanges: boolean;
-  missingAttackTargetId: string | null;
+  missingAttackTargetIds: string[];
 };
+
+// "Gobelin 1 et Gobelin 2"
+const listFormat = new Intl.ListFormat("fr", { type: "conjunction" });
 
 export const applyDamageToCharacter = (
   damagedCharacter: CombatCharacter,
@@ -196,12 +208,17 @@ export const describeCombatActionFormValues = (
   characters: CombatCharacter[],
   characterName: string,
 ): string[] => {
-  const targetName = (id: string) =>
-    characters.find((character) => character.id === id)?.name;
+  // The names of the targets found, in the order picked; undefined if none
+  const targetNames = (ids: string[]) => {
+    const names = ids
+      .map((id) => characters.find((character) => character.id === id)?.name)
+      .filter((name) => name !== undefined);
+    return names.length > 0 ? listFormat.format(names) : undefined;
+  };
   const character = characterName;
   const entries: string[] = [];
 
-  const revived = targetName(values.reviveTargetId);
+  const revived = targetNames(values.reviveTargetIds);
   if (revived) {
     entries.push(
       translate("history.revive", "combatTracker", {
@@ -211,7 +228,7 @@ export const describeCombatActionFormValues = (
     );
   }
 
-  const reanimated = targetName(values.reanimateTargetId);
+  const reanimated = targetNames(values.reanimateTargetIds);
   if (reanimated) {
     entries.push(
       translate("history.reanimate", "combatTracker", {
@@ -222,7 +239,7 @@ export const describeCombatActionFormValues = (
   }
 
   // A miss is recorded too: 0 damage
-  const attacked = targetName(values.attackTargetId);
+  const attacked = targetNames(values.attackTargetIds);
   if (attacked) {
     entries.push(
       translate("history.attack", "combatTracker", {
@@ -233,7 +250,7 @@ export const describeCombatActionFormValues = (
     );
   }
 
-  const healed = targetName(values.healTargetId);
+  const healed = targetNames(values.healTargetIds);
   if (healed && values.healAmount > 0) {
     entries.push(
       translate("history.heal", "combatTracker", {
@@ -263,7 +280,7 @@ export const describeCombatActionFormValues = (
         ...(resource ? { resource } : {}),
       },
     );
-    const spellTarget = targetName(values.spellUsedTargetId);
+    const spellTarget = targetNames(values.spellUsedTargetIds);
     entries.push(
       spellTarget
         ? `${line} ${translate("history.spellTarget", "combatTracker", { target: spellTarget })}`
@@ -272,7 +289,7 @@ export const describeCombatActionFormValues = (
   }
 
   const condition = conditionFromDraft(values.inflictedCondition);
-  const conditionTarget = targetName(values.inflictedConditionTargetId);
+  const conditionTarget = targetNames(values.inflictedConditionTargetIds);
   if (condition && conditionTarget) {
     const save = describeConditionSave(condition);
     const line = translate(
@@ -308,9 +325,7 @@ export const describeCombatActionFormValues = (
     entries.push(
       translate("history.removeConditions", "combatTracker", {
         character,
-        conditions: new Intl.ListFormat("fr", { type: "conjunction" }).format(
-          removedNames,
-        ),
+        conditions: listFormat.format(removedNames),
         target: removedFrom.name,
         count: String(removedNames.length),
       }),
@@ -329,39 +344,39 @@ export const applyCombatActionFormValues = (
 ): ApplyCombatActionFormResult => {
   const updatedCharacters = [...characters];
   let hasChanges = false;
-  let missingAttackTargetId: string | null = null;
 
-  if (values.attackTargetId && values.attackDamage) {
-    const targetCharacterIndex = findCharacterIndexById(
-      updatedCharacters,
-      values.attackTargetId,
-    );
-    if (targetCharacterIndex === -1) {
-      missingAttackTargetId = values.attackTargetId;
-    } else {
-      updatedCharacters[targetCharacterIndex] = applyDamageToCharacter(
-        updatedCharacters[targetCharacterIndex],
-        values.attackDamage,
-      );
-      hasChanges = true;
-    }
-  }
+  // Changes each target found, unless update returns null (e.g. healing the
+  // dead). Returns the ids of the targets not found.
+  const updateTargets = (
+    targetIds: string[],
+    update: (target: CombatCharacter) => CombatCharacter | null,
+  ): string[] => {
+    const missingTargetIds: string[] = [];
+    targetIds.forEach((targetId) => {
+      const index = findCharacterIndexById(updatedCharacters, targetId);
+      if (index === -1) {
+        missingTargetIds.push(targetId);
+        return;
+      }
+      const updatedTarget = update(updatedCharacters[index]);
+      if (updatedTarget) {
+        updatedCharacters[index] = updatedTarget;
+        hasChanges = true;
+      }
+    });
+    return missingTargetIds;
+  };
 
-  if (values.healTargetId && values.healAmount) {
-    const targetCharacterIndex = findCharacterIndexById(
-      updatedCharacters,
-      values.healTargetId,
+  const missingAttackTargetIds = values.attackDamage
+    ? updateTargets(values.attackTargetIds, (target) =>
+        applyDamageToCharacter(target, values.attackDamage),
+      )
+    : [];
+
+  if (values.healAmount) {
+    updateTargets(values.healTargetIds, (target) =>
+      target.isDead ? null : applyHealToCharacter(target, values.healAmount),
     );
-    if (
-      targetCharacterIndex !== -1 &&
-      !updatedCharacters[targetCharacterIndex].isDead
-    ) {
-      updatedCharacters[targetCharacterIndex] = applyHealToCharacter(
-        updatedCharacters[targetCharacterIndex],
-        values.healAmount,
-      );
-      hasChanges = true;
-    }
   }
 
   if (values.spellUsedLevel !== null) {
@@ -407,59 +422,28 @@ export const applyCombatActionFormValues = (
   }
 
   const inflictedCondition = conditionFromDraft(values.inflictedCondition);
-  if (inflictedCondition && values.inflictedConditionTargetId) {
-    const targetCharacterIndex = findCharacterIndexById(
-      updatedCharacters,
-      values.inflictedConditionTargetId,
-    );
-    if (targetCharacterIndex !== -1) {
-      const newCondition = {
-        id: createConditionId(),
-        ...inflictedCondition,
-        ...(currentTurn !== undefined ? { appliedOnTurn: currentTurn } : {}),
-      };
-      updatedCharacters[targetCharacterIndex] = {
-        ...updatedCharacters[targetCharacterIndex],
-        conditions: [
-          ...(updatedCharacters[targetCharacterIndex].conditions ?? []),
-          newCondition,
-        ],
-      };
-      hasChanges = true;
-    }
+  if (inflictedCondition) {
+    // Each target gets its own condition, to be removed on its own
+    updateTargets(values.inflictedConditionTargetIds, (target) => ({
+      ...target,
+      conditions: [
+        ...(target.conditions ?? []),
+        {
+          id: createConditionId(),
+          ...inflictedCondition,
+          ...(currentTurn !== undefined ? { appliedOnTurn: currentTurn } : {}),
+        },
+      ],
+    }));
   }
 
-  if (values.reviveTargetId) {
-    const targetCharacterIndex = findCharacterIndexById(
-      updatedCharacters,
-      values.reviveTargetId,
-    );
-    if (
-      targetCharacterIndex !== -1 &&
-      updatedCharacters[targetCharacterIndex].isDying
-    ) {
-      updatedCharacters[targetCharacterIndex] = resetRevivedCharacter(
-        updatedCharacters[targetCharacterIndex],
-      );
-      hasChanges = true;
-    }
-  }
+  updateTargets(values.reviveTargetIds, (target) =>
+    target.isDying ? resetRevivedCharacter(target) : null,
+  );
 
-  if (values.reanimateTargetId) {
-    const targetCharacterIndex = findCharacterIndexById(
-      updatedCharacters,
-      values.reanimateTargetId,
-    );
-    if (
-      targetCharacterIndex !== -1 &&
-      updatedCharacters[targetCharacterIndex].isDead
-    ) {
-      updatedCharacters[targetCharacterIndex] = resetRevivedCharacter(
-        updatedCharacters[targetCharacterIndex],
-      );
-      hasChanges = true;
-    }
-  }
+  updateTargets(values.reanimateTargetIds, (target) =>
+    target.isDead ? resetRevivedCharacter(target) : null,
+  );
 
-  return { characters: updatedCharacters, hasChanges, missingAttackTargetId };
+  return { characters: updatedCharacters, hasChanges, missingAttackTargetIds };
 };

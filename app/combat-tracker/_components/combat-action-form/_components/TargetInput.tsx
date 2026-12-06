@@ -1,23 +1,23 @@
 import { CombatCharacter } from "@/app/_lib/types/combat-character.type";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import SelectInput from "@/app/_components/_basics/form/select-input/SelectInput";
-import type { UseFormRegisterReturn } from "react-hook-form";
+import type { SelectHTMLAttributes } from "react";
 
-type TargetInputProps = {
+type TargetInputProps = SelectHTMLAttributes<HTMLSelectElement> & {
   inputName: string;
   characters: CombatCharacter[];
-  registration: UseFormRegisterReturn;
 };
 
+/** One target, picked among the characters: registered, or controlled */
 export const TargetInput = ({
   inputName,
   characters,
-  registration,
+  ...selectProps
 }: TargetInputProps) => (
   <SelectInput
     id={inputName}
     label={translate("combatAction.target", "combatTracker")}
-    {...registration}
+    {...selectProps}
     data-testid={inputName}
   >
     <option value="">-</option>

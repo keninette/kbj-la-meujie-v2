@@ -221,7 +221,7 @@ describe("Playing a turn", () => {
     await renderPage(ongoingCombat());
 
     clickButton("stats.play");
-    fireEvent.change(screen.getByTestId("targetName"), {
+    fireEvent.change(screen.getByTestId("attackTargetIds"), {
       target: { value: "legolas" },
     });
     fireEvent.change(screen.getByTestId("attackDamage"), {
