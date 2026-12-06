@@ -53,21 +53,21 @@ const CombatActionForm = ({
     spellUsedFromAction(playedAction, selectedCharacter.actionResourcesLeft);
   const formMethods = useForm<CombatActionFormValues>({
     defaultValues: {
-      attackTargetId: "",
+      attackTargetIds: [],
       attackDamage: 0,
-      healTargetId: "",
+      healTargetIds: [],
       healAmount: 0,
       spellUsedName: "",
       spellUsedLevel: null,
       spellUsedAmount: 1,
       ...spellUsed,
-      spellUsedTargetId: "",
-      inflictedConditionTargetId: "",
+      spellUsedTargetIds: [],
+      inflictedConditionTargetIds: [],
       inflictedCondition: EMPTY_CONDITION_DRAFT,
       removedConditionsTargetId: "",
       removedConditionIds: [],
-      reviveTargetId: "",
-      reanimateTargetId: "",
+      reviveTargetIds: [],
+      reanimateTargetIds: [],
     },
   });
   const { control, handleSubmit } = formMethods;
@@ -96,8 +96,8 @@ const CombatActionForm = ({
       currentTurn,
     );
 
-    if (result.missingAttackTargetId) {
-      console.error("attack target not found", result.missingAttackTargetId);
+    if (result.missingAttackTargetIds.length > 0) {
+      console.error("attack targets not found", result.missingAttackTargetIds);
     }
     if (result.hasChanges) {
       onCharactersChange(result.characters);

@@ -1,9 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "PowerShell(npx prettier --write __tests__/adventures/adventure-page.test.tsx \"app/adventures/[[]uuid]/page.tsx\")",
-      "PowerShell(npx jest __tests__/adventures/adventure-page.test.tsx)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "PowerShell(npm run *)",
+      "PowerShell(npx tsc --noEmit -p . 2>&1)"
     ]
   },
   "hooks": {

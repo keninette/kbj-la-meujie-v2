@@ -1525,7 +1525,7 @@ describe("CombatActionForm isDying/isDead behavior", () => {
     fireEvent.change(screen.getByLabelText("form.nameOrLevel"), {
       target: { value: "1" },
     });
-    fireEvent.change(screen.getByTestId("inflictedConditionTargetName"), {
+    fireEvent.change(screen.getByTestId("inflictedConditionTargetIds"), {
       target: { value: target.id },
     });
     fireEvent.change(screen.getByTestId("conditionName"), {
@@ -1565,7 +1565,7 @@ describe("CombatActionForm isDying/isDead behavior", () => {
       />,
     );
 
-    fireEvent.change(screen.getByTestId("targetName"), {
+    fireEvent.change(screen.getByTestId("attackTargetIds"), {
       target: { value: target.id },
     });
     fireEvent.change(screen.getByTestId("attackDamage"), {
@@ -1579,6 +1579,55 @@ describe("CombatActionForm isDying/isDead behavior", () => {
     await waitFor(() => {
       expect(onHistoryEdited).toHaveBeenCalledWith(["history.attack"]);
     });
+  });
+
+  it("attacks the targets picked, each one shown as a chip that can be removed", async () => {
+    const attacker = buildCharacter({ id: "attacker", name: "Attacker" });
+    const goblin = buildCharacter({ id: "goblin", name: "Goblin", hp: 10 });
+    const orc = buildCharacter({ id: "orc", name: "Orc", hp: 10 });
+    const wolf = buildCharacter({ id: "wolf", name: "Wolf", hp: 10 });
+    const onCharactersChange = jest.fn();
+
+    render(
+      <CombatActionForm
+        characters={[attacker, goblin, orc, wolf]}
+        selectedCharacter={attacker}
+        onCharactersChange={onCharactersChange}
+        onHistoryEdited={jest.fn()}
+      />,
+    );
+
+    const targetInput = screen.getByTestId("attackTargetIds");
+    fireEvent.change(targetInput, { target: { value: goblin.id } });
+    fireEvent.change(targetInput, { target: { value: orc.id } });
+    fireEvent.change(targetInput, { target: { value: wolf.id } });
+
+    // A target picked is no longer offered, and the select is ready for another
+    expect(targetInput).toHaveValue("");
+    expect(
+      within(targetInput).queryByRole("option", { name: "Goblin" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      within(screen.getByTestId("attackTargetIds-orc")).getByRole("button", {
+        name: "form.remove",
+      }),
+    );
+    expect(screen.queryByTestId("attackTargetIds-orc")).not.toBeInTheDocument();
+    expect(
+      within(targetInput).getByRole("option", { name: "Orc" }),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByTestId("attackDamage"), {
+      target: { value: "3" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "form.save" }));
+
+    await waitFor(() => expect(onCharactersChange).toHaveBeenCalled());
+    const [updatedCharacters] = onCharactersChange.mock.calls[0];
+    expect(
+      updatedCharacters.map((character: CombatCharacter) => character.hp),
+    ).toEqual([attacker.hp, 7, 10, 7]);
   });
 
   it("applies and records nothing from fieldsets not filled in", async () => {
@@ -1600,13 +1649,13 @@ describe("CombatActionForm isDying/isDead behavior", () => {
     );
 
     // A heal without amount, a condition without target
-    fireEvent.change(screen.getByTestId("healTargetId"), {
+    fireEvent.change(screen.getByTestId("healTargetIds"), {
       target: { value: target.id },
     });
     fireEvent.change(screen.getByTestId("conditionName"), {
       target: { value: "Restrained" },
     });
-    expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^history\./)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "form.save" }));
 
     await waitFor(() =>
@@ -1617,9 +1666,9 @@ describe("CombatActionForm isDying/isDead behavior", () => {
   });
 
   it.each([
-    "targetName",
-    "healTargetId",
-    "inflictedConditionTargetName",
+    "attackTargetIds",
+    "healTargetIds",
+    "inflictedConditionTargetIds",
     "removedConditionsTargetName",
   ])("does not offer a dead character as a target in %s", (inputName) => {
     const attacker = buildCharacter({
@@ -1673,7 +1722,7 @@ describe("CombatActionForm isDying/isDead behavior", () => {
       />,
     );
 
-    fireEvent.change(screen.getByTestId("healTargetId"), {
+    fireEvent.change(screen.getByTestId("healTargetIds"), {
       target: { value: target.id },
     });
     fireEvent.change(screen.getByTestId("healAmount"), {
@@ -1706,7 +1755,7 @@ describe("CombatActionForm isDying/isDead behavior", () => {
       />,
     );
 
-    fireEvent.change(screen.getByTestId("targetName"), {
+    fireEvent.change(screen.getByTestId("attackTargetIds"), {
       target: { value: target.id },
     });
     fireEvent.change(screen.getByTestId("attackDamage"), {
@@ -1745,7 +1794,7 @@ describe("CombatActionForm isDying/isDead behavior", () => {
       />,
     );
 
-    fireEvent.change(screen.getByTestId("targetName"), {
+    fireEvent.change(screen.getByTestId("attackTargetIds"), {
       target: { value: target.id },
     });
     fireEvent.change(screen.getByTestId("attackDamage"), {
@@ -1784,7 +1833,7 @@ describe("CombatActionForm isDying/isDead behavior", () => {
       />,
     );
 
-    fireEvent.change(screen.getByTestId("reviveTargetId"), {
+    fireEvent.change(screen.getByTestId("reviveTargetIds"), {
       target: { value: dyingCharacter.id },
     });
     fireEvent.click(screen.getByRole("button", { name: "form.save" }));
@@ -1821,7 +1870,7 @@ describe("CombatActionForm isDying/isDead behavior", () => {
       />,
     );
 
-    fireEvent.change(screen.getByTestId("reanimateTargetId"), {
+    fireEvent.change(screen.getByTestId("reanimateTargetIds"), {
       target: { value: deadCharacter.id },
     });
     fireEvent.click(screen.getByRole("button", { name: "form.save" }));

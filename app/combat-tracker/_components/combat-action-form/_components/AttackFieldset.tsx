@@ -1,12 +1,10 @@
 import type { CombatCharacter } from "@/app/_lib/types/combat-character.type";
-import Fieldset, {
-  FieldsetRow,
-} from "@/app/_components/_basics/form/fieldset/Fieldset";
+import Fieldset from "@/app/_components/_basics/form/fieldset/Fieldset";
 import NumberInput from "@/app/_components/_basics/form/number-input/NumberInput";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { useFormContext } from "react-hook-form";
 import type { CombatActionFormValues } from "../combat-action-form.helper";
-import TargetInput from "./TargetInput";
+import TargetsInput from "./TargetsInput";
 
 type AttackFieldsetProps = {
   characters: CombatCharacter[];
@@ -20,12 +18,7 @@ const AttackFieldset = ({ characters }: AttackFieldsetProps) => {
       title={translate("combatAction.attack", "combatTracker")}
       titleIcon="hand-fist"
     >
-      <FieldsetRow>
-        <TargetInput
-          characters={characters}
-          registration={register("attackTargetId")}
-          inputName="targetName"
-        />
+      <TargetsInput name="attackTargetIds" characters={characters}>
         <NumberInput
           id="attackDamage"
           label={translate("combatAction.damage", "combatTracker")}
@@ -35,7 +28,7 @@ const AttackFieldset = ({ characters }: AttackFieldsetProps) => {
           })}
           data-testid="attackDamage"
         />
-      </FieldsetRow>
+      </TargetsInput>
     </Fieldset>
   );
 };
