@@ -9,14 +9,14 @@ import {
   describeActionDetails,
   parseActionCost,
 } from "@/app/combat-tracker/_lib/combat-action.helper";
-import DamageText from "@/app/combat-tracker/_components/_subcomponents/damage-text/DamageText";
+import DamageText from "./_components/damage-text/DamageText";
 import { splitResourceVariant } from "@/app/combat-tracker/_lib/action-resource.helper";
 import {
   getWikiText,
   isWikiItemTranslated,
 } from "@/app/combat-tracker/_lib/wiki-text.helper";
 import TranslatedTooltip from "@/app/combat-tracker/_components/_subcomponents/translated-tooltip/TranslatedTooltip";
-import ActionCostIcon from "./ActionCostIcon";
+import ActionCostIcon from "@/app/combat-tracker/_components/_subcomponents/action-cost-icon/ActionCostIcon";
 
 type ActionChipProps = {
   action: CombatAction;

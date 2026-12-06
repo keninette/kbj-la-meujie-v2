@@ -7,7 +7,7 @@ import {
 } from "@/app/combat-tracker/_lib/combat-action.helper";
 import { getActionResourceName } from "@/app/combat-tracker/_lib/action-resource.helper";
 import ActionResourceIcon from "@/app/combat-tracker/_components/_subcomponents/action-resource-icon/ActionResourceIcon";
-import styles from "./action-cost.module.scss";
+import styles from "./action-cost-icon.module.scss";
 
 const getLabel = ({ kind, resource }: ActionCost): string => {
   switch (kind) {
@@ -47,7 +47,7 @@ const ActionCostIcon = ({ cost }: ActionCostIconProps) => {
     // The movement has no tooltip: it would overlap the action chip's
     <Tooltip content={cost.kind !== ActionCostKind.MOVEMENT && tooltip}>
       <span
-        className={styles["action-cost"]}
+        className={styles["action-cost-icon"]}
         role="img"
         aria-label={tooltip}
         data-testid={`action-cost-${cost.kind}`}
@@ -57,8 +57,8 @@ const ActionCostIcon = ({ cost }: ActionCostIconProps) => {
         ) : (
           <span
             className={cx(
-              styles["action-cost__shape"],
-              styles[`action-cost__shape--${cost.kind}`],
+              styles["action-cost-icon__shape"],
+              styles[`action-cost-icon__shape--${cost.kind}`],
             )}
             aria-hidden
           >
@@ -68,7 +68,7 @@ const ActionCostIcon = ({ cost }: ActionCostIconProps) => {
           </span>
         )}
         {cost.amount > 1 && (
-          <span className={styles["action-cost__amount"]} aria-hidden>
+          <span className={styles["action-cost-icon__amount"]} aria-hidden>
             ×{cost.amount}
           </span>
         )}
