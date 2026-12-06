@@ -9,7 +9,7 @@ import { FaIconSizeEnum } from "@/app/_lib/enums/fa-icon.size.enum";
 import FontAwesomeIcon from "@/app/_components/_basics/font-awesome-icon/FontAwesomeIcon";
 import CharacterListItem, {
   CharacterListAction,
-} from "./_components/CharacterListItem";
+} from "./_components/character-list-item/CharacterListItem";
 
 export type { CharacterListAction };
 

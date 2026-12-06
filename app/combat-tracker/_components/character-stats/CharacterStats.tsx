@@ -3,7 +3,7 @@ import { CombatCharacter } from "@/app/_lib/types/combat-character.type";
 import { CombatAction } from "@/app/_lib/types/combat-action.type";
 import styles from "./character-stats.module.scss";
 import { useId, useState } from "react";
-import CombatActionForm from "../combat-action-form/CombatActionForm";
+import CombatActionForm from "./_components/combat-action-form/CombatActionForm";
 import CustomDrawer from "@/app/_components/_basics/custom-drawer/CustomDrawer";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import ContainerBox from "@/app/_components/_basics/container-box/ContainerBox";

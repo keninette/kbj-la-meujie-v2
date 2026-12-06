@@ -1,7 +1,7 @@
 import Tile from "@/app/_components/_basics/tile/Tile";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { CombatCondition } from "@/app/_lib/types/combat-condition.type";
-import ConditionChip from "@/app/combat-tracker/_components/_subcomponents/condition-chip/ConditionChip";
+import ConditionChip from "@/app/combat-tracker/_components/_shared/condition-chip/ConditionChip";
 import styles from "../../character-stats.module.scss";
 
 type ConditionsSectionProps = {

@@ -5,11 +5,11 @@ import {
   ACTION_GROUPS,
   getActionGroup,
 } from "@/app/combat-tracker/_lib/combat-action.helper";
-import ActionChip from "@/app/combat-tracker/_components/_subcomponents/action-chip/ActionChip";
-import ActionCostIcon from "@/app/combat-tracker/_components/_subcomponents/action-cost-icon/ActionCostIcon";
+import ActionChip from "@/app/combat-tracker/_components/_shared/action-chip/ActionChip";
+import ActionCostIcon from "@/app/combat-tracker/_components/_shared/action-cost-icon/ActionCostIcon";
 import { hasEnoughResources } from "@/app/combat-tracker/_lib/action-resource.helper";
 import styles from "../../character-stats.module.scss";
-import ActionResourceChips from "./ActionResourceChips";
+import ActionResourceChips from "./_components/action-resource-chips/ActionResourceChips";
 
 type ActionsSectionProps = {
   actions?: CombatAction[];
