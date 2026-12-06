@@ -42,9 +42,17 @@ Scratchie: a Next.js (App Router) app for tabletop RPG game masters, in French. 
 ## Code structure and naming
 
 - `app/_components/_basics/`: shared components, used across the whole app. **Look here before creating a component**, and extend one rather than duplicating it (see below).
-- `app/<feature>/_components/`: components of one feature (e.g. `app/combat-tracker/_components/`). A component used by several components of the feature goes in `app/<feature>/_components/_subcomponents/`, in its own folder (e.g. `_subcomponents/hp-bar/`), not inside one of them; unlike a component's own `_components/`, which holds its sub-components.
+- `app/<feature>/_components/`: the page's component (e.g. `combat-tracker/`) and **one component per section of the page** (`characters-list/`, `character-stats/`, `combat-manager/`, `edit-character-form/`). A section may render another section (`CombatManager` opens `EditCharacterForm`).
+- **A sub-component goes in the closest `_components/` that holds every component using it:**
+  - used by one component: in that component's `_components/` (`combat-action-form/_components/attack-fieldset/`);
+  - used by several sections of a feature: in `app/<feature>/_components/_shared/` (`_shared/hp-bar/`);
+  - generic, not knowing the domain, used across the app: in `app/_components/_basics/`.
+
+  It moves up when a component elsewhere needs it, and back down when only one user is left.
+
+- **Never import from another component's `_components/`**: move what you need up first. A component imports its own sub-components with a relative path (`./_components/…`). Checked by ESLint (`no-restricted-imports`).
 - `app/_lib/`: code shared by the app (types, enums, data access). `app/<feature>/_lib/`: code of one feature.
-- One folder per component, in kebab-case, with the component in PascalCase and its styles next to it: `custom-drawer/CustomDrawer.tsx` + `custom-drawer.module.scss`. Sub-components of a component go in its `_components/` folder.
+- One folder per component, in kebab-case, with the component in PascalCase and its styles next to it: `custom-drawer/CustomDrawer.tsx` + `custom-drawer.module.scss`. A sub-component too, even without styles.
 - File suffixes:
   - `.helper.ts`: domain logic as pure functions (turn order, damage, modifiers…).
   - `.parser.ts`: reading external data (the wiki).
