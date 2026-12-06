@@ -6,10 +6,7 @@
       "Bash(npm run *)",
       "PowerShell(npx tsc --noEmit -p . 2>&1)",
       "PowerShell(npm run check 2>&1)",
-      "PowerShell(git add -A)",
-      "PowerShell(git commit -F \"C:\\\\Users\\\\kbj\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\454800673995\\\\scratchpad\\\\commit-msg.txt\")",
-      "PowerShell(git push -u origin feat/25-select-several-targets)",
-      "PowerShell(gh pr view)"
+      "PowerShell(git add -A)"
     ]
   },
   "hooks": {
