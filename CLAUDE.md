@@ -14,7 +14,7 @@
 - **Prefer plain values I can adjust by eye** (e.g. `padding-top: 2px`) over calculated ones, unless the value really needs to adapt to something.
 - **If a fix needs a long comment to justify it, look for a simpler one first.**
 - **For pixel-level tweaks, propose the simple change and let me check it in the browser**, instead of trying to prove it is exact.
-- **If I'm asking for design updates, please ask before creating an artefact**. Sometimes it's ok to edit code directly in the page, and even to duplicate a block to allow for several suggestions. Just ask what I prefer.
+- **If I'm asking for design updates, please ask before creating an artefact**. Sometimes it's ok to edit code directly in the page, and even to duplicate a block to allow for several suggestions. Just ask what I prefer (`/mockup`).
 - **Before saying it's done, run `/check`**: the same checks as the CI (on each pull request). Say which ones fail, if any.
 - **When I ask to push or to open a pull request, use `/pr`**: it reviews the branch (`/code-review` for bugs, the `rules-reviewer` agent for the rules), fixes or reports what they find, then pushes and opens the pull request.
 - **Always update README.md and CLAUDE.md after a coding session if necessary, ask before**
@@ -24,7 +24,7 @@
 
 The setup is in `.claude/`:
 
-- `skills/`: the project's skills (`/check`, `/new-component`, `/new-migration`, `/pr`, `/run-worktree`). They give the steps of a task and point to the rules of this file, never copy them.
+- `skills/`: the project's skills (`/check`, `/mockup`, `/new-component`, `/new-migration`, `/pr`, `/run-worktree`). They give the steps of a task and point to the rules of this file, never copy them.
 - `agents/`: the `rules-reviewer` subagent, which reviews changes against this file.
 - `reports/`: **when a subagent's findings must outlast the conversation, tell it to write them there** (e.g. `reports/adventure-review.md`). Ignored by git and Prettier; delete a report once we're done with it.
 - `settings.json`: the Stop hook (when files changed since the last check, it runs `npm run check` and sends back the failures: fix them if your changes caused them, else report them), and **only the permissions every session needs** (`npm run *`, the type check). One-off permissions (a file, a branch, a scratchpad path) and git writes go in `settings.local.json`, ignored by git. **A permission saved to `settings.json` while I approve a command is not committed with the work**: before a commit, leave it out of the commit and tell me, so I can move it or drop it.
@@ -82,7 +82,7 @@ Scratchie: a Next.js (App Router) app for tabletop RPG game masters, in French. 
 Use them instead of raw HTML elements:
 
 - **Buttons and links**: `ButtonWithIcon` (label + icon, variants `fab` / `secondary` / `tertiary`), `IconButton` (icon only, with a tooltip; `size="small"` to be as high as the text around it), `LinkWithIcon` (colored like the buttons; without a label, it looks like a small `IconButton`), `SubmitButton`, `SplitButton`, `KebabMenu` (⋮ menu of actions and links).
-- **Containers**: `ContainerBox` (the card look of panels and fieldsets), `Tile` (titled stat block), `Chip` (small label, with an optional delete button), `DetailedChip` (icon on a dark square, title, optional `titleAdornment`, subtitle, tooltip and delete button: actions and conditions).
+- **Containers**: `ContainerBox` (the card look of panels and fieldsets), `Tile` (titled stat block), `Chip` (small label, with an optional delete button), `DetailedChip` (icon on a dark square, title, optional `titleAdornment`, subtitle, tooltip and delete button: passives, actions and conditions; `size="small"` shows the title alone, and their chips then move the details to the tooltip).
 - **Forms**: `Fieldset` (titled section, can be highlighted) with its layouts `FieldsetGrid`, `FieldsetRow` and `FieldsetChips`; `TextInput`, `NumberInput` (can be highlighted), `SelectInput`, `CheckboxInput` (label + input, its label can be an element, e.g. a chip; they work with react-hook-form's `register`); `AutocompleteInput` (search input that filters a list of options, each with an optional icon, or shown as any element with `display`, e.g. a `PassiveChip` with its tooltip; the `label` stays the searched text, with optional `keywords`; `isClearedOnSelect` empties it once an option is picked, to add it to a list).
 - **Overlays**:
   - `CustomDrawer`: side panel with a title and separator, an optional `logo` next to its close button, and scrollable content. A form doesn't know where it's shown: the parent renders the drawer with the form as its `children`, and the form keeps its buttons inside it, at its bottom (`form-actions--sticky` mixin). The drawer starts its content anew at each opening, so the form starts empty, without a `key`.
