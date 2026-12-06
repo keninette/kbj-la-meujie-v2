@@ -9,7 +9,7 @@ import {
 } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-conditions";
 import { getConditionText } from "@/app/combat-tracker/_lib/condition-text.helper";
 import type { ConditionDraft } from "@/app/combat-tracker/_lib/combat-condition.helper";
-import ConditionChip from "@/app/combat-tracker/_components/condition-chip/ConditionChip";
+import ConditionChip from "@/app/combat-tracker/_components/_subcomponents/condition-chip/ConditionChip";
 import styles from "./condition-inputs.module.scss";
 
 type ConditionInputsProps = {

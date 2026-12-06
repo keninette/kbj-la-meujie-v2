@@ -1,5 +1,5 @@
 import { cx } from "@/app/_lib/class-names";
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 import styles from "./checkbox-input.module.scss";
 
 type CheckboxInputProps = Omit<
@@ -7,7 +7,8 @@ type CheckboxInputProps = Omit<
   "type" | "className"
 > & {
   id: string;
-  label: string;
+  /** A text, or an element, e.g. a chip */
+  label: ReactNode;
   className?: string;
 };
 

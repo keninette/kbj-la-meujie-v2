@@ -17,6 +17,7 @@ import ReanimateFieldset from "./_components/ReanimateFieldset";
 import ReviveFieldset from "./_components/ReviveFieldset";
 import SpellFieldset from "./_components/SpellFieldset";
 import ConditionFieldset from "./_components/ConditionFieldset";
+import RemoveConditionsFieldset from "./_components/RemoveConditionsFieldset";
 import { EMPTY_CONDITION_DRAFT } from "@/app/combat-tracker/_lib/combat-condition.helper";
 import styles from "./combat-action-form.module.scss";
 
@@ -40,6 +41,9 @@ const CombatActionForm = ({
 }: CombatActionFormProps) => {
   const dyingCharacters = characters.filter((character) => character.isDying);
   const deadCharacters = characters.filter((character) => character.isDead);
+  const charactersWithConditions = characters.filter(
+    (character) => (character.conditions ?? []).length > 0,
+  );
   const spellUsed =
     playedAction &&
     spellUsedFromAction(playedAction, selectedCharacter.actionResourcesLeft);
@@ -55,6 +59,8 @@ const CombatActionForm = ({
       ...spellUsed,
       inflictedConditionTargetId: "",
       inflictedCondition: EMPTY_CONDITION_DRAFT,
+      removedConditionsTargetId: "",
+      removedConditionIds: [],
       reviveTargetId: "",
       reanimateTargetId: "",
     },
@@ -113,6 +119,9 @@ const CombatActionForm = ({
           spellUsed={spellUsed ?? undefined}
         />
         <ConditionFieldset characters={characters} />
+        {charactersWithConditions.length > 0 && (
+          <RemoveConditionsFieldset characters={charactersWithConditions} />
+        )}
         {historyEntries.length > 0 && (
           <ul className={styles["combat-action-form__history"]}>
             {historyEntries.map((entry) => (

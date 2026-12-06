@@ -4,7 +4,7 @@ import Fieldset, {
 } from "@/app/_components/_basics/form/fieldset/Fieldset";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { Controller, useFormContext } from "react-hook-form";
-import ConditionInputs from "@/app/combat-tracker/_components/condition-inputs/ConditionInputs";
+import ConditionInputs from "@/app/combat-tracker/_components/_subcomponents/condition-inputs/ConditionInputs";
 import type { CombatActionFormValues } from "../combat-action-form.helper";
 import TargetInput from "./TargetInput";
 

@@ -1,7 +1,7 @@
 import Tile from "@/app/_components/_basics/tile/Tile";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { CombatPassive } from "@/app/_lib/types/combat-passive.type";
-import PassiveChip from "@/app/combat-tracker/_components/passive-chip/PassiveChip";
+import PassiveChip from "@/app/combat-tracker/_components/_subcomponents/passive-chip/PassiveChip";
 import styles from "../../character-stats.module.scss";
 
 type PassivesSectionProps = {

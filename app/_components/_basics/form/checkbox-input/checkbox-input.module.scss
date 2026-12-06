@@ -3,7 +3,8 @@
   box-sizing: border-box;
   display: inline-flex;
   gap: var(--spacing-padding--text);
-  height: var(--button-height--regular);
+  /* Taller around a label taller than a text, e.g. a chip */
+  min-height: var(--button-height--regular);
   padding: 0 var(--spacing-padding--text);
 
   background-color: var(--color-surface--field);

@@ -9,11 +9,12 @@ import {
 } from "@/app/combat-tracker/_components/combat-action-form/combat-action-form.helper";
 import type { CombatAction } from "@/app/_lib/types/combat-action.type";
 import { EMPTY_CONDITION_DRAFT } from "@/app/combat-tracker/_lib/combat-condition.helper";
+import { translate } from "@/app/_dictionaries/dictionnary";
 import { buildCharacter } from "../_fixtures/combat-tracker.fixtures";
 
 // dictionnary.ts uses top-level await, unsupported by Jest's CJS environment.
 jest.mock("../../../app/_dictionaries/dictionnary", () => ({
-  translate: (key: string) => key,
+  translate: jest.fn((key: string) => key),
   hasTranslation: () => false,
 }));
 
@@ -169,6 +170,8 @@ describe("applyCombatActionFormValues inflicted condition", () => {
       name: "Poisoned",
       duration: "3",
     },
+    removedConditionsTargetId: "",
+    removedConditionIds: [],
     reviveTargetId: "",
     reanimateTargetId: "",
   };
@@ -202,6 +205,73 @@ describe("applyCombatActionFormValues inflicted condition", () => {
     );
 
     expect(updated[0].conditions?.[0].appliedOnTurn).toBeUndefined();
+  });
+});
+
+describe("applyCombatActionFormValues removed conditions", () => {
+  const poisoned = { id: "poisoned", name: "Poisoned" };
+  const blessed = { id: "blessed", name: "Blessed" };
+  const prone = { id: "prone", name: "Prone" };
+  const characters = [
+    buildCharacter({ id: "goblin", conditions: [poisoned, blessed, prone] }),
+    buildCharacter({ id: "orc", conditions: [poisoned] }),
+  ];
+  const values: CombatActionFormValues = {
+    attackTargetId: "",
+    attackDamage: 0,
+    healTargetId: "",
+    healAmount: 0,
+    spellUsedName: "",
+    spellUsedLevel: null,
+    spellUsedAmount: 1,
+    inflictedConditionTargetId: "",
+    inflictedCondition: EMPTY_CONDITION_DRAFT,
+    removedConditionsTargetId: "goblin",
+    removedConditionIds: ["poisoned", "prone"],
+    reviveTargetId: "",
+    reanimateTargetId: "",
+  };
+
+  it("removes only the selected conditions of the target", () => {
+    const { characters: updated, hasChanges } = applyCombatActionFormValues(
+      characters,
+      "hero",
+      values,
+      () => "condition-1",
+    );
+
+    expect(hasChanges).toBe(true);
+    expect(updated[0].conditions).toEqual([blessed]);
+    expect(updated[1].conditions).toEqual([poisoned]);
+  });
+
+  it("keeps a condition inflicted on the same target in the same turn", () => {
+    const { characters: updated } = applyCombatActionFormValues(
+      characters,
+      "hero",
+      {
+        ...values,
+        inflictedConditionTargetId: "goblin",
+        inflictedCondition: { ...EMPTY_CONDITION_DRAFT, name: "Burning" },
+      },
+      () => "condition-1",
+    );
+
+    expect(updated[0].conditions).toEqual([
+      blessed,
+      { id: "condition-1", name: "Burning" },
+    ]);
+  });
+
+  it("changes nothing when no condition is selected", () => {
+    const { hasChanges } = applyCombatActionFormValues(
+      characters,
+      "hero",
+      { ...values, removedConditionIds: [] },
+      () => "condition-1",
+    );
+
+    expect(hasChanges).toBe(false);
   });
 });
 
@@ -287,6 +357,8 @@ describe("applyCombatActionFormValues spell used", () => {
         spellUsedAmount: 2,
         inflictedConditionTargetId: "",
         inflictedCondition: EMPTY_CONDITION_DRAFT,
+        removedConditionsTargetId: "",
+        removedConditionIds: [],
         reviveTargetId: "",
         reanimateTargetId: "",
       },
@@ -308,10 +380,21 @@ describe("describeCombatActionFormValues", () => {
     spellUsedAmount: 1,
     inflictedConditionTargetId: "",
     inflictedCondition: EMPTY_CONDITION_DRAFT,
+    removedConditionsTargetId: "",
+    removedConditionIds: [],
     reviveTargetId: "",
     reanimateTargetId: "",
   };
-  const characters = [buildCharacter({ id: "goblin", name: "Goblin" })];
+  const characters = [
+    buildCharacter({
+      id: "goblin",
+      name: "Goblin",
+      conditions: [
+        { id: "poisoned", name: "Poisoned" },
+        { id: "blessed", name: "Blessed" },
+      ],
+    }),
+  ];
   const entriesOf = (values: Partial<CombatActionFormValues>) =>
     describeCombatActionFormValues({ ...empty, ...values }, characters, "Hero");
 
@@ -356,6 +439,29 @@ describe("describeCombatActionFormValues", () => {
     ).toEqual(["history.conditionWithoutDuration history.conditionSave"]);
   });
 
+  it.each<{ removedConditionIds: string[]; conditions: string; count: string }>(
+    [
+      { removedConditionIds: ["poisoned"], conditions: "Poisoned", count: "1" },
+      {
+        removedConditionIds: ["poisoned", "blessed"],
+        conditions: "Poisoned et Blessed",
+        count: "2",
+      },
+    ],
+  )(
+    "records the $count condition(s) removed from the target, in one line",
+    ({ removedConditionIds, conditions, count }) => {
+      expect(
+        entriesOf({ removedConditionsTargetId: "goblin", removedConditionIds }),
+      ).toEqual(["history.removeConditions"]);
+      expect(translate).toHaveBeenCalledWith(
+        "history.removeConditions",
+        "combatTracker",
+        { character: "Hero", conditions, target: "Goblin", count },
+      );
+    },
+  );
+
   it.each<{ case: string; values: Partial<CombatActionFormValues> }>([
     { case: "nothing filled in", values: {} },
     { case: "a heal without amount", values: { healTargetId: "goblin" } },
@@ -365,6 +471,10 @@ describe("describeCombatActionFormValues", () => {
       values: {
         inflictedCondition: { ...EMPTY_CONDITION_DRAFT, name: "Poisoned" },
       },
+    },
+    {
+      case: "a target without condition selected",
+      values: { removedConditionsTargetId: "goblin" },
     },
   ])("records nothing for $case", ({ values }) => {
     expect(entriesOf(values)).toEqual([]);

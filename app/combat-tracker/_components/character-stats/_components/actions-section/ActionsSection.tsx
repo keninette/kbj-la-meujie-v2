@@ -5,8 +5,8 @@ import {
   ACTION_GROUPS,
   getActionGroup,
 } from "@/app/combat-tracker/_lib/combat-action.helper";
-import ActionChip from "@/app/combat-tracker/_components/action-chip/ActionChip";
-import ActionCostIcon from "@/app/combat-tracker/_components/action-chip/ActionCostIcon";
+import ActionChip from "@/app/combat-tracker/_components/_subcomponents/action-chip/ActionChip";
+import ActionCostIcon from "@/app/combat-tracker/_components/_subcomponents/action-chip/ActionCostIcon";
 import { hasEnoughResources } from "@/app/combat-tracker/_lib/action-resource.helper";
 import styles from "../../character-stats.module.scss";
 import ActionResourceChips from "./ActionResourceChips";

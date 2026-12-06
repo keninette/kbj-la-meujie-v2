@@ -6,6 +6,7 @@ import { getMaxAlternativeHp } from "@/app/combat-tracker/_lib/hp.helper";
 import {
   conditionFromDraft,
   describeConditionSave,
+  getConditionName,
   type ConditionDraft,
 } from "@/app/combat-tracker/_lib/combat-condition.helper";
 import {
@@ -30,6 +31,9 @@ export type CombatActionFormValues = {
   spellUsedAmount: number;
   inflictedConditionTargetId: string;
   inflictedCondition: ConditionDraft;
+  removedConditionsTargetId: string;
+  /** Ids of the target's conditions to remove */
+  removedConditionIds: string[];
   reviveTargetId: string;
   reanimateTargetId: string;
 };
@@ -287,6 +291,26 @@ export const describeCombatActionFormValues = (
     );
   }
 
+  // "… a enlevé les états Empoisonné et Béni à Kagha"
+  const removedFrom = characters.find(
+    (character) => character.id === values.removedConditionsTargetId,
+  );
+  const removedNames = (removedFrom?.conditions ?? [])
+    .filter((condition) => values.removedConditionIds.includes(condition.id))
+    .map(getConditionName);
+  if (removedFrom && removedNames.length > 0) {
+    entries.push(
+      translate("history.removeConditions", "combatTracker", {
+        character,
+        conditions: new Intl.ListFormat("fr", { type: "conjunction" }).format(
+          removedNames,
+        ),
+        target: removedFrom.name,
+        count: String(removedNames.length),
+      }),
+    );
+  }
+
   return entries;
 };
 
@@ -352,6 +376,25 @@ export const applyCombatActionFormValues = (
           ...actionResourcesLeft,
           [values.spellUsedLevel]: remainingUses - values.spellUsedAmount,
         },
+      };
+      hasChanges = true;
+    }
+  }
+
+  if (values.removedConditionsTargetId) {
+    const targetCharacterIndex = findCharacterIndexById(
+      updatedCharacters,
+      values.removedConditionsTargetId,
+    );
+    const conditions =
+      updatedCharacters[targetCharacterIndex]?.conditions ?? [];
+    const keptConditions = conditions.filter(
+      (condition) => !values.removedConditionIds.includes(condition.id),
+    );
+    if (keptConditions.length < conditions.length) {
+      updatedCharacters[targetCharacterIndex] = {
+        ...updatedCharacters[targetCharacterIndex],
+        conditions: keptConditions,
       };
       hasChanges = true;
     }
