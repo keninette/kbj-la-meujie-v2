@@ -43,18 +43,11 @@
   &__card,
   &__item {
     box-sizing: border-box;
-    height: var(--list-line-height);
-
-    border: 1px solid transparent;
     border-radius: var(--radius--panel);
   }
 
+  /* Grows when its summary is open: its line keeps the list's height */
   &__card {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-padding--text);
-    padding: var(--spacing-padding--button) var(--spacing-padding--text);
-
     @include mixins.card;
 
     &--current {
@@ -64,6 +57,20 @@
         font-weight: bold;
       }
     }
+  }
+
+  &__card-line,
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-padding--text);
+    box-sizing: border-box;
+    height: var(--list-line-height);
+    padding: var(--spacing-padding--button) var(--spacing-padding--text);
+  }
+
+  &__card-summary {
+    padding: 0 var(--spacing-padding--text) var(--spacing-padding--text);
   }
 
   &__initiative {
@@ -112,10 +119,7 @@
   }
 
   &__item {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-padding--text);
-    padding: var(--spacing-padding--button) var(--spacing-padding--text);
+    border: 1px solid transparent;
 
     .characters-list__name {
       flex: 1;

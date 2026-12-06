@@ -1,0 +1,84 @@
+@use "app/mixins";
+
+.character-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-padding--text);
+
+  /* The AC and the saving throws: titles, names and values all the same size */
+  &__stats {
+    display: flex;
+    align-items: stretch;
+    gap: var(--spacing-padding--text);
+
+    font-size: var(--font-size--caption-small);
+  }
+
+  &__ac {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-padding--button) var(--spacing-padding--text);
+
+    background-color: var(--color-surface--icon);
+    border-radius: var(--radius--panel);
+    color: var(--color-text--light);
+  }
+
+  &__ac-label {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-padding--button);
+  }
+
+  &__ac-value {
+    font-weight: bold;
+  }
+
+  &__saving-throws {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  &__saving-throw-list {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-padding--button);
+  }
+
+  &__saving-throw {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-weight: bold;
+  }
+
+  &__ability {
+    @include mixins.ability-name;
+  }
+
+  &__title {
+    display: block;
+    margin: 0 0 var(--spacing-padding--button);
+
+    @include mixins.caption;
+
+    font-size: var(--font-size--caption-small);
+    font-weight: normal;
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-padding--button);
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+  }
+}

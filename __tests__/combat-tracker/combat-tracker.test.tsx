@@ -1262,7 +1262,10 @@ describe("CharacterStats action tooltip and short description", () => {
     );
     fireEvent.mouseOver(screen.getByTestId("action-chip"));
     const tooltip = await screen.findByRole("tooltip");
-    expect(tooltip).toHaveTextContent("Fire Bolt");
+    expect(tooltip).toHaveTextContent("fire-bolt.name");
+    expect(
+      within(tooltip).getByTestId("tooltip-original-name"),
+    ).toHaveTextContent("Fire Bolt");
     expect(tooltip).toHaveTextContent("fire-bolt.description");
 
     fireEvent.click(within(tooltip).getByTestId("language-switch"));
@@ -1285,7 +1288,11 @@ describe("CharacterStats action tooltip and short description", () => {
     ).toBeInTheDocument();
     fireEvent.mouseOver(screen.getByTestId("passive-chip"));
     const tooltip = await screen.findByRole("tooltip");
-    expect(tooltip).toHaveTextContent("Darkvision");
+    expect(within(tooltip).getByTestId("tooltip-icon")).toBeInTheDocument();
+    expect(tooltip).toHaveTextContent("darkvision.name");
+    expect(
+      within(tooltip).getByTestId("tooltip-original-name"),
+    ).toHaveTextContent("Darkvision");
     expect(tooltip).toHaveTextContent("darkvision.description");
     expect(within(tooltip).getByTestId("wiki-link")).toHaveAttribute(
       "href",
@@ -1310,6 +1317,13 @@ describe("CharacterStats action tooltip and short description", () => {
     const tooltip = await screen.findByRole("tooltip");
 
     expect(tooltip).toHaveTextContent("RageHits harder.");
+    // Its name is its original one: not shown twice
+    expect(
+      within(tooltip).queryByTestId("tooltip-original-name"),
+    ).not.toBeInTheDocument();
+    expect(
+      within(tooltip).queryByTestId("tooltip-icon"),
+    ).not.toBeInTheDocument();
     expect(
       within(tooltip).queryByTestId("language-switch"),
     ).not.toBeInTheDocument();

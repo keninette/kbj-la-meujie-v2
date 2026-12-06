@@ -1,13 +1,43 @@
 .translated-tooltip {
   display: block;
 
-  &__switch {
-    float: right;
-    margin: 0 0 var(--spacing-padding--button) var(--spacing-padding--button);
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-padding--text);
+    margin-bottom: var(--spacing-padding--button);
   }
 
-  &__title {
+  /* Dark like in the game, behind the icons with a transparent background */
+  &__icon {
+    display: flex;
+    flex-shrink: 0;
+    overflow: hidden;
+
+    background-color: var(--color-surface--icon);
+    border-radius: var(--radius--spell-level);
+  }
+
+  &__names {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__original-name {
+    font-style: italic;
+    opacity: var(--opacity--disabled);
+  }
+
+  &__switch {
+    flex-shrink: 0;
+    align-self: flex-start;
+  }
+
+  &__details {
     display: block;
+    margin-bottom: var(--spacing-padding--button);
   }
 
   &__wiki-link {

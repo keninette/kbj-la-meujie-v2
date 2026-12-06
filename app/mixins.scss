@@ -266,3 +266,12 @@
   letter-spacing: var(--letter-spacing--section-subtitle);
   text-transform: uppercase;
 }
+
+/* An ability's abbreviation (FOR, DEX…) above its value */
+@mixin ability-name {
+  color: var(--color-text--muted);
+  font-size: var(--font-size--caption-small);
+  font-weight: bold;
+  letter-spacing: var(--letter-spacing--section-subtitle);
+  text-decoration: none;
+}

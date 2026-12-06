@@ -31,6 +31,12 @@
     opacity: var(--opacity--disabled);
   }
 
+  /* The title alone, as high as a plain chip */
+  &--small {
+    height: var(--height--chip);
+    padding: 0 var(--spacing-padding--text);
+  }
+
   &:focus-visible {
     outline: 2px solid var(--color-border--dark);
   }
@@ -68,6 +74,10 @@
     font-weight: bold;
     text-overflow: ellipsis;
     white-space: nowrap;
+
+    &--small {
+      font-size: var(--font-size--caption-small);
+    }
   }
 
   &__subtitle {

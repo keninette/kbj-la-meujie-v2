@@ -1,5 +1,11 @@
 import "@testing-library/jest-dom";
-import { render, screen, fireEvent, within } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import CombatTracker from "@/app/combat-tracker/_components/combat-tracker/CombatTracker";
 import { saveCombat } from "@/app/combat-tracker/_lib/local-storage";
 import { CombatStatusEnum } from "@/app/_lib/enums/combat-status.enum";
@@ -16,6 +22,8 @@ jest.mock("../../app/_dictionaries/dictionnary", () => ({
     _namespace: string,
     values?: Record<string, string>,
   ) => (values ? `${key}(${Object.values(values).join(", ")})` : key),
+  // No french texts: the chips show the original names
+  hasTranslation: () => false,
 }));
 
 const aragorn = buildCharacter({ id: "aragorn", initiativeScore: 15 });
@@ -287,6 +295,125 @@ describe("CharacterList active character cards", () => {
     expect(
       within(screen.getByTestId("character-item-aragorn")).getByText("15"),
     ).toBeInTheDocument();
+  });
+});
+
+describe("CharacterList summary", () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  const toggle = (characterId: string) =>
+    screen.getByTestId(`summary-toggle-${characterId}`);
+  const summary = (characterId: string) =>
+    screen.queryByTestId(`character-summary-${characterId}`);
+
+  it("opens and closes the summary of one character from its card", async () => {
+    await renderPageWithCharacters();
+    expect(summary("aragorn")).not.toBeInTheDocument();
+
+    fireEvent.click(toggle("aragorn"));
+
+    expect(summary("aragorn")).toBeInTheDocument();
+    expect(toggle("aragorn")).toHaveAttribute("aria-expanded", "true");
+    expect(summary("legolas")).not.toBeInTheDocument();
+
+    fireEvent.click(toggle("aragorn"));
+
+    expect(summary("aragorn")).not.toBeInTheDocument();
+    expect(toggle("aragorn")).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("shows the armor class, saving throws, reactions, conditions and passives", async () => {
+    saveCombat(
+      buildCombat([
+        buildCharacter({
+          id: "aragorn",
+          ac: 17,
+          savingThrows: { dex: 3, wis: -1 },
+          actions: [
+            { name: "Opportunity Attack", costs: ["reaction"] },
+            { name: "Longsword", costs: ["action"] },
+          ],
+          conditions: [{ id: "blessed", name: "Béni" }],
+          passives: [{ name: "Darkvision" }],
+        }),
+      ]),
+    );
+    render(<CombatTracker />);
+    fireEvent.click(await screen.findByTestId("summary-toggle-aragorn"));
+
+    const opened = within(summary("aragorn")!);
+    expect(opened.getByTestId("summary-ac")).toHaveTextContent("17");
+    expect(opened.getByTestId("summary-saving-throw-dex")).toHaveTextContent(
+      "+3",
+    );
+    expect(opened.getByTestId("summary-saving-throw-wis")).toHaveTextContent(
+      "−1",
+    );
+    expect(
+      opened.queryByTestId("summary-saving-throw-str"),
+    ).not.toBeInTheDocument();
+    expect(opened.getByTestId("summary-reactions")).toHaveTextContent(
+      "Opportunity Attack",
+    );
+    expect(opened.queryByText("Longsword")).not.toBeInTheDocument();
+    expect(opened.getByTestId("summary-conditions")).toHaveTextContent("Béni");
+    expect(opened.getByTestId("summary-passives")).toHaveTextContent(
+      "Darkvision",
+    );
+  });
+
+  it("shows small chips, with the details they leave out in their tooltip", async () => {
+    saveCombat(
+      buildCombat([
+        buildCharacter({
+          id: "aragorn",
+          conditions: [{ id: "blessed", name: "Béni", numberOfTurns: 2 }],
+        }),
+      ]),
+    );
+    render(<CombatTracker />);
+    fireEvent.click(await screen.findByTestId("summary-toggle-aragorn"));
+
+    const conditions = screen.getByTestId("summary-conditions");
+    expect(conditions).toHaveTextContent("Béni");
+    expect(conditions).not.toHaveTextContent("stats.conditionDuration");
+
+    fireEvent.mouseOver(within(conditions).getByText("Béni"));
+
+    // The summary toggle's tooltip is open too, since its click
+    await waitFor(() =>
+      expect(
+        screen
+          .getAllByRole("tooltip")
+          .find((tooltip) => tooltip.textContent?.includes("Béni")),
+      ).toHaveTextContent("stats.conditionDuration(2)"),
+    );
+  });
+
+  it("shows only the armor class when the character has nothing else", async () => {
+    await renderPageWithCharacters();
+    fireEvent.click(toggle("aragorn"));
+
+    const opened = within(summary("aragorn")!);
+    expect(opened.getByTestId("summary-ac")).toHaveTextContent("15");
+    expect(
+      opened.queryByTestId(/^summary-saving-throw-/),
+    ).not.toBeInTheDocument();
+    expect(opened.queryByTestId("summary-reactions")).not.toBeInTheDocument();
+    expect(opened.queryByTestId("summary-conditions")).not.toBeInTheDocument();
+    expect(opened.queryByTestId("summary-passives")).not.toBeInTheDocument();
+  });
+
+  it("has no summary for an idle character", async () => {
+    await renderPageWithCharacters();
+
+    clickMenuItem("legolas", "deactivate-character-legolas");
+
+    expect(
+      screen.queryByTestId("summary-toggle-legolas"),
+    ).not.toBeInTheDocument();
   });
 });
 

@@ -28,11 +28,14 @@ type ActionChipProps = {
   isDisabled?: boolean;
   /** Makes the chip a button, e.g. to play the action */
   onClick?: () => void;
+  /** "small": its name alone, its details move to the tooltip */
+  size?: "regular" | "small";
 };
 
 /**
  * An action: icon, name (in french when translated), costs and details. Its
- * description and wiki link in a tooltip, under its original name and item.
+ * icon, names (the original one with its item), description and wiki link in
+ * a tooltip.
  */
 const ActionChip = ({
   action,
@@ -40,6 +43,7 @@ const ActionChip = ({
   onRemove,
   isDisabled,
   onClick,
+  size,
 }: ActionChipProps) => {
   const costs = action.costs
     .map(parseActionCost)
@@ -61,7 +65,14 @@ const ActionChip = ({
     )),
     describeActionDetails(action),
   ].filter(Boolean);
-  const tooltipTitle = [action.name, action.item].filter(Boolean).join(" · ");
+  const subtitle =
+    details.length > 0 &&
+    details.map((detail, index) => (
+      <Fragment key={index}>
+        {index > 0 && " · "}
+        {detail}
+      </Fragment>
+    ));
 
   return (
     <DetailedChip
@@ -79,29 +90,19 @@ const ActionChip = ({
       titleAdornment={costs.map((cost, index) => (
         <ActionCostIcon key={`${cost.kind}-${index}`} cost={cost} />
       ))}
-      subtitle={
-        details.length > 0 &&
-        details.map((detail, index) => (
-          <Fragment key={index}>
-            {index > 0 && " · "}
-            {detail}
-          </Fragment>
-        ))
-      }
+      subtitle={subtitle}
       tooltip={
-        (title !== action.name ||
-          action.item ||
-          french.description ||
-          action.wikiLink) && (
-          <TranslatedTooltip
-            title={tooltipTitle}
-            descriptions={{
-              fr: french.description,
-              en: getWikiText(action, "en").description,
-            }}
-            wikiLink={action.wikiLink}
-          />
-        )
+        <TranslatedTooltip
+          name={title}
+          originalName={[action.name, action.item].filter(Boolean).join(" · ")}
+          iconUrl={action.iconUrl}
+          details={size === "small" ? subtitle : undefined}
+          descriptions={{
+            fr: french.description,
+            en: getWikiText(action, "en").description,
+          }}
+          wikiLink={action.wikiLink}
+        />
       }
       deleteAction={
         onRemove && {
@@ -111,6 +112,7 @@ const ActionChip = ({
       }
       isDisabled={isDisabled}
       onClick={onClick}
+      size={size}
       data-testid="action-chip"
     />
   );
