@@ -276,6 +276,28 @@ describe("applyCombatActionFormValues several targets", () => {
     expect(updated.map((character) => character.hp)).toEqual(hp);
   });
 
+  it("gives no condition to a target the attack killed", () => {
+    const { characters: updated } = applyCombatActionFormValues(
+      // An NPC dies at 0 HP
+      [{ ...characters[0], isNpc: true }, characters[1], characters[2]],
+      "hero",
+      {
+        ...emptyValues,
+        attackTargetIds: ["goblin"],
+        attackDamage: 20,
+        inflictedConditionTargetIds: ["goblin", "orc"],
+        inflictedCondition: { ...EMPTY_CONDITION_DRAFT, name: "Burning" },
+      },
+      () => "condition-1",
+    );
+
+    expect(updated.map((character) => character.conditions ?? [])).toEqual([
+      [],
+      [{ id: "condition-1", name: "Burning" }],
+      [],
+    ]);
+  });
+
   it("reports the attack targets not found, and still damages the others", () => {
     const { characters: updated, missingAttackTargetIds } =
       applyCombatActionFormValues(
@@ -491,6 +513,8 @@ describe("describeCombatActionFormValues", () => {
       character: "Hero",
       target: "Orc et Goblin",
       damage: "4",
+      // "chacun": the damage is taken by each target
+      count: "2",
     });
   });
 

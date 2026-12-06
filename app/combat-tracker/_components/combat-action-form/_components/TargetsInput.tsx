@@ -43,6 +43,7 @@ const TargetsInput = ({ name, characters, children }: TargetsInputProps) => {
           )}
           value=""
           onChange={(event) =>
+            event.target.value &&
             field.onChange([...targetIds, event.target.value])
           }
         />

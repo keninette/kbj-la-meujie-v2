@@ -246,6 +246,8 @@ export const describeCombatActionFormValues = (
         character,
         target: attacked,
         damage: String(values.attackDamage),
+        // "… pour 4 PV chacun" with several targets
+        count: String(values.attackTargetIds.length),
       }),
     );
   }
@@ -257,6 +259,7 @@ export const describeCombatActionFormValues = (
         character,
         target: healed,
         heal: String(values.healAmount),
+        count: String(values.healTargetIds.length),
       }),
     );
   }
@@ -423,18 +426,25 @@ export const applyCombatActionFormValues = (
 
   const inflictedCondition = conditionFromDraft(values.inflictedCondition);
   if (inflictedCondition) {
-    // Each target gets its own condition, to be removed on its own
-    updateTargets(values.inflictedConditionTargetIds, (target) => ({
-      ...target,
-      conditions: [
-        ...(target.conditions ?? []),
-        {
-          id: createConditionId(),
-          ...inflictedCondition,
-          ...(currentTurn !== undefined ? { appliedOnTurn: currentTurn } : {}),
-        },
-      ],
-    }));
+    // Each target gets its own condition, to be removed on its own. Not the
+    // ones the attack just killed.
+    updateTargets(values.inflictedConditionTargetIds, (target) =>
+      target.isDead
+        ? null
+        : {
+            ...target,
+            conditions: [
+              ...(target.conditions ?? []),
+              {
+                id: createConditionId(),
+                ...inflictedCondition,
+                ...(currentTurn !== undefined
+                  ? { appliedOnTurn: currentTurn }
+                  : {}),
+              },
+            ],
+          },
+    );
   }
 
   updateTargets(values.reviveTargetIds, (target) =>
