@@ -38,6 +38,19 @@ describe("applyDamageToCharacter", () => {
     });
   });
 
+  it.each([
+    { case: "a player is dying", isNpc: false, isDying: true, isDead: false },
+    { case: "an NPC is dead", isNpc: true, isDying: false, isDead: true },
+  ])("at 0 HP, $case", ({ isNpc, isDying, isDead }) => {
+    const character = buildCharacter({ hp: 5, isNpc });
+
+    expect(applyDamageToCharacter(character, 5)).toMatchObject({
+      hp: 0,
+      isDying,
+      isDead,
+    });
+  });
+
   it("kills a dying character when damage reaches them", () => {
     const character = buildCharacter({
       hp: 0,

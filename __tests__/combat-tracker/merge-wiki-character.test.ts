@@ -154,7 +154,6 @@ describe("mergeWikiCharacter", () => {
       id: "my-id",
       isNpc: false,
       initiativeScore: 17,
-      deathSaveThrowsLeft: 2,
       conditions: [{ id: "s1", name: "Poisoned" }],
     });
 
@@ -164,17 +163,26 @@ describe("mergeWikiCharacter", () => {
       id: "my-id",
       isNpc: false,
       initiativeScore: 17,
-      deathSaveThrowsLeft: 2,
       conditions: [{ id: "s1", name: "Poisoned" }],
     });
   });
 
-  it("brings a downed character back up when the HP are replaced", () => {
-    const current = buildCharacter({ hp: 0, isDying: true, isDead: true });
+  it("brings a downed character back up with all their death saves when the HP are replaced", () => {
+    const current = buildCharacter({
+      hp: 0,
+      isDying: true,
+      isDead: true,
+      deathSaveThrowsLeft: 1,
+    });
 
     const merged = mergeWikiCharacter(current, kagha, WIKI_IMPORTED_FIELDS);
 
-    expect(merged).toMatchObject({ hp: 84, isDying: false, isDead: false });
+    expect(merged).toMatchObject({
+      hp: 84,
+      isDying: false,
+      isDead: false,
+      deathSaveThrowsLeft: 3,
+    });
   });
 });
 

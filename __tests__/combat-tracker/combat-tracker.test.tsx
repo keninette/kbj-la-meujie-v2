@@ -1592,6 +1592,42 @@ describe("CombatActionForm isDying/isDead behavior", () => {
     expect(onHistoryEdited).not.toHaveBeenCalled();
   });
 
+  it.each([
+    "targetName",
+    "healTargetId",
+    "inflictedConditionTargetName",
+    "removedConditionsTargetName",
+  ])("does not offer a dead character as a target in %s", (inputName) => {
+    const attacker = buildCharacter({
+      id: "attacker",
+      name: "Attacker",
+      conditions: [{ id: "blessed", name: "Blessed" }],
+    });
+    const dead = buildCharacter({
+      id: "dead",
+      name: "Dead",
+      isDead: true,
+      conditions: [{ id: "poisoned", name: "Poisoned" }],
+    });
+
+    render(
+      <CombatActionForm
+        characters={[attacker, dead]}
+        selectedCharacter={attacker}
+        onCharactersChange={jest.fn()}
+        onHistoryEdited={jest.fn()}
+      />,
+    );
+
+    const targetInput = screen.getByTestId(inputName);
+    expect(
+      within(targetInput).getByRole("option", { name: "Attacker" }),
+    ).toBeInTheDocument();
+    expect(
+      within(targetInput).queryByRole("option", { name: "Dead" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("heals a target and records it before saving", async () => {
     const healer = buildCharacter({ id: "healer", name: "Healer" });
     const target = buildCharacter({
@@ -1601,25 +1637,21 @@ describe("CombatActionForm isDying/isDead behavior", () => {
       isDying: true,
       deathSaveThrowsLeft: 1,
     });
-    const dead = buildCharacter({ id: "dead", name: "Dead", isDead: true });
     const onCharactersChange = jest.fn();
     const onHistoryEdited = jest.fn();
 
     render(
       <CombatActionForm
-        characters={[healer, target, dead]}
+        characters={[healer, target]}
         selectedCharacter={healer}
         onCharactersChange={onCharactersChange}
         onHistoryEdited={onHistoryEdited}
       />,
     );
 
-    const healTarget = screen.getByTestId("healTargetId");
-    expect(
-      within(healTarget).queryByRole("option", { name: "Dead" }),
-    ).not.toBeInTheDocument();
-
-    fireEvent.change(healTarget, { target: { value: target.id } });
+    fireEvent.change(screen.getByTestId("healTargetId"), {
+      target: { value: target.id },
+    });
     fireEvent.change(screen.getByTestId("healAmount"), {
       target: { value: "4" },
     });

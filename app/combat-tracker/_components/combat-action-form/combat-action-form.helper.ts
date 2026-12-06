@@ -2,7 +2,10 @@ import { translate } from "@/app/_dictionaries/dictionnary";
 import { findCharacterIndexById } from "@/app/_lib/combat/combat.helper";
 import type { CombatCharacter } from "@/app/_lib/types/combat-character.type";
 import type { CombatAction } from "@/app/_lib/types/combat-action.type";
-import { getMaxAlternativeHp } from "@/app/combat-tracker/_lib/hp.helper";
+import {
+  getDeathState,
+  getMaxAlternativeHp,
+} from "@/app/combat-tracker/_lib/hp.helper";
 import {
   conditionFromDraft,
   describeConditionSave,
@@ -90,11 +93,8 @@ export const applyDamageToCharacter = (
   }
 
   updatedCharacter.hp -= remainingDamage > 0 ? remainingDamage : damage;
-  if (updatedCharacter.hp <= 0) {
-    updatedCharacter.isDying = true;
-  }
 
-  return updatedCharacter;
+  return { ...updatedCharacter, ...getDeathState(updatedCharacter) };
 };
 
 // Never adds temporary HP, and never heals past the maximum.
