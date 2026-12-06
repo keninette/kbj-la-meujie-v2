@@ -3,8 +3,8 @@ import Fieldset from "@/app/_components/_basics/form/fieldset/Fieldset";
 import NumberInput from "@/app/_components/_basics/form/number-input/NumberInput";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { useFormContext } from "react-hook-form";
-import type { CombatActionFormValues } from "../combat-action-form.helper";
-import TargetsInput from "./TargetsInput";
+import type { CombatActionFormValues } from "../../combat-action-form.helper";
+import TargetsInput from "../targets-input/TargetsInput";
 
 type AttackFieldsetProps = {
   characters: CombatCharacter[];

@@ -10,7 +10,7 @@ import {
 import { createId } from "@/app/combat-tracker/_lib/create-id";
 import ConditionInputs from "@/app/combat-tracker/_components/_subcomponents/condition-inputs/ConditionInputs";
 import ConditionChip from "@/app/combat-tracker/_components/_subcomponents/condition-chip/ConditionChip";
-import AddItemButton from "../AddItemButton";
+import AddItemButton from "../add-item-button/AddItemButton";
 import { useNewItem } from "../../_hooks/use-new-item.hook";
 
 type ConditionsFieldsetProps = {

@@ -5,8 +5,8 @@ import Fieldset, {
 import TextInput from "@/app/_components/_basics/form/text-input/TextInput";
 import Chip from "@/app/_components/_basics/chip/Chip";
 import { translate } from "@/app/_dictionaries/dictionnary";
-import AddItemButton from "./AddItemButton";
-import { useNewItem } from "../_hooks/use-new-item.hook";
+import AddItemButton from "../add-item-button/AddItemButton";
+import { useNewItem } from "../../_hooks/use-new-item.hook";
 
 type TextListFieldsetProps = {
   title: string;

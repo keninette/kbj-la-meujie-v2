@@ -10,8 +10,8 @@ import { translate } from "@/app/_dictionaries/dictionnary";
 import type {
   CombatActionFormValues,
   TargetIdsField,
-} from "../combat-action-form.helper";
-import TargetInput from "./TargetInput";
+} from "../../combat-action-form.helper";
+import TargetInput from "../target-input/TargetInput";
 
 type TargetsInputProps = {
   name: TargetIdsField;

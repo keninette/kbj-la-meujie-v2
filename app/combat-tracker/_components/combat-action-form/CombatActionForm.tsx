@@ -11,13 +11,13 @@ import {
 } from "@/app/combat-tracker/_components/combat-action-form/combat-action-form.helper";
 import SubmitButton from "@/app/_components/_basics/form/submit-button/SubmitButton";
 import { translate } from "@/app/_dictionaries/dictionnary";
-import AttackFieldset from "./_components/AttackFieldset";
-import HealFieldset from "./_components/HealFieldset";
-import ReanimateFieldset from "./_components/ReanimateFieldset";
-import ReviveFieldset from "./_components/ReviveFieldset";
-import SpellFieldset from "./_components/SpellFieldset";
-import ConditionFieldset from "./_components/ConditionFieldset";
-import RemoveConditionsFieldset from "./_components/RemoveConditionsFieldset";
+import AttackFieldset from "./_components/attack-fieldset/AttackFieldset";
+import HealFieldset from "./_components/heal-fieldset/HealFieldset";
+import ReanimateFieldset from "./_components/reanimate-fieldset/ReanimateFieldset";
+import ReviveFieldset from "./_components/revive-fieldset/ReviveFieldset";
+import SpellFieldset from "./_components/spell-fieldset/SpellFieldset";
+import ConditionFieldset from "./_components/condition-fieldset/ConditionFieldset";
+import RemoveConditionsFieldset from "./_components/remove-conditions-fieldset/RemoveConditionsFieldset";
 import { EMPTY_CONDITION_DRAFT } from "@/app/combat-tracker/_lib/combat-condition.helper";
 import styles from "./combat-action-form.module.scss";
 

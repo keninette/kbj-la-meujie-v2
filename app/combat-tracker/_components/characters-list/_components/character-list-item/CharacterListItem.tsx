@@ -1,5 +1,5 @@
 import { cx } from "@/app/_lib/class-names";
-import styles from "../characters-list.module.scss";
+import styles from "../../characters-list.module.scss";
 import KebabMenu, {
   KebabMenuItem,
 } from "@/app/_components/_basics/kebab-menu/KebabMenu";
@@ -10,7 +10,7 @@ import Tooltip from "@/app/_components/_basics/tooltip/Tooltip";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import HpBar from "@/app/combat-tracker/_components/_subcomponents/hp-bar/HpBar";
 import { getMaxAlternativeHp } from "@/app/combat-tracker/_lib/hp.helper";
-import CharacterAvatar from "./CharacterAvatar";
+import CharacterAvatar from "../character-avatar/CharacterAvatar";
 
 export type CharacterListAction = "edit" | "deactivate" | "reactivate";
 

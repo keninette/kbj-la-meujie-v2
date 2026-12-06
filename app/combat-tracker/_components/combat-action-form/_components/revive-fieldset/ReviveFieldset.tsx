@@ -1,7 +1,7 @@
 import type { CombatCharacter } from "@/app/_lib/types/combat-character.type";
 import Fieldset from "@/app/_components/_basics/form/fieldset/Fieldset";
 import { translate } from "@/app/_dictionaries/dictionnary";
-import TargetsInput from "./TargetsInput";
+import TargetsInput from "../targets-input/TargetsInput";
 
 type ReviveFieldsetProps = {
   /** The dying characters */

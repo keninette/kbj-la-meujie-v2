@@ -6,9 +6,9 @@ import SelectInput from "@/app/_components/_basics/form/select-input/SelectInput
 import TextInput from "@/app/_components/_basics/form/text-input/TextInput";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { useFormContext } from "react-hook-form";
-import type { CombatActionFormValues } from "../combat-action-form.helper";
+import type { CombatActionFormValues } from "../../combat-action-form.helper";
 import { getActionResourceName } from "@/app/combat-tracker/_lib/action-resource.helper";
-import TargetsInput from "./TargetsInput";
+import TargetsInput from "../targets-input/TargetsInput";
 
 type SpellFieldsetProps = {
   characters: CombatCharacter[];

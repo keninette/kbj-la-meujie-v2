@@ -23,11 +23,11 @@ import {
   WikiImportedField,
 } from "@/app/combat-tracker/_lib/bg3-wiki/merge-wiki-character";
 import WikiCharacterDialog from "./_components/wiki-character-dialog/WikiCharacterDialog";
-import IdentityFieldset from "./_components/IdentityFieldset";
-import CombatFieldset from "./_components/CombatFieldset";
-import AbilitiesFieldset from "./_components/AbilitiesFieldset";
-import ActionResourcesFieldset from "./_components/ActionResourcesFieldset";
-import TextListFieldset from "./_components/TextListFieldset";
+import IdentityFieldset from "./_components/identity-fieldset/IdentityFieldset";
+import CombatFieldset from "./_components/combat-fieldset/CombatFieldset";
+import AbilitiesFieldset from "./_components/abilities-fieldset/AbilitiesFieldset";
+import ActionResourcesFieldset from "./_components/action-resources-fieldset/ActionResourcesFieldset";
+import TextListFieldset from "./_components/text-list-fieldset/TextListFieldset";
 import FeaturesFieldset from "./_components/features-fieldset/FeaturesFieldset";
 import PassiveChip from "@/app/combat-tracker/_components/_subcomponents/passive-chip/PassiveChip";
 import { PASSIVE_FEATURE } from "@/app/combat-tracker/_lib/passive-feature.config";

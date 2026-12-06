@@ -6,8 +6,8 @@ import CheckboxInput from "@/app/_components/_basics/form/checkbox-input/Checkbo
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import ConditionChip from "@/app/combat-tracker/_components/_subcomponents/condition-chip/ConditionChip";
-import type { CombatActionFormValues } from "../combat-action-form.helper";
-import TargetInput from "./TargetInput";
+import type { CombatActionFormValues } from "../../combat-action-form.helper";
+import TargetInput from "../target-input/TargetInput";
 
 type RemoveConditionsFieldsetProps = {
   /** The characters with at least one condition */
