@@ -1,4 +1,5 @@
 import { CombatCharacter } from "@/app/_lib/types/combat-character.type";
+import { getDeathState } from "@/app/combat-tracker/_lib/hp.helper";
 import { WikiCharacter } from "./bg3-wiki.parser";
 
 /**
@@ -96,11 +97,7 @@ export const mergeWikiCharacter = (
 
   const result = merged as CombatCharacter;
 
-  // Same rule as typing a new HP value in the form
-  if (result.hp !== current.hp) {
-    result.isDying = result.hp <= 0;
-    result.isDead = result.hp <= 0 && current.isDead;
-  }
-
-  return result;
+  return result.hp !== current.hp
+    ? { ...result, ...getDeathState(result) }
+    : result;
 };

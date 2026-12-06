@@ -39,9 +39,13 @@ const CombatActionForm = ({
   currentTurn,
   playedAction,
 }: CombatActionFormProps) => {
-  const dyingCharacters = characters.filter((character) => character.isDying);
   const deadCharacters = characters.filter((character) => character.isDead);
-  const charactersWithConditions = characters.filter(
+  // The dead can only be reanimated
+  const livingCharacters = characters.filter((character) => !character.isDead);
+  const dyingCharacters = livingCharacters.filter(
+    (character) => character.isDying,
+  );
+  const charactersWithConditions = livingCharacters.filter(
     (character) => (character.conditions ?? []).length > 0,
   );
   const spellUsed =
@@ -112,13 +116,13 @@ const CombatActionForm = ({
         {deadCharacters.length > 0 && (
           <ReanimateFieldset characters={deadCharacters} />
         )}
-        <AttackFieldset characters={characters} />
-        <HealFieldset characters={characters} />
+        <AttackFieldset characters={livingCharacters} />
+        <HealFieldset characters={livingCharacters} />
         <SpellFieldset
           selectedCharacter={selectedCharacter}
           spellUsed={spellUsed ?? undefined}
         />
-        <ConditionFieldset characters={characters} />
+        <ConditionFieldset characters={livingCharacters} />
         {charactersWithConditions.length > 0 && (
           <RemoveConditionsFieldset characters={charactersWithConditions} />
         )}

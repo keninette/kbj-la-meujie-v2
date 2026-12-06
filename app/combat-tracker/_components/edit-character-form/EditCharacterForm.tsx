@@ -8,7 +8,10 @@ import { FaIconStyleEnum } from "@/app/_lib/enums/fa-icon.style.enum";
 import SubmitButton from "@/app/_components/_basics/form/submit-button/SubmitButton";
 import { ButtonVariant } from "@/app/_lib/enums/button-variant.enum";
 import { translate } from "@/app/_dictionaries/dictionnary";
-import { getMaxAlternativeHp } from "@/app/combat-tracker/_lib/hp.helper";
+import {
+  getDeathState,
+  getMaxAlternativeHp,
+} from "@/app/combat-tracker/_lib/hp.helper";
 import {
   BG3_WIKI_HOST,
   buildWikiLink,
@@ -150,19 +153,15 @@ const EditCharacterForm = ({
         formattedValue = +value;
     }
 
-    setCharacter(
-      (prevCharacter) =>
-        ({
-          ...(prevCharacter ?? createEmptyCharacter()),
-          [name]: formattedValue,
-          ...(name === "hp"
-            ? {
-                isDying: +value <= 0,
-                isDead: +value <= 0 && prevCharacter?.isDead,
-              }
-            : {}),
-        }) as CombatCharacter,
-    );
+    setCharacter((prevCharacter) => {
+      const updatedCharacter = {
+        ...(prevCharacter ?? createEmptyCharacter()),
+        [name]: formattedValue,
+      } as CombatCharacter;
+      return name === "hp" || name === "isNpc" || name === "isDead"
+        ? { ...updatedCharacter, ...getDeathState(updatedCharacter) }
+        : updatedCharacter;
+    });
   };
 
   // Replaces the given fields, and the highlight of the imported field they belong to, if any
