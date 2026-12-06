@@ -22,7 +22,7 @@ const HealFieldset = ({ characters }: HealFieldsetProps) => {
     >
       <FieldsetRow>
         <TargetInput
-          characters={characters.filter((character) => !character.isDead)}
+          characters={characters}
           registration={register("healTargetId")}
           inputName="healTargetId"
         />
