@@ -2,7 +2,7 @@ import FontAwesomeIcon from "@/app/_components/_basics/font-awesome-icon/FontAwe
 import Tile from "@/app/_components/_basics/tile/Tile";
 import Tooltip from "@/app/_components/_basics/tooltip/Tooltip";
 import { FaIconStyleEnum } from "@/app/_lib/enums/fa-icon.style.enum";
-import styles from "../../character-stats.module.scss";
+import styles from "../../../../character-stats.module.scss";
 
 type StatTileProps = {
   title: string;

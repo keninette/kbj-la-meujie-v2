@@ -45,7 +45,7 @@ Scratchie: a Next.js (App Router) app for tabletop RPG game masters, in French. 
 - `app/<feature>/_components/`: the page's component (e.g. `combat-tracker/`) and **one component per section of the page** (`characters-list/`, `character-stats/`, `combat-manager/`, `edit-character-form/`). A section may render another section (`CombatManager` opens `EditCharacterForm`).
 - **A sub-component goes in the closest `_components/` that holds every component using it:**
   - used by one component: in that component's `_components/` (`combat-action-form/_components/attack-fieldset/`);
-  - used by several sections of a feature: in `app/<feature>/_components/_shared/` (`_shared/hp-bar/`);
+  - used by several of the page's sections (the components right in `app/<feature>/_components/`, not `CharacterStats`'s own `*Section` sub-components): in `app/<feature>/_components/_shared/` (`_shared/hp-bar/`);
   - generic, not knowing the domain, used across the app: in `app/_components/_basics/`.
 
   It moves up when a component elsewhere needs it, and back down when only one user is left.

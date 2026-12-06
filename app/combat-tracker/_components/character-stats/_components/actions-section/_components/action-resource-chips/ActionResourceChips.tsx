@@ -1,7 +1,7 @@
 import Chip from "@/app/_components/_basics/chip/Chip";
 import ActionResourceIcon from "@/app/combat-tracker/_components/_shared/action-resource-icon/ActionResourceIcon";
 import { getActionResourceName } from "@/app/combat-tracker/_lib/action-resource.helper";
-import styles from "../../character-stats.module.scss";
+import styles from "../../../../character-stats.module.scss";
 
 type ActionResourceChipsProps = {
   actionResourcesLeft: Record<string, number>;

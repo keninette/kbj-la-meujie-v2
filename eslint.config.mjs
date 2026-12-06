@@ -23,14 +23,16 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             {
-              // Up, then into a _components/: "../sibling/_components/…"
-              regex: "^\\.\\./.*_components/",
+              // Up, then into another folder's _components/: "../sibling/_components/…"
+              // (a feature's own "../_components/…" stays allowed)
+              regex: "^(\\.\\./)+(?!\\.\\./|_components/).*_components/",
               message:
                 "Don't import from another component's _components/: move it up to the closest _components/ shared by its users (or _shared/).",
             },
             {
-              // Two _components/ levels: "@/app/feature/_components/section/_components/…"
-              regex: "_components/[^/]+/_components/",
+              // Two _components/ levels: "@/app/feature/_components/_shared/x/_components/…",
+              // or "@components/x/_components/…" (the alias of app/_components/)
+              regex: "(_components|^@components)/.+/_components/",
               message:
                 "Import only your own sub-components, with a relative path (./_components/…); move the others up first.",
             },

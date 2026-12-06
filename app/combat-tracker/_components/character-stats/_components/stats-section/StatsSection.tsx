@@ -12,8 +12,8 @@ import {
   getInitiativeBonus,
 } from "@/app/combat-tracker/_lib/ability.helper";
 import HpBar from "@/app/combat-tracker/_components/_shared/hp-bar/HpBar";
-import DeathSaves from "../death-saves/DeathSaves";
-import StatTile from "./StatTile";
+import DeathSaves from "./_components/death-saves/DeathSaves";
+import StatTile from "./_components/stat-tile/StatTile";
 import styles from "../../character-stats.module.scss";
 
 type StatsSectionProps = {

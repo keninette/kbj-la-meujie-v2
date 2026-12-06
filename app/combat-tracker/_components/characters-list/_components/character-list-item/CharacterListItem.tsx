@@ -10,7 +10,7 @@ import Tooltip from "@/app/_components/_basics/tooltip/Tooltip";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import HpBar from "@/app/combat-tracker/_components/_shared/hp-bar/HpBar";
 import { getMaxAlternativeHp } from "@/app/combat-tracker/_lib/hp.helper";
-import CharacterAvatar from "../character-avatar/CharacterAvatar";
+import CharacterAvatar from "./_components/character-avatar/CharacterAvatar";
 
 export type CharacterListAction = "edit" | "deactivate" | "reactivate";
 
