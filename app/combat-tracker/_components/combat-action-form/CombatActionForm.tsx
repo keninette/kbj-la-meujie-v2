@@ -39,10 +39,12 @@ const CombatActionForm = ({
   currentTurn,
   playedAction,
 }: CombatActionFormProps) => {
-  const dyingCharacters = characters.filter((character) => character.isDying);
   const deadCharacters = characters.filter((character) => character.isDead);
   // The dead can only be reanimated
   const livingCharacters = characters.filter((character) => !character.isDead);
+  const dyingCharacters = livingCharacters.filter(
+    (character) => character.isDying,
+  );
   const charactersWithConditions = livingCharacters.filter(
     (character) => (character.conditions ?? []).length > 0,
   );

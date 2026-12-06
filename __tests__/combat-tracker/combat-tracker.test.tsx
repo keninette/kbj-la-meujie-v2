@@ -64,7 +64,6 @@ describe("EditCharacterForm hp/isDying/isDead behavior", () => {
       <EditCharacterForm
         initialCharacter={buildCharacter({
           hp: 0,
-          isDying: true,
           isDead: true,
         })}
       />,
@@ -84,7 +83,6 @@ describe("EditCharacterForm hp/isDying/isDead behavior", () => {
       <EditCharacterForm
         initialCharacter={buildCharacter({
           hp: 0,
-          isDying: true,
           isDead: true,
         })}
       />,
@@ -95,6 +93,32 @@ describe("EditCharacterForm hp/isDying/isDead behavior", () => {
     });
 
     expect(screen.getByTestId("isDead")).toBeChecked();
+  });
+
+  it("keeps the isDead checkbox once ticked, so a dead player can be brought back to dying", () => {
+    render(
+      <EditCharacterForm
+        initialCharacter={buildCharacter({ hp: 0, isDying: true })}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId("isDead"));
+    expect(screen.getByTestId("isDead")).toBeChecked();
+
+    fireEvent.click(screen.getByTestId("isDead"));
+    expect(screen.getByTestId("isDead")).not.toBeChecked();
+  });
+
+  it("never shows the isDead checkbox for an NPC: its death follows its HP", () => {
+    render(
+      <EditCharacterForm initialCharacter={buildCharacter({ isNpc: true })} />,
+    );
+
+    fireEvent.change(screen.getByTestId("hp"), {
+      target: { value: "0" },
+    });
+
+    expect(screen.queryByTestId("isDead")).not.toBeInTheDocument();
   });
 });
 

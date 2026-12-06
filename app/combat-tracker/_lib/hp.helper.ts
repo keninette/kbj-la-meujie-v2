@@ -18,7 +18,7 @@ export const getDeathState = ({
   CombatCharacter,
   "hp" | "isNpc" | "isDead" | "deathSaveThrowsLeft"
 >): Pick<CombatCharacter, "isDying" | "isDead" | "deathSaveThrowsLeft"> => ({
-  isDying: hp <= 0 && !isNpc,
+  isDying: hp <= 0 && !isNpc && !isDead,
   isDead: hp <= 0 && (isNpc || isDead),
   deathSaveThrowsLeft: hp > 0 ? 3 : deathSaveThrowsLeft,
 });

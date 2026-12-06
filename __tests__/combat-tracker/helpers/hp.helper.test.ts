@@ -8,9 +8,9 @@ describe("getDeathState", () => {
       expected: { isDying: true, isDead: false, deathSaveThrowsLeft: 1 },
     },
     {
-      case: "a player marked dead stays dead below 0 HP",
+      case: "a player marked dead stays dead, and no longer dying, below 0 HP",
       character: { hp: -3, isNpc: false, isDead: true, deathSaveThrowsLeft: 3 },
-      expected: { isDying: true, isDead: true, deathSaveThrowsLeft: 3 },
+      expected: { isDying: false, isDead: true, deathSaveThrowsLeft: 3 },
     },
     {
       case: "an NPC at 0 HP is dead",

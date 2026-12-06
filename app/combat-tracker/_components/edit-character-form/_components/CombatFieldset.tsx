@@ -111,7 +111,8 @@ const CombatFieldset = ({
         data-testid="maxAlternativeHp"
       />
     </FieldsetGrid>
-    {character?.isDying && (
+    {/* An NPC's death only follows its HP */}
+    {(character?.isDying || (character?.isDead && !character.isNpc)) && (
       <FieldsetRow>
         <CheckboxInput
           id="isDead"

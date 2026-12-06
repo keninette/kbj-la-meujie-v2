@@ -158,7 +158,7 @@ const EditCharacterForm = ({
         ...(prevCharacter ?? createEmptyCharacter()),
         [name]: formattedValue,
       } as CombatCharacter;
-      return name === "hp" || name === "isNpc"
+      return name === "hp" || name === "isNpc" || name === "isDead"
         ? { ...updatedCharacter, ...getDeathState(updatedCharacter) }
         : updatedCharacter;
     });
