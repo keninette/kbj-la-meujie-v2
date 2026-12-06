@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { CombatAction } from "@/app/_lib/types/combat-action.type";
 import DetailedChip from "@/app/_components/_basics/detailed-chip/DetailedChip";
-import CharacterPortrait from "@/app/combat-tracker/_components/_subcomponents/character-portrait/CharacterPortrait";
+import CharacterPortrait from "@/app/combat-tracker/_components/_shared/character-portrait/CharacterPortrait";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { isDisplayableImageUrl } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki.images";
 import {
@@ -15,8 +15,8 @@ import {
   getWikiText,
   isWikiItemTranslated,
 } from "@/app/combat-tracker/_lib/wiki-text.helper";
-import TranslatedTooltip from "@/app/combat-tracker/_components/_subcomponents/translated-tooltip/TranslatedTooltip";
-import ActionCostIcon from "@/app/combat-tracker/_components/_subcomponents/action-cost-icon/ActionCostIcon";
+import TranslatedTooltip from "@/app/combat-tracker/_components/_shared/translated-tooltip/TranslatedTooltip";
+import ActionCostIcon from "@/app/combat-tracker/_components/_shared/action-cost-icon/ActionCostIcon";
 
 type ActionChipProps = {
   action: CombatAction;

@@ -1,5 +1,5 @@
 import Chip from "@/app/_components/_basics/chip/Chip";
-import ActionResourceIcon from "@/app/combat-tracker/_components/_subcomponents/action-resource-icon/ActionResourceIcon";
+import ActionResourceIcon from "@/app/combat-tracker/_components/_shared/action-resource-icon/ActionResourceIcon";
 import { getActionResourceName } from "@/app/combat-tracker/_lib/action-resource.helper";
 import styles from "../../character-stats.module.scss";
 

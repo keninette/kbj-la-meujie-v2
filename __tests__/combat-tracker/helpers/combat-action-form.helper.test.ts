@@ -6,7 +6,7 @@ import {
   describeCombatActionFormValues,
   resetRevivedCharacter,
   spellUsedFromAction,
-} from "@/app/combat-tracker/_components/combat-action-form/combat-action-form.helper";
+} from "@/app/combat-tracker/_components/character-stats/_components/combat-action-form/combat-action-form.helper";
 import type { CombatAction } from "@/app/_lib/types/combat-action.type";
 import { EMPTY_CONDITION_DRAFT } from "@/app/combat-tracker/_lib/combat-condition.helper";
 import { translate } from "@/app/_dictionaries/dictionnary";

@@ -29,9 +29,9 @@ import AbilitiesFieldset from "./_components/abilities-fieldset/AbilitiesFieldse
 import ActionResourcesFieldset from "./_components/action-resources-fieldset/ActionResourcesFieldset";
 import TextListFieldset from "./_components/text-list-fieldset/TextListFieldset";
 import FeaturesFieldset from "./_components/features-fieldset/FeaturesFieldset";
-import PassiveChip from "@/app/combat-tracker/_components/_subcomponents/passive-chip/PassiveChip";
+import PassiveChip from "@/app/combat-tracker/_components/_shared/passive-chip/PassiveChip";
 import { PASSIVE_FEATURE } from "@/app/combat-tracker/_lib/passive-feature.config";
-import ActionChip from "@/app/combat-tracker/_components/_subcomponents/action-chip/ActionChip";
+import ActionChip from "@/app/combat-tracker/_components/_shared/action-chip/ActionChip";
 import { ACTION_FEATURE } from "@/app/combat-tracker/_lib/action-feature.config";
 import ActionCostInputs from "./_components/action-cost-inputs/ActionCostInputs";
 import ConditionsFieldset from "./_components/conditions-fieldset/ConditionsFieldset";

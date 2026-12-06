@@ -6,7 +6,7 @@ import {
   ActionCostKind,
 } from "@/app/combat-tracker/_lib/combat-action.helper";
 import { getActionResourceName } from "@/app/combat-tracker/_lib/action-resource.helper";
-import ActionResourceIcon from "@/app/combat-tracker/_components/_subcomponents/action-resource-icon/ActionResourceIcon";
+import ActionResourceIcon from "@/app/combat-tracker/_components/_shared/action-resource-icon/ActionResourceIcon";
 import styles from "./action-cost-icon.module.scss";
 
 const getLabel = ({ kind, resource }: ActionCost): string => {

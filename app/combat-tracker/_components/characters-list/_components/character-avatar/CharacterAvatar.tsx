@@ -1,5 +1,5 @@
 import { CombatCharacter } from "@/app/_lib/types/combat-character.type";
-import CharacterPortrait from "@/app/combat-tracker/_components/_subcomponents/character-portrait/CharacterPortrait";
+import CharacterPortrait from "@/app/combat-tracker/_components/_shared/character-portrait/CharacterPortrait";
 import { isDisplayableImageUrl } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki.images";
 import styles from "../../characters-list.module.scss";
 

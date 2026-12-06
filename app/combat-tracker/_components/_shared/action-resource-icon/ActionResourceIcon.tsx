@@ -1,7 +1,7 @@
 import FontAwesomeIcon from "@/app/_components/_basics/font-awesome-icon/FontAwesomeIcon";
 import { FaIconStyleEnum } from "@/app/_lib/enums/fa-icon.style.enum";
 import { ActionResourceTypeEnum } from "@/app/_lib/enums/action-resource-type.enum";
-import CharacterPortrait from "@/app/combat-tracker/_components/_subcomponents/character-portrait/CharacterPortrait";
+import CharacterPortrait from "@/app/combat-tracker/_components/_shared/character-portrait/CharacterPortrait";
 import { findBg3ActionResource } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-action-resources";
 import styles from "./action-resource-icon.module.scss";
 

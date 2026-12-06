@@ -8,8 +8,8 @@ import {
   EMPTY_CONDITION_DRAFT,
 } from "@/app/combat-tracker/_lib/combat-condition.helper";
 import { createId } from "@/app/combat-tracker/_lib/create-id";
-import ConditionInputs from "@/app/combat-tracker/_components/_subcomponents/condition-inputs/ConditionInputs";
-import ConditionChip from "@/app/combat-tracker/_components/_subcomponents/condition-chip/ConditionChip";
+import ConditionInputs from "@/app/combat-tracker/_components/_shared/condition-inputs/ConditionInputs";
+import ConditionChip from "@/app/combat-tracker/_components/_shared/condition-chip/ConditionChip";
 import AddItemButton from "../add-item-button/AddItemButton";
 import { useNewItem } from "../../_hooks/use-new-item.hook";
 

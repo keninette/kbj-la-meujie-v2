@@ -25,7 +25,7 @@ import {
   loadCustomFeatures,
   saveCustomFeatures,
 } from "@/app/combat-tracker/_lib/local-storage";
-import WikiImportDialog from "@/app/combat-tracker/_components/_subcomponents/wiki-import-dialog/WikiImportDialog";
+import WikiImportDialog from "../wiki-import-dialog/WikiImportDialog";
 import AddItemButton from "../add-item-button/AddItemButton";
 import ExistingFeatureDialog from "./_components/existing-feature-dialog/ExistingFeatureDialog";
 import { useNewItem } from "../../_hooks/use-new-item.hook";

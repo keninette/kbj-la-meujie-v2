@@ -8,7 +8,7 @@ import {
   describeCombatActionFormValues,
   spellUsedFromAction,
   type CombatActionFormValues,
-} from "@/app/combat-tracker/_components/combat-action-form/combat-action-form.helper";
+} from "./combat-action-form.helper";
 import SubmitButton from "@/app/_components/_basics/form/submit-button/SubmitButton";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import AttackFieldset from "./_components/attack-fieldset/AttackFieldset";

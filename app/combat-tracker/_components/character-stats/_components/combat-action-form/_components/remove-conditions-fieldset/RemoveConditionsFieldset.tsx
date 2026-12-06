@@ -5,7 +5,7 @@ import Fieldset, {
 import CheckboxInput from "@/app/_components/_basics/form/checkbox-input/CheckboxInput";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
-import ConditionChip from "@/app/combat-tracker/_components/_subcomponents/condition-chip/ConditionChip";
+import ConditionChip from "@/app/combat-tracker/_components/_shared/condition-chip/ConditionChip";
 import type { CombatActionFormValues } from "../../combat-action-form.helper";
 import TargetInput from "../target-input/TargetInput";
 

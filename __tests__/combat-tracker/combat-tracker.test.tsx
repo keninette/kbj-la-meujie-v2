@@ -12,7 +12,7 @@ import { CombatCharacter } from "@lib/types/combat-character.type";
 import { NpcAttitudeEnum } from "@/app/_lib/enums/npc-attitude.enum";
 import { DamageTypeEnum } from "@/app/_lib/enums/damage-type.enum";
 import EditCharacterForm from "@/app/combat-tracker/_components/edit-character-form/EditCharacterForm";
-import CombatActionForm from "@/app/combat-tracker/_components/combat-action-form/CombatActionForm";
+import CombatActionForm from "@/app/combat-tracker/_components/character-stats/_components/combat-action-form/CombatActionForm";
 import {
   createActionFromWiki,
   createCharacterFromWiki,

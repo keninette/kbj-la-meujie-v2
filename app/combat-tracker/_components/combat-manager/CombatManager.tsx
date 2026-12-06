@@ -19,7 +19,7 @@ import CustomDialog from "@/app/_components/_basics/custom-dialog/CustomDialog";
 import styles from "./combat-manager.module.scss";
 import { ButtonVariant } from "@/app/_lib/enums/button-variant.enum";
 import { translate } from "@/app/_dictionaries/dictionnary";
-import CombatHistory from "../combat-history/CombatHistory";
+import CombatHistory from "./_components/combat-history/CombatHistory";
 import EditCharacterForm from "../edit-character-form/EditCharacterForm";
 
 type CombatManagerProps = {
