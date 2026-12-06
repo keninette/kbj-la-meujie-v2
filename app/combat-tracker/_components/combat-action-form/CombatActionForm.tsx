@@ -61,6 +61,7 @@ const CombatActionForm = ({
       spellUsedLevel: null,
       spellUsedAmount: 1,
       ...spellUsed,
+      spellUsedTargetId: "",
       inflictedConditionTargetId: "",
       inflictedCondition: EMPTY_CONDITION_DRAFT,
       removedConditionsTargetId: "",
@@ -119,6 +120,7 @@ const CombatActionForm = ({
         <AttackFieldset characters={livingCharacters} />
         <HealFieldset characters={livingCharacters} />
         <SpellFieldset
+          characters={livingCharacters}
           selectedCharacter={selectedCharacter}
           spellUsed={spellUsed ?? undefined}
         />

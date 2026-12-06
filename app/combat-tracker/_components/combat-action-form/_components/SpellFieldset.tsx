@@ -8,8 +8,10 @@ import { translate } from "@/app/_dictionaries/dictionnary";
 import { useFormContext } from "react-hook-form";
 import type { CombatActionFormValues } from "../combat-action-form.helper";
 import { getActionResourceName } from "@/app/combat-tracker/_lib/action-resource.helper";
+import TargetInput from "./TargetInput";
 
 type SpellFieldsetProps = {
+  characters: CombatCharacter[];
   selectedCharacter: CombatCharacter;
   /** Pre-filled from the action played: its amount goes with its resource */
   spellUsed?: Pick<
@@ -19,6 +21,7 @@ type SpellFieldsetProps = {
 };
 
 const SpellFieldset = ({
+  characters,
   selectedCharacter,
   spellUsed,
 }: SpellFieldsetProps) => {
@@ -67,6 +70,11 @@ const SpellFieldset = ({
           id="spellUsedName"
           label={translate("form.name", "combatTracker")}
           {...register("spellUsedName")}
+        />
+        <TargetInput
+          characters={characters}
+          registration={register("spellUsedTargetId")}
+          inputName="spellUsedTargetId"
         />
       </FieldsetRow>
     </Fieldset>
