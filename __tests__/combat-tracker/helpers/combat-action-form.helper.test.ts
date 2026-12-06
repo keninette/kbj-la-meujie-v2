@@ -386,6 +386,8 @@ describe("applyCombatActionFormValues spell used", () => {
 });
 
 describe("describeCombatActionFormValues", () => {
+  beforeEach(() => jest.clearAllMocks());
+
   const empty: CombatActionFormValues = {
     attackTargetId: "",
     attackDamage: 0,
