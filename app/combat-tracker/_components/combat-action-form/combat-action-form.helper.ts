@@ -32,6 +32,8 @@ export type CombatActionFormValues = {
   spellUsedLevel: string | null;
   /** Uses of the resource spent, e.g. 2 for "layonh:2" */
   spellUsedAmount: number;
+  /** Optional: only shown in the history */
+  spellUsedTargetId: string;
   inflictedConditionTargetId: string;
   inflictedCondition: ConditionDraft;
   removedConditionsTargetId: string;
@@ -248,20 +250,24 @@ export const describeCombatActionFormValues = (
       ? `${getActionResourceName(spellUsedLevel)}${spellUsedAmount > 1 ? ` ×${spellUsedAmount}` : ""}`
       : undefined;
   if (spellUsedName || resource) {
+    const line = translate(
+      !spellUsedName
+        ? "history.spellLeveled"
+        : resource
+          ? "history.spell"
+          : "history.spellNamed",
+      "combatTracker",
+      {
+        character,
+        ...(spellUsedName ? { spell: spellUsedName } : {}),
+        ...(resource ? { resource } : {}),
+      },
+    );
+    const spellTarget = targetName(values.spellUsedTargetId);
     entries.push(
-      translate(
-        !spellUsedName
-          ? "history.spellLeveled"
-          : resource
-            ? "history.spell"
-            : "history.spellNamed",
-        "combatTracker",
-        {
-          character,
-          ...(spellUsedName ? { spell: spellUsedName } : {}),
-          ...(resource ? { resource } : {}),
-        },
-      ),
+      spellTarget
+        ? `${line} ${translate("history.spellTarget", "combatTracker", { target: spellTarget })}`
+        : line,
     );
   }
 

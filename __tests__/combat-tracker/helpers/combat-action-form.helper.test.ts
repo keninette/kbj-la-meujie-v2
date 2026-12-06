@@ -177,6 +177,7 @@ describe("applyCombatActionFormValues inflicted condition", () => {
     spellUsedName: "",
     spellUsedLevel: null,
     spellUsedAmount: 1,
+    spellUsedTargetId: "",
     inflictedConditionTargetId: "goblin",
     inflictedCondition: {
       ...EMPTY_CONDITION_DRAFT,
@@ -237,6 +238,7 @@ describe("applyCombatActionFormValues removed conditions", () => {
     spellUsedName: "",
     spellUsedLevel: null,
     spellUsedAmount: 1,
+    spellUsedTargetId: "",
     inflictedConditionTargetId: "",
     inflictedCondition: EMPTY_CONDITION_DRAFT,
     removedConditionsTargetId: "goblin",
@@ -368,6 +370,7 @@ describe("applyCombatActionFormValues spell used", () => {
         spellUsedName: "Lay on Hands",
         spellUsedLevel: "layonh",
         spellUsedAmount: 2,
+        spellUsedTargetId: "",
         inflictedConditionTargetId: "",
         inflictedCondition: EMPTY_CONDITION_DRAFT,
         removedConditionsTargetId: "",
@@ -383,6 +386,8 @@ describe("applyCombatActionFormValues spell used", () => {
 });
 
 describe("describeCombatActionFormValues", () => {
+  beforeEach(() => jest.clearAllMocks());
+
   const empty: CombatActionFormValues = {
     attackTargetId: "",
     attackDamage: 0,
@@ -391,6 +396,7 @@ describe("describeCombatActionFormValues", () => {
     spellUsedName: "",
     spellUsedLevel: null,
     spellUsedAmount: 1,
+    spellUsedTargetId: "",
     inflictedConditionTargetId: "",
     inflictedCondition: EMPTY_CONDITION_DRAFT,
     removedConditionsTargetId: "",
@@ -452,6 +458,17 @@ describe("describeCombatActionFormValues", () => {
     ).toEqual(["history.conditionWithoutDuration history.conditionSave"]);
   });
 
+  it("adds the target of a spell", () => {
+    expect(
+      entriesOf({ spellUsedName: "Hex", spellUsedTargetId: "goblin" }),
+    ).toEqual(["history.spellNamed history.spellTarget"]);
+    expect(translate).toHaveBeenCalledWith(
+      "history.spellTarget",
+      "combatTracker",
+      { target: "Goblin" },
+    );
+  });
+
   it.each<{ removedConditionIds: string[]; conditions: string; count: string }>(
     [
       { removedConditionIds: ["poisoned"], conditions: "Poisoned", count: "1" },
@@ -479,6 +496,10 @@ describe("describeCombatActionFormValues", () => {
     { case: "nothing filled in", values: {} },
     { case: "a heal without amount", values: { healTargetId: "goblin" } },
     { case: "an attack without target", values: { attackDamage: 4 } },
+    {
+      case: "a spell target without spell",
+      values: { spellUsedTargetId: "goblin" },
+    },
     {
       case: "a condition without target",
       values: {
