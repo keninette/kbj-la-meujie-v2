@@ -1,8 +1,8 @@
 import { CombatPassive } from "@/app/_lib/types/combat-passive.type";
 import DetailedChip from "@/app/_components/_basics/detailed-chip/DetailedChip";
 import FontAwesomeIcon from "@/app/_components/_basics/font-awesome-icon/FontAwesomeIcon";
-import CharacterPortrait from "@/app/combat-tracker/_components/character-portrait/CharacterPortrait";
-import TranslatedTooltip from "@/app/combat-tracker/_components/translated-tooltip/TranslatedTooltip";
+import CharacterPortrait from "@/app/combat-tracker/_components/_subcomponents/character-portrait/CharacterPortrait";
+import TranslatedTooltip from "@/app/combat-tracker/_components/_subcomponents/translated-tooltip/TranslatedTooltip";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { isDisplayableImageUrl } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki.images";
 import { getPassiveText } from "@/app/combat-tracker/_lib/passive-text.helper";

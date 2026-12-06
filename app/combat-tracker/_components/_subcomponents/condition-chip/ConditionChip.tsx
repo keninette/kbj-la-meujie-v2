@@ -9,8 +9,8 @@ import {
   describeConditionSave,
   getConditionName,
 } from "@/app/combat-tracker/_lib/combat-condition.helper";
-import CharacterPortrait from "@/app/combat-tracker/_components/character-portrait/CharacterPortrait";
-import TranslatedTooltip from "@/app/combat-tracker/_components/translated-tooltip/TranslatedTooltip";
+import CharacterPortrait from "@/app/combat-tracker/_components/_subcomponents/character-portrait/CharacterPortrait";
+import TranslatedTooltip from "@/app/combat-tracker/_components/_subcomponents/translated-tooltip/TranslatedTooltip";
 import { getConditionText } from "@/app/combat-tracker/_lib/condition-text.helper";
 
 type ConditionChipProps = {

@@ -10,7 +10,7 @@ import {
   WIKI_IMPORTED_FIELDS,
   WikiImportedField,
 } from "@/app/combat-tracker/_lib/bg3-wiki/merge-wiki-character";
-import WikiImportDialog from "@/app/combat-tracker/_components/wiki-import-dialog/WikiImportDialog";
+import WikiImportDialog from "@/app/combat-tracker/_components/_subcomponents/wiki-import-dialog/WikiImportDialog";
 import styles from "./wiki-character-dialog.module.scss";
 
 /**
