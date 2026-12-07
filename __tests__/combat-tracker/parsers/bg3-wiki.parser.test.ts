@@ -9,6 +9,7 @@ import {
   buildShortDescription,
   buildWikiLink,
   parseInfobox,
+  parseLoot,
   parseResources,
 } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki.parser";
 
@@ -347,6 +348,39 @@ describe("bg3 wiki parser", () => {
         hp: 67,
         maxHp: 67,
       });
+    });
+  });
+
+  describe("parseLoot", () => {
+    // Excerpts of real pages
+    it.each([
+      [
+        "a list of items (Kagha), up to the next section",
+        "=== Loot ===\n\n* {{MdRarityItem|Broodmother's Revenge}}\n* {{MdRarityItem|Dagger}}\n\n== Related literature ==\n\n* {{MdRarityItem|Letter from Kagha}}",
+        ["Broodmother's Revenge", "Dagger"],
+      ],
+      [
+        "items with notes after them",
+        "== Loot ==\n* {{MdRarityItem|Javelin}} - 3x\n*{{MdRarityItem|Scroll of Grease}} (if unused)\n* {{MdRarityItem|Leather Armour}}{{ref|Looks like {{SmRarityItem|Ring Mail Armour +1}}.}}",
+        ["Javelin", "Scroll of Grease", "Leather Armour"],
+      ],
+      [
+        "the other item templates, links and plain names, once each",
+        "=== Loot ===\n{{div col}}\n* {{SmRarityItem|Gold}}\n* [[Gemstones]]\n* Key\n* {{RarityItem|Gold}}\n{{div col end}}",
+        ["Gold", "Gemstones", "Key"],
+      ],
+      [
+        "nothing when the section is only text (Minthara)",
+        "== Loot ==\nMinthara possesses the same items as her starting equipment.\n\n== Gallery ==",
+        [],
+      ],
+      [
+        "nothing when there's no loot section",
+        "== Combat ==\n{{Feature box|Moonbeam}}\n\n=== Allies ===\n* {{MdCharLink|Loic}}",
+        [],
+      ],
+    ])("reads %s", (_case, wikitext, loot) => {
+      expect(parseLoot(wikitext)).toEqual(loot);
     });
   });
 });

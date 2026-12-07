@@ -199,6 +199,7 @@
   "resistance.immuneNmPlus": "Immunité : {{type}} (non magique), résistance (magique)",
   "form.usableObjects": "Consommables",
   "form.usableObjectName": "Nom du consommable",
+  "form.wikiLoot": "Butin du wiki",
   "stats.usableObjects": "Consommables",
   "form.save": "Enregistrer",
   "form.saveAndRestart": "Enregistrer et recommencer",

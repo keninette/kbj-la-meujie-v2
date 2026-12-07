@@ -1,12 +1,15 @@
+import { useId } from "react";
 import Fieldset, {
   FieldsetChips,
   FieldsetRow,
 } from "@/app/_components/_basics/form/fieldset/Fieldset";
 import TextInput from "@/app/_components/_basics/form/text-input/TextInput";
+import CheckboxInput from "@/app/_components/_basics/form/checkbox-input/CheckboxInput";
 import Chip from "@/app/_components/_basics/chip/Chip";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import AddItemButton from "../add-item-button/AddItemButton";
 import { useNewItem } from "../../_hooks/use-new-item.hook";
+import styles from "./text-list-fieldset.module.scss";
 
 type TextListFieldsetProps = {
   title: string;
@@ -16,10 +19,16 @@ type TextListFieldsetProps = {
   inputLabel: string;
   items: string[];
   onChange: (items: string[]) => void;
+  /** Names to tick to add them, e.g. the loot of the imported page */
+  suggestions: string[];
+  suggestionsTitle: string;
   isHighlighted?: boolean;
 };
 
-/** A list of names (usable objects...): removable chips, then an input to add one */
+/**
+ * A list of names (usable objects...): removable chips, the suggestions to
+ * tick, if any, then an input to add one
+ */
 const TextListFieldset = ({
   title,
   titleIcon,
@@ -27,8 +36,11 @@ const TextListFieldset = ({
   inputLabel,
   items,
   onChange,
+  suggestions,
+  suggestionsTitle,
   isHighlighted,
 }: TextListFieldsetProps) => {
+  const suggestionsTitleId = useId();
   const { draft, setDraft, submit, submitOnEnter } = useNewItem("", (name) => {
     const trimmedName = name.trim();
     if (!trimmedName) {
@@ -54,6 +66,38 @@ const TextListFieldset = ({
           </li>
         ))}
       </FieldsetChips>
+      {suggestions.length > 0 && (
+        <div
+          role="group"
+          aria-labelledby={suggestionsTitleId}
+          className={styles["text-list-fieldset__suggestions"]}
+        >
+          <span
+            id={suggestionsTitleId}
+            className={styles["text-list-fieldset__suggestions-title"]}
+          >
+            {suggestionsTitle}
+          </span>
+          <FieldsetRow>
+            {suggestions.map((suggestion, index) => (
+              <CheckboxInput
+                key={suggestion}
+                id={`${inputId}-suggestion-${index}`}
+                label={suggestion}
+                checked={items.includes(suggestion)}
+                onChange={(event) =>
+                  onChange(
+                    event.target.checked
+                      ? [...items, suggestion]
+                      : items.filter((item) => item !== suggestion),
+                  )
+                }
+                data-testid={`${inputId}-suggestion-${index}`}
+              />
+            ))}
+          </FieldsetRow>
+        </div>
+      )}
       <FieldsetRow>
         <TextInput
           id={inputId}

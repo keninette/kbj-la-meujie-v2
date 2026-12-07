@@ -83,6 +83,8 @@ const EditCharacterForm = ({
   // The last import couldn't read some actions or weapon damages: to
   // import it again later
   const [hasMissingData, setHasMissingData] = useState(false);
+  // The items of the last imported page's loot: some may be consumables
+  const [loot, setLoot] = useState<string[]>([]);
   const [highlightedFields, setHighlightedFields] = useState<
     WikiImportedField[]
   >([]);
@@ -98,6 +100,7 @@ const EditCharacterForm = ({
     fetched: WikiCharacter,
     overrideFields: WikiImportedField[],
     hasMissingFetchedData: boolean,
+    fetchedLoot: string[],
   ) => {
     const current = character ?? createEmptyCharacter();
     // Some actions are missing: they only fill the character's if it has none
@@ -116,6 +119,7 @@ const EditCharacterForm = ({
     setImportedFields(updatedFields);
     setHighlightedFields(updatedFields);
     setHasMissingData(hasMissingFetchedData);
+    setLoot(fetchedLoot);
   };
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -202,6 +206,7 @@ const EditCharacterForm = ({
     setCharacter(null);
     setImportedFields(null);
     setHighlightedFields([]);
+    setLoot([]);
     setFormKey((key) => key + 1);
   };
 
@@ -345,6 +350,8 @@ const EditCharacterForm = ({
             inputLabel={translate("form.usableObjectName", "combatTracker")}
             items={character?.usableObjects ?? []}
             onChange={(usableObjects) => updateCharacter({ usableObjects })}
+            suggestionsTitle={translate("form.wikiLoot", "combatTracker")}
+            suggestions={loot}
           />
           <ConditionsFieldset
             conditions={character?.conditions ?? []}

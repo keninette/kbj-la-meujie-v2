@@ -226,7 +226,10 @@ describe("EditCharacterForm import from wiki", () => {
   });
 
   beforeEach(() => {
-    mockedCreateFromWiki.mockResolvedValue({ character: kaghaFromWiki });
+    mockedCreateFromWiki.mockResolvedValue({
+      character: kaghaFromWiki,
+      loot: [],
+    });
   });
 
   afterEach(() => {
@@ -311,6 +314,7 @@ describe("EditCharacterForm import from wiki", () => {
           },
         ],
       },
+      loot: [],
     });
     const onSubmit = jest.fn();
     render(
@@ -440,6 +444,7 @@ describe("EditCharacterForm import from wiki", () => {
   it("lists and highlights the replaced fields, until they are edited", async () => {
     mockedCreateFromWiki.mockResolvedValueOnce({
       character: { ...kaghaFromWiki, movement: 9, abilities: { dex: 16 } },
+      loot: [],
     });
     render(
       <EditCharacterForm
@@ -497,6 +502,7 @@ describe("EditCharacterForm import from wiki", () => {
     mockedCreateFromWiki.mockResolvedValue({
       character: kaghaFromWiki,
       hasMissingData: true,
+      loot: [],
     });
     render(<EditCharacterForm initialCharacter={null} />);
 
@@ -515,6 +521,7 @@ describe("EditCharacterForm import from wiki", () => {
     mockedCreateFromWiki.mockResolvedValue({
       character: { ...kaghaFromWiki, actions: [{ name: "Dash", costs: [] }] },
       hasMissingData: true,
+      loot: [],
     });
     const onSubmit = jest.fn();
     render(
@@ -528,6 +535,49 @@ describe("EditCharacterForm import from wiki", () => {
     fireEvent.submit(screen.getByTestId("edit-character-form"));
 
     expect(onSubmit.mock.calls[0][0].actions).toEqual(ownActions);
+  });
+
+  const lootGroup = () =>
+    screen.queryByRole("group", { name: "form.wikiLoot" });
+
+  it("offers the loot to tick as consumables, and saves the ticked ones", async () => {
+    mockedCreateFromWiki.mockResolvedValue({
+      character: kaghaFromWiki,
+      loot: ["Dagger", "Scroll of Grease"],
+    });
+    const onSubmit = jest.fn();
+    render(
+      <EditCharacterForm
+        initialCharacter={buildCharacter({ usableObjects: ["Potion"] })}
+        onSubmit={onSubmit}
+      />,
+    );
+    expect(lootGroup()).not.toBeInTheDocument();
+
+    await runImport(false);
+    const dagger = screen.getByTestId("usableObjectName-suggestion-0");
+    fireEvent.click(dagger);
+    fireEvent.click(screen.getByTestId("usableObjectName-suggestion-1"));
+    expect(screen.getByTestId("usableObjectName-item-2")).toHaveTextContent(
+      "Scroll of Grease",
+    );
+    // Unticked: removed from the consumables
+    fireEvent.click(dagger);
+    expect(dagger).not.toBeChecked();
+    fireEvent.submit(screen.getByTestId("edit-character-form"));
+
+    expect(onSubmit.mock.calls[0][0].usableObjects).toEqual([
+      "Potion",
+      "Scroll of Grease",
+    ]);
+  });
+
+  it("offers no loot when the page has none", async () => {
+    render(<EditCharacterForm initialCharacter={null} />);
+
+    await runImport(false);
+
+    expect(lootGroup()).not.toBeInTheDocument();
   });
 });
 
