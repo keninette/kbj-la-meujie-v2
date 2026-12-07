@@ -124,17 +124,13 @@ const CharacterListItem = ({
     </span>
   );
 
-  const stateClasses = [
-    character.isDead && styles["characters-list__item--dead"],
-  ];
-
   if (isIdle) {
     return (
       <li
         className={cx(
           styles["characters-list__item"],
           styles["characters-list__item--idle"],
-          ...stateClasses,
+          character.isDead && styles["characters-list__item--dead"],
         )}
         data-testid={`character-item-${character.id}`}
       >
@@ -150,7 +146,7 @@ const CharacterListItem = ({
       className={cx(
         styles["characters-list__card"],
         isSelected && styles["characters-list__card--current"],
-        ...stateClasses,
+        character.isDead && styles["characters-list__card--dead"],
       )}
       aria-current={isSelected ? "true" : undefined}
       data-testid={`character-item-${character.id}`}

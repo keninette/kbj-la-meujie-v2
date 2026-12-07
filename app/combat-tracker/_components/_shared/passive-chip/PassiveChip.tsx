@@ -23,6 +23,13 @@ type PassiveChipProps = {
 const PassiveChip = ({ passive, onRemove, size }: PassiveChipProps) => {
   const { iconUrl, wikiLink } = passive;
   const french = getPassiveText(passive, "fr");
+  // Not when it would only repeat the name, e.g. a passive typed by hand
+  const hasTooltip = Boolean(
+    isDisplayableImageUrl(iconUrl) ||
+    passive.name !== french.name ||
+    french.description ||
+    wikiLink,
+  );
 
   return (
     <DetailedChip
@@ -41,16 +48,18 @@ const PassiveChip = ({ passive, onRemove, size }: PassiveChipProps) => {
       }
       title={french.name}
       tooltip={
-        <TranslatedTooltip
-          name={french.name}
-          originalName={passive.name}
-          iconUrl={iconUrl}
-          descriptions={{
-            fr: french.description,
-            en: getPassiveText(passive, "en").description,
-          }}
-          wikiLink={wikiLink}
-        />
+        hasTooltip && (
+          <TranslatedTooltip
+            name={french.name}
+            originalName={passive.name}
+            iconUrl={iconUrl}
+            descriptions={{
+              fr: french.description,
+              en: getPassiveText(passive, "en").description,
+            }}
+            wikiLink={wikiLink}
+          />
+        )
       }
       deleteAction={
         onRemove && {

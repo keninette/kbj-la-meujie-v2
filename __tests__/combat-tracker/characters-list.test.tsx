@@ -392,6 +392,61 @@ describe("CharacterList summary", () => {
     );
   });
 
+  it("greys out a reaction whose resource has no use left, and shows its cost in its tooltip", async () => {
+    saveCombat(
+      buildCombat([
+        buildCharacter({
+          id: "aragorn",
+          actions: [{ name: "Deflect Missiles", costs: ["reaction", "ki"] }],
+          actionResourcesLeft: { ki: 0 },
+        }),
+      ]),
+    );
+    render(<CombatTracker />);
+    fireEvent.click(await screen.findByTestId("summary-toggle-aragorn"));
+
+    const reaction = within(
+      screen.getByTestId("summary-reactions"),
+    ).getByTestId("action-chip");
+    expect(reaction).toHaveClass("detailed-chip--disabled");
+    expect(
+      within(reaction).queryByTestId(/^action-cost-/),
+    ).not.toBeInTheDocument();
+
+    fireEvent.mouseOver(reaction);
+
+    await waitFor(() => {
+      const tooltip = screen
+        .getAllByRole("tooltip")
+        .find((tooltip) => tooltip.textContent?.includes("Deflect Missiles"));
+      expect(within(tooltip!).getByTestId(/^action-cost-/)).toBeInTheDocument();
+    });
+  });
+
+  it("shows no tooltip on a passive typed by hand, which would only repeat its name", async () => {
+    saveCombat(
+      buildCombat([
+        buildCharacter({ id: "aragorn", passives: [{ name: "Robuste" }] }),
+      ]),
+    );
+    render(<CombatTracker />);
+    fireEvent.click(await screen.findByTestId("summary-toggle-aragorn"));
+
+    fireEvent.mouseOver(
+      within(screen.getByTestId("summary-passives")).getByTestId(
+        "passive-chip",
+      ),
+    );
+
+    await waitFor(() =>
+      expect(
+        screen
+          .queryAllByRole("tooltip")
+          .some((tooltip) => tooltip.textContent?.includes("Robuste")),
+      ).toBe(false),
+    );
+  });
+
   it("shows only the armor class when the character has nothing else", async () => {
     await renderPageWithCharacters();
     fireEvent.click(toggle("aragorn"));

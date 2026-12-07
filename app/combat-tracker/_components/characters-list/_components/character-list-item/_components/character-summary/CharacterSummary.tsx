@@ -5,6 +5,7 @@ import { ABILITIES } from "@/app/_lib/enums/ability.enum";
 import { FaIconStyleEnum } from "@/app/_lib/enums/fa-icon.style.enum";
 import { CombatCharacter } from "@/app/_lib/types/combat-character.type";
 import { formatModifier } from "@/app/combat-tracker/_lib/ability.helper";
+import { hasEnoughResources } from "@/app/combat-tracker/_lib/action-resource.helper";
 import {
   ActionCostKind,
   getActionGroup,
@@ -47,6 +48,9 @@ const CharacterSummary = ({
             <ActionChip
               action={action}
               group={ActionCostKind.REACTION}
+              isDisabled={
+                !hasEnoughResources(action, character.actionResourcesLeft)
+              }
               size="small"
             />
           ),

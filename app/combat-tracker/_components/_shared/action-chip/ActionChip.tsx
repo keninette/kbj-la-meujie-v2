@@ -73,6 +73,25 @@ const ActionChip = ({
         {detail}
       </Fragment>
     ));
+  const costIcons = costs.map((cost, index) => (
+    <ActionCostIcon key={`${cost.kind}-${index}`} cost={cost} />
+  ));
+  const originalName = [action.name, action.item].filter(Boolean).join(" · ");
+  // What the small chip doesn't show: its costs and its subtitle
+  const tooltipDetails = size === "small" &&
+    (costIcons.length > 0 || subtitle) && (
+      <>
+        {costIcons} {subtitle}
+      </>
+    );
+  // Not when it would only repeat the name, e.g. an action typed by hand
+  const hasTooltip = Boolean(
+    isDisplayableImageUrl(action.iconUrl) ||
+    originalName !== title ||
+    tooltipDetails ||
+    french.description ||
+    action.wikiLink,
+  );
 
   return (
     <DetailedChip
@@ -87,22 +106,22 @@ const ActionChip = ({
         ) : undefined
       }
       title={title}
-      titleAdornment={costs.map((cost, index) => (
-        <ActionCostIcon key={`${cost.kind}-${index}`} cost={cost} />
-      ))}
+      titleAdornment={costIcons}
       subtitle={subtitle}
       tooltip={
-        <TranslatedTooltip
-          name={title}
-          originalName={[action.name, action.item].filter(Boolean).join(" · ")}
-          iconUrl={action.iconUrl}
-          details={size === "small" ? subtitle : undefined}
-          descriptions={{
-            fr: french.description,
-            en: getWikiText(action, "en").description,
-          }}
-          wikiLink={action.wikiLink}
-        />
+        hasTooltip && (
+          <TranslatedTooltip
+            name={title}
+            originalName={originalName}
+            iconUrl={action.iconUrl}
+            details={tooltipDetails || undefined}
+            descriptions={{
+              fr: french.description,
+              en: getWikiText(action, "en").description,
+            }}
+            wikiLink={action.wikiLink}
+          />
+        )
       }
       deleteAction={
         onRemove && {

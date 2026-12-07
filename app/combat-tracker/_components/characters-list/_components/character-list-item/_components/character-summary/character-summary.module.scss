@@ -73,12 +73,6 @@
   }
 
   &__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-padding--button);
-    margin: 0;
-    padding: 0;
-
-    list-style: none;
+    @include mixins.chip-list;
   }
 }

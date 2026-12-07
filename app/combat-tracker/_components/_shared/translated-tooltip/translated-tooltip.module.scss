@@ -1,3 +1,5 @@
+@use "app/mixins";
+
 .translated-tooltip {
   display: block;
 
@@ -8,14 +10,8 @@
     margin-bottom: var(--spacing-padding--button);
   }
 
-  /* Dark like in the game, behind the icons with a transparent background */
   &__icon {
-    display: flex;
-    flex-shrink: 0;
-    overflow: hidden;
-
-    background-color: var(--color-surface--icon);
-    border-radius: var(--radius--spell-level);
+    @include mixins.game-icon;
   }
 
   &__names {

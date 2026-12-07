@@ -33,12 +33,7 @@
   }
 
   &__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-padding--button);
-    list-style: none;
-    margin: 0;
-    padding: 0;
+    @include mixins.chip-list;
 
     &:empty {
       display: none;

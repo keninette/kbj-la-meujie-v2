@@ -1,3 +1,5 @@
+@use "app/mixins";
+
 .detailed-chip {
   display: inline-flex;
   align-items: center;
@@ -42,17 +44,12 @@
   }
 
   &__icon {
-    display: flex;
+    @include mixins.game-icon;
+
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
     width: 32px;
     height: 32px;
-    overflow: hidden;
-
-    /* Dark like in the game, behind the icons with a transparent background */
-    background-color: var(--color-surface--icon);
-    border-radius: var(--radius--spell-level);
   }
 
   &__text {

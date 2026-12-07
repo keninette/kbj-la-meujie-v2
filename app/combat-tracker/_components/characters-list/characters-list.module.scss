@@ -42,7 +42,6 @@
 
   &__card,
   &__item {
-    box-sizing: border-box;
     border-radius: var(--radius--panel);
   }
 
@@ -129,10 +128,11 @@
       border-color: var(--color-border--light);
       opacity: var(--opacity--disabled);
     }
+  }
 
-    &--dead {
-      opacity: var(--opacity--disabled);
-      font-style: italic;
-    }
+  &__card--dead,
+  &__item--dead {
+    opacity: var(--opacity--disabled);
+    font-style: italic;
   }
 }
