@@ -2,8 +2,8 @@ import { DamageTypeEnum } from "@/app/_lib/enums/damage-type.enum";
 import { AbilityEnum } from "@/app/_lib/enums/ability.enum";
 import {
   ActionCostKind,
-  describeActionDetails,
   describeDamage,
+  describeRecharge,
   getActionGroup,
   getActionResource,
   parseActionCost,
@@ -125,17 +125,20 @@ describe("describeDamage", () => {
   });
 });
 
-describe("describeActionDetails", () => {
-  const moonbeam = {
-    name: "Moonbeam",
-    item: "Staff",
-    costs: ["action", "2"],
-    damages: [{ dice: "2d10", type: DamageTypeEnum.RADIANT }],
-    save: "CON",
-    isConcentration: true,
-  };
+describe("describeRecharge", () => {
+  it.each([
+    ["Short Rest", "actions.recharge.shortRest"],
+    ["Long rest", "actions.recharge.longRest"],
+    ["Per turn", "actions.recharge.turn"],
+    ["turn", "actions.recharge.turn"],
+    ["Per battle", "actions.recharge.combat"],
+    ["Per Combat", "actions.recharge.combat"],
+    ["Once per combat", "actions.recharge.combat"],
+  ])("translates %s, whatever its case", (recharge, key) => {
+    expect(describeRecharge(recharge)).toBe(key);
+  });
 
-  it("describes the action without its costs, item, damages nor save", () => {
-    expect(describeActionDetails(moonbeam)).toBe("actions.concentration");
+  it("keeps a recharge it doesn't know as written on the wiki", () => {
+    expect(describeRecharge("Per day")).toBe("Per day");
   });
 });

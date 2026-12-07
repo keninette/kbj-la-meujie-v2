@@ -6,10 +6,10 @@ import { translate } from "@/app/_dictionaries/dictionnary";
 import { isDisplayableImageUrl } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki.images";
 import {
   ActionGroup,
-  describeActionDetails,
   parseActionCost,
 } from "@/app/combat-tracker/_lib/combat-action.helper";
 import DamageText from "./_components/damage-text/DamageText";
+import RechargeText from "./_components/recharge-text/RechargeText";
 import { splitResourceVariant } from "@/app/combat-tracker/_lib/action-resource.helper";
 import {
   getWikiText,
@@ -58,14 +58,19 @@ const ActionChip = ({
     : splitResourceVariant(action);
   const title = resourceVariant?.resourceName ?? french.name;
   const variant = resourceVariant?.variant;
-  // "Bear · 2d6+FOR [icon] Tranchant · 1d4 [icon] Feu · 🛡 CON · concentration"
+  // "Bear · 2d6+FOR [icon] Tranchant · 1d4 [icon] Feu · 🛡 CON · concentration
+  // · ⟳ CR"
   const details = [
     variant,
     ...(action.damages ?? []).map((damage, index) => (
       <DamageText key={`damage-${index}`} damage={damage} />
     )),
     action.save && <SaveText key="save" save={action.save} />,
-    describeActionDetails(action),
+    action.isConcentration &&
+      translate("actions.concentration", "combatTracker"),
+    action.recharge && (
+      <RechargeText key="recharge" recharge={action.recharge} />
+    ),
   ].filter(Boolean);
   const subtitle =
     details.length > 0 &&

@@ -63,19 +63,25 @@ export const describeDamage = (damage: CombatActionDamage): string => {
   return `${dice}${versatile}${abilities}`;
 };
 
+/** The wiki's recharges, without case, and their key under actions.recharge */
+const RECHARGE_KEYS: Record<string, string> = {
+  "short rest": "shortRest",
+  "long rest": "longRest",
+  "per turn": "turn",
+  turn: "turn",
+  "per battle": "combat",
+  "per combat": "combat",
+  "once per combat": "combat",
+};
+
 /**
- * What the action does besides its damages (DamageText shows them), save
- * (SaveText), costs and item (in its tooltip): "concentration · Short rest"
+ * When the action recharges, in short: "CR", "LR", "Tour", "Combat". One we
+ * don't know stays as written on the wiki.
  */
-export const describeActionDetails = (action: CombatAction): string =>
-  [
-    action.isConcentration
-      ? translate("actions.concentration", "combatTracker")
-      : undefined,
-    action.recharge,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+export const describeRecharge = (recharge: string): string => {
+  const key = RECHARGE_KEYS[recharge.trim().toLowerCase()];
+  return key ? translate(`actions.recharge.${key}`, "combatTracker") : recharge;
+};
 
 /** Groups of the actions section, named after the cost they share */
 export type ActionGroup =
