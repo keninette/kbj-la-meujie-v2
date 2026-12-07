@@ -78,6 +78,26 @@ describe("loadCombat", () => {
     ]);
   });
 
+  it("gives an action of our list saved before its range, duration and conditions existed its missing fields, keeping its own", () => {
+    // As saved before these fields: its own costs, no duration
+    const oldCopy = {
+      name: "Piercing Shot",
+      costs: ["bonus"],
+      damages: [{ dice: "1d8+DEX" }],
+      wikiLink: "https://bg3.wiki/wiki/Piercing_Shot",
+    };
+    saveCombat(buildCombat([buildCharacter({ actions: [oldCopy] })]));
+
+    expect(loadCombat()?.characters[0].actions).toEqual([
+      {
+        ...oldCopy,
+        range: "weapon",
+        duration: "2",
+        conditions: ["Gaping Wounds (condition)"],
+      },
+    ]);
+  });
+
   it("round-trips the actions", () => {
     const combat = buildCombat([
       buildCharacter({

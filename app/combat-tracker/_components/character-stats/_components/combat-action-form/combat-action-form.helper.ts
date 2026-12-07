@@ -9,11 +9,15 @@ import {
 import {
   conditionFromDraft,
   describeConditionSave,
+  EMPTY_CONDITION_DRAFT,
+  findBg3ConditionByPage,
   getConditionName,
+  removeConditionSuffix,
   type ConditionDraft,
 } from "@/app/combat-tracker/_lib/combat-condition.helper";
 import {
   ActionCostKind,
+  getDurationTurns,
   parseActionCost,
 } from "@/app/combat-tracker/_lib/combat-action.helper";
 import {
@@ -196,6 +200,30 @@ export const spellUsedFromAction = (
     spellUsedName: getWikiText(action, "fr").name,
     spellUsedLevel: resource ?? null,
     spellUsedAmount: resource ? amount : 1,
+  };
+};
+
+/**
+ * The conditions fieldset filled from an action played: the first condition
+ * it applies that is one of ours, else the first one by its name, for the
+ * action's duration (in turns) and with its saving throw. The DC is the
+ * caster's, unknown: left to fill. Nothing for an action applying none.
+ */
+export const inflictedConditionFromAction = (
+  action: CombatAction,
+): ConditionDraft | null => {
+  const pages = action.conditions ?? [];
+  if (pages.length === 0) {
+    return null;
+  }
+  const bg3Condition = pages.map(findBg3ConditionByPage).find(Boolean);
+
+  return {
+    ...EMPTY_CONDITION_DRAFT,
+    bg3ConditionId: bg3Condition?.id ?? null,
+    name: bg3Condition ? "" : removeConditionSuffix(pages[0]),
+    duration: (action.duration && getDurationTurns(action.duration)) ?? "",
+    saveThrowStat: action.save ?? "",
   };
 };
 

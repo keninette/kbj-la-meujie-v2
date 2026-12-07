@@ -16,6 +16,7 @@ import { CombatPassive } from "../../_lib/types/combat-passive.type";
 import { CombatStatusEnum } from "../../_lib/enums/combat-status.enum";
 import type { Feature, FeatureKind } from "./feature.type";
 import { findBg3Passive } from "./bg3-wiki/bg3-passives";
+import { BG3_ACTIONS } from "./bg3-wiki/bg3-actions";
 
 const STORAGE_KEY = "scratchie-combat-tracker";
 
@@ -194,6 +195,35 @@ const normalizeStoredPassive = (passive: unknown): unknown => {
   };
 };
 
+/** The fields our actions got after characters were saved with them */
+const BG3_ACTION_NEW_FIELDS = [
+  "range",
+  "area",
+  "areaMeters",
+  "duration",
+  "push",
+  "conditions",
+  "higherLevels",
+] as const;
+
+/**
+ * An action of our list (same wiki link) saved before it had these fields:
+ * it gets them from the list. Its own fields win, e.g. its costs or its
+ * weapon's damage.
+ */
+const normalizeStoredAction = (action: unknown): unknown => {
+  const bg3Action =
+    isRecord(action) &&
+    BG3_ACTIONS.find(({ wikiLink }) => wikiLink === action.wikiLink);
+  if (!bg3Action) {
+    return action;
+  }
+  const newFields = BG3_ACTION_NEW_FIELDS.filter(
+    (field) => bg3Action[field] !== undefined,
+  ).map((field) => [field, bg3Action[field]]);
+  return { ...Object.fromEntries(newFields), ...action };
+};
+
 const normalizeStoredCombat = (value: unknown): unknown => {
   if (!isRecord(value)) {
     return value;
@@ -212,6 +242,9 @@ const normalizeStoredCombat = (value: unknown): unknown => {
             }),
             ...(Array.isArray(character.passives) && {
               passives: character.passives.map(normalizeStoredPassive),
+            }),
+            ...(Array.isArray(character.actions) && {
+              actions: character.actions.map(normalizeStoredAction),
             }),
           }
         : character,

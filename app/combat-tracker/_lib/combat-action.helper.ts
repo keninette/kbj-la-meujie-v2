@@ -140,9 +140,13 @@ const DURATION_KEYS: Record<string, string> = {
   "until end of combat": "combat",
 };
 
+/** "10" or "10 turns" -> "10"; nothing for "until long rest" */
+export const getDurationTurns = (duration: string): string | undefined =>
+  duration.trim().match(/^(\d+)( turns?)?$/i)?.[1];
+
 /** "10" or "10 turns" -> "10 tours", "until long rest" -> "Jusqu'au repos long" */
 export const describeDuration = (duration: string): string => {
-  const turns = duration.trim().match(/^(\d+)( turns?)?$/i)?.[1];
+  const turns = getDurationTurns(duration);
   return turns
     ? translate("actions.duration.turns", "combatTracker", { count: turns })
     : translateWikiValue(duration, DURATION_KEYS, "actions.duration");
