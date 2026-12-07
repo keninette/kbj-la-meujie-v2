@@ -220,6 +220,72 @@ describe("createCharacterFromWiki actions", () => {
     ]);
     expect(hasMissingData).toBe(true);
   });
+
+  describe("what upcasting adds", () => {
+    const wikitext = "{{Infobox creature\n}}\n{{Feature box|Homebrew Bolt}}";
+    const rows = [
+      { page: "Homebrew Bolt", cost: "action", "spell level": "1" },
+    ];
+    // The spell's page, read for its text: answered by `answerSpellPage`
+    const answerWikiWithSpellPage = (answerSpellPage: () => Response) => {
+      const fetchSpy = answerWiki(wikitext, rows);
+      const answerPage = fetchSpy.getMockImplementation()!;
+      fetchSpy.mockImplementation(async (input, init) =>
+        new URL(String(input)).searchParams.get("prop") === "revisions"
+          ? answerSpellPage()
+          : answerPage(input, init),
+      );
+    };
+
+    it("reads it on the spell's page", async () => {
+      answerWikiWithSpellPage(
+        () =>
+          new Response(
+            JSON.stringify({
+              query: {
+                pages: [
+                  {
+                    title: "Homebrew Bolt",
+                    revisions: [
+                      {
+                        slots: {
+                          main: {
+                            content:
+                              "{{Feature page\n| higher levels = More damage.\n}}",
+                          },
+                        },
+                      },
+                    ],
+                  },
+                ],
+              },
+            }),
+          ),
+      );
+
+      const { character, hasMissingData } =
+        await createCharacterFromWiki(KAGHA_URL);
+
+      expect(character?.actions).toEqual([
+        expect.objectContaining({ higherLevels: "More damage." }),
+      ]);
+      expect(hasMissingData).toBeUndefined();
+    });
+
+    it("keeps the spell without it when its page is refused, and tells it", async () => {
+      jest.spyOn(console, "error").mockImplementation(() => {});
+      answerWikiWithSpellPage(
+        () => new Response("Too Many Requests", { status: 429 }),
+      );
+
+      const { character, hasMissingData } =
+        await createCharacterFromWiki(KAGHA_URL);
+
+      expect(character?.actions).toHaveLength(1);
+      expect(character?.actions?.[0].higherLevels).toBeUndefined();
+      expect(hasMissingData).toBe(true);
+    });
+  });
 });
 
 describe("createPassiveFromWiki", () => {

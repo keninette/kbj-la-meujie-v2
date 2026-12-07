@@ -1,7 +1,30 @@
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { CombatCondition } from "@/app/_lib/types/combat-condition.type";
-import { Bg3ConditionId, findBg3Condition } from "./bg3-wiki/bg3-conditions";
+import {
+  BG3_CONDITIONS,
+  Bg3ConditionId,
+  findBg3Condition,
+} from "./bg3-wiki/bg3-conditions";
+import { extractPageTitleFromUrl } from "./bg3-wiki/bg3-wiki.parser";
 import { getConditionText } from "./condition-text.helper";
+
+/** "Prone (condition)" -> "Prone": the name of a condition's wiki page */
+export const removeConditionSuffix = (page: string): string =>
+  page.replace(/\s*\(condition\)\s*$/i, "").trim();
+
+const toConditionName = (page: string): string =>
+  removeConditionSuffix(page.replaceAll("_", " ")).toLowerCase();
+
+/**
+ * Our condition of a wiki page, without case and with or without its
+ * "(condition)": "Poisoned (condition)" is our "Poisoned"
+ */
+export const findBg3ConditionByPage = (page: string) =>
+  BG3_CONDITIONS.find(
+    (condition) =>
+      toConditionName(extractPageTitleFromUrl(condition.wikiLink)) ===
+      toConditionName(page),
+  );
 
 /** The name of a condition: in french for a Baldur's Gate 3 one */
 export const getConditionName = (condition: CombatCondition): string => {

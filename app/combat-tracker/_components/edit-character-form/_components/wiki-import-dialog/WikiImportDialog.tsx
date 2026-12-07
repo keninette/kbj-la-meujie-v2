@@ -12,8 +12,6 @@ import styles from "./wiki-import-dialog.module.scss";
 
 type WikiImportDialogProps = {
   onClose: () => void;
-  /** Pre-fills the URL field */
-  initialUrl?: string;
   /** An example of URL */
   placeholder: string;
   /**
@@ -32,12 +30,11 @@ type WikiImportDialogProps = {
  */
 const WikiImportDialog = ({
   onClose,
-  initialUrl = "",
   placeholder,
   importFromUrl,
   children,
 }: WikiImportDialogProps) => {
-  const [url, setUrl] = useState<string>(initialUrl);
+  const [url, setUrl] = useState<string>("");
   const [error, setError] = useState<Bg3WikiErrorEnum | null>(null);
   const [isLoading, startTransition] = useTransition();
 

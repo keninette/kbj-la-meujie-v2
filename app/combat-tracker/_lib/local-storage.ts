@@ -16,6 +16,7 @@ import { CombatPassive } from "../../_lib/types/combat-passive.type";
 import { CombatStatusEnum } from "../../_lib/enums/combat-status.enum";
 import type { Feature, FeatureKind } from "./feature.type";
 import { findBg3Passive } from "./bg3-wiki/bg3-passives";
+import { BG3_ACTIONS } from "./bg3-wiki/bg3-actions";
 
 const STORAGE_KEY = "scratchie-combat-tracker";
 
@@ -61,7 +62,8 @@ const isCombatActionDamage = (value: unknown): value is CombatActionDamage =>
     (Array.isArray(value.abilities) &&
       value.abilities.every((ability) => ABILITIES.includes(ability)))) &&
   (value.type === undefined ||
-    DAMAGE_TYPES.includes(value.type as DamageTypeEnum));
+    DAMAGE_TYPES.includes(value.type as DamageTypeEnum)) &&
+  isOptional(value.info, "string");
 
 export const isCombatAction = (value: unknown): value is CombatAction =>
   isRecord(value) &&
@@ -76,6 +78,15 @@ export const isCombatAction = (value: unknown): value is CombatAction =>
   isOptional(value.save, "string") &&
   isOptional(value.isConcentration, "boolean") &&
   isOptional(value.recharge, "string") &&
+  isOptional(value.range, "string") &&
+  isOptional(value.area, "string") &&
+  isOptional(value.areaMeters, "number") &&
+  isOptional(value.duration, "string") &&
+  isOptional(value.push, "string") &&
+  (value.conditions === undefined ||
+    (Array.isArray(value.conditions) &&
+      value.conditions.every((condition) => typeof condition === "string"))) &&
+  isOptional(value.higherLevels, "string") &&
   isOptional(value.item, "string") &&
   isOptional(value.description, "string") &&
   isOptional(value.iconUrl, "string") &&
@@ -184,6 +195,50 @@ const normalizeStoredPassive = (passive: unknown): unknown => {
   };
 };
 
+/** The fields our actions got after characters were saved with them */
+const BG3_ACTION_NEW_FIELDS = [
+  "range",
+  "area",
+  "areaMeters",
+  "duration",
+  "push",
+  "conditions",
+  "higherLevels",
+] as const;
+
+/**
+ * An action of our list (same wiki link) saved before it had these fields,
+ * or its damages their note ("Per turn"): it gets them from the list. Its own
+ * fields win, e.g. its costs or its weapon's damage.
+ */
+const normalizeStoredAction = (action: unknown): unknown => {
+  const bg3Action =
+    isRecord(action) &&
+    BG3_ACTIONS.find(({ wikiLink }) => wikiLink === action.wikiLink);
+  if (!bg3Action) {
+    return action;
+  }
+  const newFields = BG3_ACTION_NEW_FIELDS.filter(
+    (field) => bg3Action[field] !== undefined,
+  ).map((field) => [field, bg3Action[field]]);
+  // The note of the list's damage at the same place, when it's the same dice
+  const damages =
+    Array.isArray(action.damages) &&
+    action.damages.map((damage, index) => {
+      const bg3Damage = bg3Action.damages?.[index];
+      return isRecord(damage) &&
+        bg3Damage?.info &&
+        damage.dice === bg3Damage.dice
+        ? { info: bg3Damage.info, ...damage }
+        : damage;
+    });
+  return {
+    ...Object.fromEntries(newFields),
+    ...action,
+    ...(damages && { damages }),
+  };
+};
+
 const normalizeStoredCombat = (value: unknown): unknown => {
   if (!isRecord(value)) {
     return value;
@@ -202,6 +257,9 @@ const normalizeStoredCombat = (value: unknown): unknown => {
             }),
             ...(Array.isArray(character.passives) && {
               passives: character.passives.map(normalizeStoredPassive),
+            }),
+            ...(Array.isArray(character.actions) && {
+              actions: character.actions.map(normalizeStoredAction),
             }),
           }
         : character,

@@ -17,9 +17,12 @@ type TranslatedTooltipProps = {
    * and its item */
   originalName?: string;
   iconUrl?: string;
-  /** What a small chip doesn't show, e.g. the duration of a condition */
+  /** Its details, e.g. the costs and damages of an action, the duration of a
+   * condition */
   details?: ReactNode;
   descriptions?: Record<TextLanguage, string>;
+  /** What casting a spell with a higher slot adds, under the description */
+  higherLevels?: Record<TextLanguage, string>;
   wikiLink?: string;
 };
 
@@ -35,10 +38,13 @@ const TranslatedTooltip = ({
   iconUrl,
   details,
   descriptions,
+  higherLevels,
   wikiLink,
 }: TranslatedTooltipProps) => {
   const [language, setLanguage] = useState<TextLanguage>("fr");
-  const isTranslated = !!descriptions && descriptions.fr !== descriptions.en;
+  const isTranslated =
+    (!!descriptions && descriptions.fr !== descriptions.en) ||
+    (!!higherLevels && higherLevels.fr !== higherLevels.en);
 
   return (
     <span className={styles["translated-tooltip"]}>
@@ -88,6 +94,15 @@ const TranslatedTooltip = ({
         <span className={styles["translated-tooltip__details"]}>{details}</span>
       )}
       {descriptions?.[language]}
+      {higherLevels?.[language] && (
+        <span
+          className={styles["translated-tooltip__higher-levels"]}
+          data-testid="tooltip-higher-levels"
+        >
+          <strong>{translate("stats.higherLevels", "combatTracker")}</strong>{" "}
+          {higherLevels[language]}
+        </span>
+      )}
       {wikiLink && (
         <LinkWithIcon
           href={wikiLink as Route}

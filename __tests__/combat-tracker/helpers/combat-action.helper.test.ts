@@ -2,8 +2,13 @@ import { DamageTypeEnum } from "@/app/_lib/enums/damage-type.enum";
 import { AbilityEnum } from "@/app/_lib/enums/ability.enum";
 import {
   ActionCostKind,
-  describeActionDetails,
+  describeArea,
   describeDamage,
+  describeDamageInfo,
+  describeDuration,
+  describePush,
+  describeRange,
+  describeRecharge,
   getActionGroup,
   getActionResource,
   parseActionCost,
@@ -12,8 +17,10 @@ import {
 } from "@/app/combat-tracker/_lib/combat-action.helper";
 
 // dictionnary.ts uses top-level await, unsupported by Jest's CJS environment.
+// The placeholder values follow the key: "actions.meters(18)"
 jest.mock("../../../app/_dictionaries/dictionnary", () => ({
-  translate: (key: string) => key,
+  translate: (key: string, _namespace: string, values?: object) =>
+    values ? `${key}(${Object.values(values).join(",")})` : key,
 }));
 
 describe("getActionGroup", () => {
@@ -125,17 +132,79 @@ describe("describeDamage", () => {
   });
 });
 
-describe("describeActionDetails", () => {
-  const moonbeam = {
-    name: "Moonbeam",
-    item: "Staff",
-    costs: ["action", "2"],
-    damages: [{ dice: "2d10", type: DamageTypeEnum.RADIANT }],
-    save: "CON",
-    isConcentration: true,
-  };
+describe("describeRecharge", () => {
+  it.each([
+    ["Short Rest", "actions.recharge.shortRest"],
+    ["Long rest", "actions.recharge.longRest"],
+    ["Per turn", "actions.recharge.turn"],
+    ["turn", "actions.recharge.turn"],
+    ["Per battle", "actions.recharge.combat"],
+    ["Per Combat", "actions.recharge.combat"],
+    ["Once per combat", "actions.recharge.combat"],
+  ])("translates %s, whatever its case", (recharge, key) => {
+    expect(describeRecharge(recharge)).toBe(key);
+  });
 
-  it("describes the action without its costs, item nor damages", () => {
-    expect(describeActionDetails(moonbeam)).toBe("CON · actions.concentration");
+  it("keeps a recharge it doesn't know as written on the wiki", () => {
+    expect(describeRecharge("Per day")).toBe("Per day");
+  });
+});
+
+describe("describeRange", () => {
+  it.each([
+    ["18", "actions.meters(18)"],
+    ["1.5", "actions.meters(1,5)"],
+    ["melee", "actions.range.melee"],
+    ["Self", "actions.range.self"],
+    ["Touch", "Touch"],
+  ])("describes %s", (range, expected) => {
+    expect(describeRange(range)).toBe(expected);
+  });
+});
+
+describe("describeArea", () => {
+  it.each([
+    ["Radius", 4, "actions.area.radius actions.meters(4)"],
+    ["cone", undefined, "actions.area.cone"],
+    ["Wall", 9, "Wall actions.meters(9)"],
+  ])("describes %s of %p m", (area, meters, expected) => {
+    expect(describeArea(area, meters)).toBe(expected);
+  });
+});
+
+describe("describeDuration", () => {
+  it.each([
+    ["10", "actions.duration.turns(10)"],
+    ["10 turns", "actions.duration.turns(10)"],
+    ["until long rest", "actions.duration.longRest"],
+    ["Long rest", "actions.duration.longRest"],
+    ["until end of combat", "actions.duration.combat"],
+    ["permanent", "actions.duration.permanent"],
+    ["Until dawn", "Until dawn"],
+  ])("describes %s", (duration, expected) => {
+    expect(describeDuration(duration)).toBe(expected);
+  });
+});
+
+describe("describeDamageInfo", () => {
+  it.each([
+    ["Per turn", "actions.damageInfo.perTurn"],
+    ["Non-lethal damage", "actions.damageInfo.nonLethal"],
+    ["Dexterity Saving Throw to halve", "actions.damageInfo.dexHalves"],
+    ["Per missile", "Per missile"],
+  ])("describes %s", (info, expected) => {
+    expect(describeDamageInfo(info)).toBe(expected);
+  });
+});
+
+describe("describePush", () => {
+  it.each([
+    ["2", "actions.push.push(actions.meters(2))"],
+    ["1.5", "actions.push.push(actions.meters(1,5))"],
+    ["-3", "actions.push.pull(actions.meters(3))"],
+    ["shove", "actions.push.shove"],
+    ["far", "far"],
+  ])("describes %s", (push, expected) => {
+    expect(describePush(push)).toBe(expected);
   });
 });

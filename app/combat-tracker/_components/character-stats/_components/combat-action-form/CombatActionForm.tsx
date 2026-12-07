@@ -6,6 +6,7 @@ import type { CombatAction } from "@/app/_lib/types/combat-action.type";
 import {
   applyCombatActionFormValues,
   describeCombatActionFormValues,
+  inflictedConditionFromAction,
   spellUsedFromAction,
   type CombatActionFormValues,
 } from "./combat-action-form.helper";
@@ -27,7 +28,8 @@ type CombatActionFormProps = {
   onCharactersChange: (characters: CombatCharacter[]) => void;
   onHistoryEdited: (historyEntry: string[]) => void;
   currentTurn?: number;
-  /** The action played, clicked in the character's actions: pre-fills its fieldset */
+  /** The action played, clicked in the character's actions: pre-fills its
+   * spell and condition fieldsets */
   playedAction?: CombatAction;
 };
 
@@ -63,7 +65,9 @@ const CombatActionForm = ({
       ...spellUsed,
       spellUsedTargetIds: [],
       inflictedConditionTargetIds: [],
-      inflictedCondition: EMPTY_CONDITION_DRAFT,
+      inflictedCondition:
+        (playedAction && inflictedConditionFromAction(playedAction)) ??
+        EMPTY_CONDITION_DRAFT,
       removedConditionsTargetId: "",
       removedConditionIds: [],
       reviveTargetIds: [],

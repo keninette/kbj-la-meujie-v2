@@ -64,19 +64,132 @@ export const describeDamage = (damage: CombatActionDamage): string => {
 };
 
 /**
- * What the action does besides its damages (DamageText shows them), costs
- * and item (in its tooltip): "CON · concentration · Short rest"
+ * A value of the wiki in french, by its key under `prefix`, looked up
+ * without case. One we don't know stays as written on the wiki.
  */
-export const describeActionDetails = (action: CombatAction): string =>
+const translateWikiValue = (
+  value: string,
+  keys: Record<string, string>,
+  prefix: string,
+): string => {
+  const key = keys[value.trim().toLowerCase()];
+  return key ? translate(`${prefix}.${key}`, "combatTracker") : value;
+};
+
+/** "18", 1.5 -> "18 m", "1,5 m" */
+const formatMeters = (meters: string | number): string =>
+  translate("actions.meters", "combatTracker", {
+    meters: Number(meters).toLocaleString("fr"),
+  });
+
+const isNumber = (value: string): boolean =>
+  value.trim() !== "" && !Number.isNaN(Number(value));
+
+/** The wiki's recharges, without case, and their key under actions.recharge */
+const RECHARGE_KEYS: Record<string, string> = {
+  "short rest": "shortRest",
+  "long rest": "longRest",
+  "per turn": "turn",
+  turn: "turn",
+  "per battle": "combat",
+  "per combat": "combat",
+  "once per combat": "combat",
+};
+
+/** When the action recharges, in short: "CR", "LR", "Tour", "Combat" */
+export const describeRecharge = (recharge: string): string =>
+  translateWikiValue(recharge, RECHARGE_KEYS, "actions.recharge");
+
+const RANGE_KEYS: Record<string, string> = {
+  melee: "melee",
+  ranged: "ranged",
+  self: "self",
+  weapon: "weapon",
+  jump: "jump",
+};
+
+/** "18" -> "18 m", "melee" -> "CAC", "self" -> "Personnel" */
+export const describeRange = (range: string): string =>
+  isNumber(range)
+    ? formatMeters(range)
+    : translateWikiValue(range, RANGE_KEYS, "actions.range");
+
+const AREA_KEYS: Record<string, string> = {
+  radius: "radius",
+  sphere: "sphere",
+  circle: "circle",
+  cone: "cone",
+  line: "line",
+  cube: "cube",
+};
+
+/** "radius", 4 -> "Rayon 4 m" */
+export const describeArea = (area: string, meters?: number): string =>
   [
-    action.save,
-    action.isConcentration
-      ? translate("actions.concentration", "combatTracker")
-      : undefined,
-    action.recharge,
+    translateWikiValue(area, AREA_KEYS, "actions.area"),
+    meters !== undefined && formatMeters(meters),
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(" ");
+
+const DURATION_KEYS: Record<string, string> = {
+  "until long rest": "longRest",
+  "long rest": "longRest",
+  permanent: "permanent",
+  "until combat end": "combat",
+  "until end of combat": "combat",
+};
+
+/** "10" or "10 turns" -> "10"; nothing for "until long rest" */
+export const getDurationTurns = (duration: string): string | undefined =>
+  duration.trim().match(/^(\d+)( turns?)?$/i)?.[1];
+
+/** "10" or "10 turns" -> "10 tours", "until long rest" -> "Jusqu'au repos long" */
+export const describeDuration = (duration: string): string => {
+  const turns = getDurationTurns(duration);
+  return turns
+    ? translate("actions.duration.turns", "combatTracker", { count: turns })
+    : translateWikiValue(duration, DURATION_KEYS, "actions.duration");
+};
+
+/** The notes of our actions' damages, cleaned, under actions.damageInfo */
+const DAMAGE_INFO_KEYS: Record<string, string> = {
+  "per turn": "perTurn",
+  "per weapon attack": "perWeaponAttack",
+  "per attack from caster": "perCasterAttack",
+  "constitution saving throw to halve": "conHalves",
+  "dexterity saving throw to halve": "dexHalves",
+  "dexterity saving throw to negate": "dexNegates",
+  "on a failed save": "failedSave",
+  halved: "halved",
+  "non-lethal": "nonLethal",
+  "non-lethal damage": "nonLethal",
+  delayed: "delayed",
+  "when hit by a melee attack": "whenHitInMelee",
+  "if the target is undead or a fiend": "undeadOrFiend",
+  "if the target creature lands a killing blow": "targetKills",
+  "if manually triggered": "manuallyTriggered",
+  "if triggered on death": "triggeredOnDeath",
+  "against objects with toughness": "againstToughObjects",
+  "64 necrotic against plants": "necroticAgainstPlants",
+};
+
+/** "Per turn" -> "par tour" */
+export const describeDamageInfo = (info: string): string =>
+  translateWikiValue(info, DAMAGE_INFO_KEYS, "actions.damageInfo");
+
+/** "2" -> "Repousse de 2 m", "-3" -> "Attire de 3 m", "shove" -> "Repousse" */
+export const describePush = (push: string): string => {
+  if (!isNumber(push)) {
+    return translateWikiValue(push, { shove: "shove" }, "actions.push");
+  }
+  const meters = Number(push);
+  return translate(
+    meters < 0 ? "actions.push.pull" : "actions.push.push",
+    "combatTracker",
+    { distance: formatMeters(Math.abs(meters)) },
+  );
+};
 
 /** Groups of the actions section, named after the cost they share */
 export type ActionGroup =

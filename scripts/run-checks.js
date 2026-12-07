@@ -1,6 +1,6 @@
 /*
  * Runs the same checks as the CI and reports the ones that fail: `npm run check`.
- * With --on-stop, it's Claude Code's Stop hook (.claude/settings.json): it runs only when
+ * With --on-stop, it's Claude Code's Stop hook (.claude/settings.local.json): it runs only when
  * files changed since the last run, and sends the failures back to Claude.
  */
 import { execSync } from "node:child_process";

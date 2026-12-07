@@ -242,7 +242,9 @@ describe("EditCharacterForm import from wiki", () => {
 
   /** override: true = every field, false = none, or a list of field ids */
   const runImport = async (override: boolean | string[]) => {
-    openImport();
+    fireEvent.change(openImport(), {
+      target: { value: "https://bg3.wiki/wiki/Kagha" },
+    });
     if (override === true) {
       fireEvent.click(screen.getByTestId("wiki-override-all"));
     } else if (Array.isArray(override)) {
@@ -256,33 +258,18 @@ describe("EditCharacterForm import from wiki", () => {
     );
   };
 
-  it("pre-fills the URL from the character's name, editable", () => {
-    render(
-      <EditCharacterForm
-        initialCharacter={buildCharacter({ name: "Kagha" })}
-      />,
-    );
-
-    const urlInput = openImport();
-    expect(urlInput).toHaveValue("https://bg3.wiki/wiki/Kagha");
-
-    fireEvent.change(urlInput, {
-      target: { value: "https://bg3.wiki/wiki/Halsin" },
-    });
-    expect(urlInput).toHaveValue("https://bg3.wiki/wiki/Halsin");
-  });
-
-  it("pre-fills the URL with the wiki link when there is one", () => {
+  it("opens with an empty URL, even for a named character with a wiki link", () => {
     render(
       <EditCharacterForm
         initialCharacter={buildCharacter({
-          name: "Archdruid",
+          name: "Kagha",
           wikiLink: "https://bg3.wiki/wiki/Kagha",
         })}
       />,
     );
 
-    expect(openImport()).toHaveValue("https://bg3.wiki/wiki/Kagha");
+    expect(openImport()).toHaveValue("");
+    expect(screen.getByRole("button", { name: "wiki.import" })).toBeDisabled();
   });
 
   it("only fills empty fields by default, without saving", async () => {
@@ -297,7 +284,7 @@ describe("EditCharacterForm import from wiki", () => {
     await runImport(false);
 
     expect(mockedCreateFromWiki).toHaveBeenCalledWith(
-      "https://bg3.wiki/wiki/My_Kagha",
+      "https://bg3.wiki/wiki/Kagha",
     );
     expect(screen.getByTestId("name")).toHaveValue("My Kagha");
     expect(screen.getByLabelText("form.ac")).toHaveValue(16);
@@ -1243,6 +1230,110 @@ describe("CharacterStats action tooltip and short description", () => {
     );
   });
 
+  it.each([
+    [0, true],
+    [2, false],
+  ])(
+    "shows every detail of a spell of level %i in its tooltip, a cantrip with its 0 square in both: %s",
+    async (spellLevel, hasCantripIcon) => {
+      renderStats(
+        buildCharacter({
+          actions: [
+            {
+              name: "Moonbeam",
+              costs: ["action"],
+              spellLevel,
+              save: "CON",
+              recharge: "Short rest",
+            },
+          ],
+        }),
+      );
+
+      const chip = screen.getByTestId("action-chip");
+      expect(
+        Boolean(within(chip).queryByRole("img", { name: "actions.cantrip" })),
+      ).toBe(hasCantripIcon);
+
+      fireEvent.mouseOver(chip);
+
+      const tooltip = await screen.findByRole("tooltip");
+      expect(
+        Boolean(
+          within(tooltip).queryByRole("img", { name: "actions.cantrip" }),
+        ),
+      ).toBe(hasCantripIcon);
+      expect(tooltip).toHaveTextContent("CON");
+      expect(tooltip).toHaveTextContent("actions.recharge.shortRest");
+    },
+  );
+
+  it("shows the range, area, duration, push and applied conditions of an action in its tooltip only", async () => {
+    renderStats(
+      buildCharacter({
+        actions: [
+          {
+            name: "Thunderwave",
+            costs: ["action"],
+            range: "melee",
+            area: "cube",
+            areaMeters: 5,
+            duration: "2",
+            push: "8",
+            conditions: ["Prone (condition)", "Rage Impeded (condition)"],
+          },
+        ],
+      }),
+    );
+
+    const chip = screen.getByTestId("action-chip");
+    expect(chip).not.toHaveTextContent("actions.range.melee");
+
+    fireEvent.mouseOver(chip);
+
+    const tooltip = await screen.findByRole("tooltip");
+    [
+      "actions.range.melee",
+      "actions.area.cube",
+      "actions.duration.turns",
+      "actions.push.push",
+      // Ours, with its name from the list, and one we don't know
+      "Prone",
+      "Rage Impeded",
+    ].forEach((text) => expect(tooltip).toHaveTextContent(text));
+    expect(tooltip).not.toHaveTextContent("(condition)");
+  });
+
+  it("shows the cost icons in the action's tooltip without their own tooltip", async () => {
+    renderStats(
+      buildCharacter({
+        actions: [{ name: "Moonbeam", costs: ["action", "2"] }],
+      }),
+    );
+
+    fireEvent.mouseOver(screen.getByTestId("action-chip"));
+    const tooltip = await screen.findByRole("tooltip");
+    fireEvent.mouseOver(
+      within(tooltip).getByTestId("action-cost-actionResource"),
+    );
+
+    await waitFor(() => expect(screen.getAllByRole("tooltip")).toHaveLength(1));
+  });
+
+  it("shows the duration of a condition in its tooltip", async () => {
+    renderStats(
+      buildCharacter({
+        conditions: [{ id: "blessed", name: "Béni", numberOfTurns: 2 }],
+      }),
+    );
+
+    fireEvent.mouseOver(screen.getByTestId("condition-blessed"));
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "stats.conditionDuration",
+    );
+  });
+
   it("shows a translated action in french, and its english description on demand", async () => {
     renderStats(
       buildCharacter({
@@ -1251,6 +1342,7 @@ describe("CharacterStats action tooltip and short description", () => {
             name: "Fire Bolt",
             costs: ["action"],
             description: "Hurl a mote of fire.",
+            higherLevels: "Hurl another mote.",
             wikiLink: "https://bg3.wiki/wiki/Fire_Bolt",
           },
         ],
@@ -1267,10 +1359,16 @@ describe("CharacterStats action tooltip and short description", () => {
       within(tooltip).getByTestId("tooltip-original-name"),
     ).toHaveTextContent("Fire Bolt");
     expect(tooltip).toHaveTextContent("fire-bolt.description");
+    expect(
+      within(tooltip).getByTestId("tooltip-higher-levels"),
+    ).toHaveTextContent("stats.higherLevels fire-bolt.higherLevels");
 
     fireEvent.click(within(tooltip).getByTestId("language-switch"));
 
     expect(tooltip).toHaveTextContent("Hurl a mote of fire.");
+    expect(
+      within(tooltip).getByTestId("tooltip-higher-levels"),
+    ).toHaveTextContent("Hurl another mote.");
   });
 
   it("shows one of our passives in french with its icon, and its english description on demand", async () => {
@@ -2251,6 +2349,28 @@ describe("CharacterStats playing an action", () => {
         expect.objectContaining({ actionResourcesLeft: { "2": 0 } }),
       ]),
     );
+  });
+
+  it("opens the turn form with the condition the action applies and its duration, without its save", () => {
+    renderStats(
+      buildCharacter({
+        actions: [
+          {
+            name: "Piercing Shot",
+            costs: ["action"],
+            save: "CON",
+            duration: "2",
+            conditions: ["Gaping Wounds (condition)"],
+          },
+        ],
+      }),
+    );
+
+    fireEvent.click(screen.getByTestId("action-chip"));
+
+    expect(screen.getByTestId("conditionName")).toHaveValue("Gaping Wounds");
+    expect(screen.getByTestId("conditionDuration")).toHaveValue(2);
+    expect(screen.getByTestId("conditionSaveThrowStat")).toHaveValue("");
   });
 
   it("spends the uses of the action's resource after picking another one and back", async () => {

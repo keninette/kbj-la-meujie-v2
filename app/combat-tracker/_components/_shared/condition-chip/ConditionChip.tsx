@@ -1,7 +1,5 @@
 import DetailedChip from "@/app/_components/_basics/detailed-chip/DetailedChip";
-import FontAwesomeIcon from "@/app/_components/_basics/font-awesome-icon/FontAwesomeIcon";
 import { translate } from "@/app/_dictionaries/dictionnary";
-import { FaIconStyleEnum } from "@/app/_lib/enums/fa-icon.style.enum";
 import { CombatCondition } from "@/app/_lib/types/combat-condition.type";
 import { findBg3Condition } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-conditions";
 import {
@@ -11,21 +9,23 @@ import {
 } from "@/app/combat-tracker/_lib/combat-condition.helper";
 import CharacterPortrait from "@/app/combat-tracker/_components/_shared/character-portrait/CharacterPortrait";
 import TranslatedTooltip from "@/app/combat-tracker/_components/_shared/translated-tooltip/TranslatedTooltip";
+import IconText from "@/app/_components/_basics/icon-text/IconText";
 import { getConditionText } from "@/app/combat-tracker/_lib/condition-text.helper";
 
 type ConditionChipProps = {
   condition: CombatCondition;
   /** Shows a remove button in the chip, e.g. in the edit form */
   onRemove?: () => void;
-  /** "small": its name alone, its duration and save move to the tooltip */
+  /** "small": its name alone, its duration and save only in the tooltip */
   size?: "regular" | "small";
   "data-testid"?: string;
 };
 
 /**
  * A condition: its icon, its name, and under it its duration and saving
- * throw, e.g. "3 tours (depuis le tour 2) · 🛡 CON DD 13". A Baldur's Gate 3
- * condition also has its icon, names, description and wiki link in a tooltip.
+ * throw, e.g. "3 tours (depuis le tour 2) · 🛡 CON DD 13", also in its tooltip.
+ * A Baldur's Gate 3 condition also has its icon, names, description and wiki
+ * link there.
  */
 const ConditionChip = ({
   condition,
@@ -41,20 +41,9 @@ const ConditionChip = ({
     <>
       {duration}
       {duration && save && " · "}
-      {save && (
-        <>
-          <FontAwesomeIcon
-            faIcon="shield-halved"
-            faIconStyle={FaIconStyleEnum.SOLID}
-            aria-hidden
-          />{" "}
-          {save}
-        </>
-      )}
+      {save && <IconText faIcon="shield-halved">{save}</IconText>}
     </>
   );
-  const tooltipDetails = size === "small" ? details : undefined;
-
   return (
     <DetailedChip
       icon={
@@ -75,7 +64,7 @@ const ConditionChip = ({
             name={name}
             originalName={getConditionText(bg3Condition, "en").name}
             iconUrl={bg3Condition.iconUrl}
-            details={tooltipDetails}
+            details={details}
             descriptions={{
               fr: getConditionText(bg3Condition, "fr").description,
               en: getConditionText(bg3Condition, "en").description,
@@ -83,9 +72,7 @@ const ConditionChip = ({
             wikiLink={bg3Condition.wikiLink}
           />
         ) : (
-          tooltipDetails && (
-            <TranslatedTooltip name={name} details={tooltipDetails} />
-          )
+          details && <TranslatedTooltip name={name} details={details} />
         )
       }
       deleteAction={

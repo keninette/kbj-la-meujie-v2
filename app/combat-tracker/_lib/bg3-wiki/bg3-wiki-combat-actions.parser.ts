@@ -11,6 +11,7 @@ import { BG3_ACTIONS } from "./bg3-actions";
 import {
   buildWikiLink,
   extractPageTitleFromUrl,
+  parseTemplate,
   splitTopLevelParams,
   stripWikiMarkup,
   toFileTitle,
@@ -34,6 +35,9 @@ export type FeatureBox = {
 /** Dice, or a flat amount the export gives as a number: "1d8", 5 */
 type WikiDice = string | number | null;
 
+/** Text, or a plain number the export gives as a number: "melee", 18 */
+type WikiTextOrNumber = string | number | null;
+
 /** A row of the wiki's "actions" Cargo table, as exported in JSON */
 export type WikiActionRow = {
   page: string;
@@ -43,15 +47,26 @@ export type WikiActionRow = {
   "spell level"?: number | string | null;
   "damage 1"?: WikiDice;
   "damage 1 type"?: string | null;
+  "damage 1 info"?: string | null;
   "damage 2"?: WikiDice;
   "damage 2 type"?: string | null;
+  "damage 2 info"?: string | null;
   "damage 3"?: WikiDice;
   "damage 3 type"?: string | null;
+  "damage 3 info"?: string | null;
   "damage 4"?: WikiDice;
   "damage 4 type"?: string | null;
+  "damage 4 info"?: string | null;
   save?: string | null;
   "is concentration"?: number | boolean | null;
   recharge?: string | null;
+  "feature range"?: WikiTextOrNumber;
+  aoe?: string | null;
+  "aoe m"?: WikiTextOrNumber;
+  duration?: WikiTextOrNumber;
+  "force m"?: WikiTextOrNumber;
+  /** A list field: [""] when there's none */
+  conditions?: string[] | string | null;
   brief?: string | null;
   description?: string | null;
   "hotbar icon"?: string | null;
@@ -66,15 +81,25 @@ export const ACTION_FIELDS = [
   "spell_level",
   "damage_1",
   "damage_1_type",
+  "damage_1_info",
   "damage_2",
   "damage_2_type",
+  "damage_2_info",
   "damage_3",
   "damage_3_type",
+  "damage_3_info",
   "damage_4",
   "damage_4_type",
+  "damage_4_info",
   "save",
   "is_concentration",
   "recharge",
+  "feature_range",
+  "aoe",
+  "aoe_m",
+  "duration",
+  "force_m",
+  "conditions",
   "brief",
   "description",
   "hotbar_icon",
@@ -358,6 +383,41 @@ export const cleanDescription = (value: string | null | undefined): string => {
 };
 
 /**
+ * Renders the templates that the pages' texts (passive descriptions, a
+ * spell's higher levels) use as words, which the generic cleaning would drop
+ * or cut: "{{Advantage}}" -> "Advantage", "{{SavingThrow}}s" -> "Saving
+ * Throws", "{{dist|m=3}}" -> "3 m", "{{DamageText|1|Healing}}" or
+ * "{{damage text|1|Healing}}" -> "1 Healing".
+ */
+export const renderDescriptionTemplates = (value: string): string =>
+  value
+    .replace(/\{\{\s*dist\s*\|\s*m\s*=\s*([^|}]+?)\s*\}\}/gi, "$1 m")
+    .replace(
+      /\{\{\s*Damage\s*Text\s*\|([^|}]+)\|([^|}]+)\}\}/gi,
+      (_match, amount: string, type: string) =>
+        `${amount.trim()} ${type.trim()}`,
+    )
+    .replace(/\{\{\s*([^|{}]+?)\s*\}\}/g, (_match, name: string) =>
+      name.replace(/([a-z])([A-Z])/g, "$1 $2"),
+    );
+
+/**
+ * What casting the spell with a higher slot adds, from the {{Feature page}} of
+ * its page: "[[Upcasting]]: Creates one additional dart per level also dealing
+ * {{damage text|1d4 + 1|Force}}." -> "Creates one additional dart per level
+ * also dealing 1d4 + 1 Force." Without the list bullet and the "Upcast:" or
+ * "Upcasting:" some pages start with.
+ */
+export const parseHigherLevels = (wikitext: string): string | undefined =>
+  cleanDescription(
+    renderDescriptionTemplates(
+      (parseTemplate(wikitext, ACTION_PAGE_TEMPLATE)?.["higher levels"] ?? "")
+        // The bullet of each line, before they're joined
+        .replace(/^\s*\*\s*/gm, ""),
+    ),
+  ).replace(/^Upcast(ing)?\s*:\s*/i, "") || undefined;
+
+/**
  * "Fire" -> fire. A type we don't know ("Weapon", when the weapon isn't
  * found) is left out.
  */
@@ -375,9 +435,42 @@ const toDice = (value: WikiDice | undefined): string | undefined =>
 const parseDamages = (row: WikiActionRow): CombatActionDamage[] =>
   ([1, 2, 3, 4] as const).flatMap((index) => {
     const dice = toDice(row[`damage ${index}`]);
-    const type = parseDamageType(row[`damage ${index} type`]);
-    return dice ? [type ? { dice, type } : { dice }] : [];
+    return dice
+      ? [
+          definedOnly({
+            dice,
+            type: parseDamageType(row[`damage ${index} type`]),
+            info: cleanDescription(row[`damage ${index} info`]) || undefined,
+          }),
+        ]
+      : [];
   });
+
+/** 18 -> "18", "melee" -> "melee"; nothing when empty */
+const toText = (value: WikiTextOrNumber | undefined): string | undefined =>
+  value === null || value === undefined
+    ? undefined
+    : decodeHtmlEntities(String(value)).trim() || undefined;
+
+/** 4 or "4" -> 4; nothing when it isn't a number */
+const toNumber = (value: WikiTextOrNumber | undefined): number | undefined => {
+  const text = toText(value);
+  const number = Number(text);
+  return text === undefined || Number.isNaN(number) ? undefined : number;
+};
+
+/**
+ * ["Prone (condition) ", " Hunter&#039;s Mark Quarry (condition)"] ->
+ * ["Prone (condition)", "Hunter's Mark Quarry (condition)"]; [""] -> none
+ */
+const parseConditions = (
+  value: WikiActionRow["conditions"],
+): string[] | undefined => {
+  const conditions = (Array.isArray(value) ? value : [value])
+    .map((condition) => toText(condition))
+    .filter((condition): condition is string => !!condition);
+  return conditions.length ? conditions : undefined;
+};
 
 /**
  * The ability added to a weapon's damage: DEX for a ranged weapon, FOR for a
@@ -469,6 +562,8 @@ export const buildCombatAction = (
   iconUrl?: string,
   /** The damages of the box's item, which replace a "weapon" damage */
   weaponDamages: CombatActionDamage[] = [],
+  /** What upcasting adds, read on the spell's page (parseHigherLevels) */
+  higherLevels?: string,
 ): CombatAction => {
   const damages = parseDamages(row).flatMap((damage) =>
     damage.dice.toLowerCase() === WEAPON_DAMAGE && weaponDamages.length
@@ -485,6 +580,13 @@ export const buildCombatAction = (
     save: row.save || undefined,
     isConcentration: !!row["is concentration"],
     recharge: box.recharge ?? (row.recharge || undefined),
+    range: toText(row["feature range"]),
+    area: toText(row.aoe),
+    areaMeters: toNumber(row["aoe m"]),
+    duration: toText(row.duration),
+    push: toText(row["force m"]),
+    conditions: parseConditions(row.conditions),
+    higherLevels,
     item: box.item ? capitalize(box.item) : undefined,
     description:
       cleanDescription(row.description) ||
@@ -512,10 +614,13 @@ export const buildCombatActions = (
     iconUrls = new Map(),
     weapons = [],
     abilities = {},
+    higherLevels = new Map(),
   }: {
     iconUrls?: Map<string, string>;
     weapons?: WikiWeaponRow[];
     abilities?: Partial<Record<AbilityEnum, number>>;
+    /** What upcasting adds, by the row's page */
+    higherLevels?: Map<string, string>;
   } = {},
 ): CombatAction[] =>
   boxes.flatMap((box) => {
@@ -533,6 +638,7 @@ export const buildCombatActions = (
         row,
         iconFile ? iconUrls.get(iconFile) : undefined,
         weapon ? getWeaponDamages(weapon, abilities) : [],
+        higherLevels.get(row.page),
       ),
     ];
   });

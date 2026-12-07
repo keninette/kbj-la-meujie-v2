@@ -14,6 +14,7 @@ const action = (wikiLink?: string) => ({
   name: "Fire Bolt",
   costs: ["action"],
   description: "Hurl a mote of fire.",
+  higherLevels: "Hurl another mote.",
   wikiLink,
 });
 
@@ -40,6 +41,7 @@ describe("getWikiText", () => {
     expect(getWikiText(action("https://bg3.wiki/wiki/Fire_Bolt"))).toEqual({
       name: "fr:fire-bolt.name",
       description: "fr:fire-bolt.description",
+      higherLevels: "fr:fire-bolt.higherLevels",
     });
   });
 
@@ -51,6 +53,15 @@ describe("getWikiText", () => {
     expect(getWikiText(value, language)).toEqual({
       name: "Fire Bolt",
       description: "Hurl a mote of fire.",
+      higherLevels: "Hurl another mote.",
     });
+  });
+
+  it("gives an empty text of what upcasting adds to an action without one", () => {
+    const value = {
+      ...action("https://bg3.wiki/wiki/Moonbeam"),
+      higherLevels: undefined,
+    };
+    expect(getWikiText(value).higherLevels).toBe("");
   });
 });

@@ -10,6 +10,7 @@ import {
   getWeaponDamages,
   parseCosts,
   parseDamageType,
+  parseHigherLevels,
   uniqueFeatureBoxes,
   WikiActionRow,
   WikiWeaponRow,
@@ -226,6 +227,50 @@ describe("bg3-wiki combat actions parser", () => {
     });
   });
 
+  describe("parseHigherLevels", () => {
+    it.each([
+      [
+        // Trimmed from the Magic Missile page
+        "renders the damage templates",
+        "| higher levels = Creates one additional dart per level also dealing {{DamageText|1d4 + 1|Force}}.",
+        "Creates one additional dart per level also dealing 1d4 + 1 Force.",
+      ],
+      [
+        // Trimmed from the Counterspell page
+        "removes an 'Upcast:' prefix",
+        "| higher levels = Upcast: Counters spells of higher levels without a check.",
+        "Counters spells of higher levels without a check.",
+      ],
+      [
+        // Trimmed from the Hold Person page
+        "removes a list bullet and an 'Upcasting:' prefix",
+        "| higher levels = * Upcasting: Affects an additional target for each spell slot level above 2nd.",
+        "Affects an additional target for each spell slot level above 2nd.",
+      ],
+      [
+        "removes the bullet of each line",
+        "| higher levels = * Upcasting: One more target.\n* Damage increases by 1d6.",
+        "One more target. Damage increases by 1d6.",
+      ],
+    ])("%s", (_, parameter, expected) => {
+      const wikitext = `{{Feature page\n| name = Spell\n${parameter}\n}}`;
+      expect(parseHigherLevels(wikitext)).toBe(expected);
+    });
+
+    it.each([
+      [
+        "a spell page without the parameter",
+        "{{Feature page\n| name = Spell\n}}",
+      ],
+      [
+        "a page that isn't an action",
+        "{{Passive feature page\n| higher levels = More\n}}",
+      ],
+    ])("reads nothing of %s", (_, wikitext) => {
+      expect(parseHigherLevels(wikitext)).toBeUndefined();
+    });
+  });
+
   describe("buildCombatActions", () => {
     // e.g. Maggran: "{{Feature box|produce flame}}" for the "Produce Flame" page
     it("finds the row of a page written in lowercase", () => {
@@ -262,6 +307,59 @@ describe("bg3-wiki combat actions parser", () => {
 
       expect(action.name).toBe("Hunter's Mark");
       expect(action.wikiLink).toBe("https://bg3.wiki/wiki/Hunter's_Mark");
+    });
+
+    it("reads the range, duration, applied conditions and damage notes, as written", () => {
+      const [action] = buildCombatActions(
+        [{ page: "Hunter's Mark" }],
+        [
+          row({
+            page: "Hunter&#039;s Mark",
+            "damage 1": "1d6",
+            "damage 1 info": "Per weapon attack",
+            "feature range": "ranged",
+            duration: "until long rest",
+            conditions: [
+              "Hunter&#039;s Mark Quarry (condition) ",
+              " Hunt Completed (condition)",
+            ],
+          }),
+        ],
+      );
+
+      expect(action).toMatchObject({
+        damages: [{ dice: "1d6", info: "Per weapon attack" }],
+        range: "ranged",
+        duration: "until long rest",
+        conditions: [
+          "Hunter's Mark Quarry (condition)",
+          "Hunt Completed (condition)",
+        ],
+      });
+    });
+
+    it("reads the numbers the table gives as numbers, and no condition from an empty list", () => {
+      const [fireball, shove] = buildCombatActions(
+        [{ page: "Fireball" }, { page: "Shove" }],
+        [
+          row({
+            page: "Fireball",
+            "feature range": 18,
+            aoe: "radius",
+            "aoe m": 4,
+            conditions: [""],
+          }),
+          row({ page: "Shove", "feature range": 1.5, "force m": 1.5 }),
+        ],
+      );
+
+      expect(fireball).toMatchObject({
+        range: "18",
+        area: "radius",
+        areaMeters: 4,
+      });
+      expect(fireball.conditions).toBeUndefined();
+      expect(shove).toMatchObject({ range: "1.5", push: "1.5" });
     });
 
     it("builds one action per box, in order, with the page's own row", () => {

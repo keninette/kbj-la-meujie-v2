@@ -3,6 +3,7 @@ import { buildWikiLink, toWikiPageId } from "./bg3-wiki.parser";
 import {
   cleanDescription,
   definedOnly,
+  renderDescriptionTemplates,
 } from "./bg3-wiki-combat-actions.parser";
 import { findBg3Passive } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-passives";
 import {
@@ -51,24 +52,6 @@ export const buildResistancePassives = (
       wikiLink: buildWikiLink(RESISTANCES_PAGE),
     });
   });
-
-/**
- * Renders the templates that passive descriptions use as words, which the
- * generic cleaning would drop or cut: "{{Advantage}}" -> "Advantage",
- * "{{SavingThrow}}s" -> "Saving Throws", "{{dist|m=3}}" -> "3 m",
- * "{{DamageText|1|Healing}}" -> "1 Healing".
- */
-const renderDescriptionTemplates = (value: string): string =>
-  value
-    .replace(/\{\{\s*dist\s*\|\s*m\s*=\s*([^|}]+?)\s*\}\}/gi, "$1 m")
-    .replace(
-      /\{\{\s*DamageText\s*\|([^|}]+)\|([^|}]+)\}\}/gi,
-      (_match, amount: string, type: string) =>
-        `${amount.trim()} ${type.trim()}`,
-    )
-    .replace(/\{\{\s*([^|{}]+?)\s*\}\}/g, (_match, name: string) =>
-      name.replace(/([a-z])([A-Z])/g, "$1 $2"),
-    );
 
 /**
  * The passive of a wiki page, from the fields of its {{Passive feature page}}.

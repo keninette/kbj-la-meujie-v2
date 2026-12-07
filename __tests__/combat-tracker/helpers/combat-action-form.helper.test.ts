@@ -4,6 +4,7 @@ import {
   applyDamageToCharacter,
   applyHealToCharacter,
   describeCombatActionFormValues,
+  inflictedConditionFromAction,
   resetRevivedCharacter,
   spellUsedFromAction,
 } from "@/app/combat-tracker/_components/character-stats/_components/combat-action-form/combat-action-form.helper";
@@ -429,6 +430,50 @@ describe("spellUsedFromAction", () => {
     expect(
       spellUsedFromAction({ name: "Main Hand Attack", costs: ["action"] }),
     ).toBeNull();
+  });
+});
+
+describe("inflictedConditionFromAction", () => {
+  const action = (fields: Partial<CombatAction>): CombatAction => ({
+    name: "Spell",
+    costs: ["action"],
+    ...fields,
+  });
+
+  it.each([
+    [
+      "one of ours, for the action's turns, without its save",
+      action({
+        conditions: ["Prone (condition)"],
+        duration: "2 turns",
+        save: "DEX",
+      }),
+      { bg3ConditionId: "prone", duration: "2" },
+    ],
+    [
+      "one of ours before one we don't know",
+      action({
+        conditions: ["Gaping Wounds (condition)", "Prone (condition)"],
+      }),
+      { bg3ConditionId: "prone" },
+    ],
+    [
+      "one we don't know by its name, without a duration that isn't in turns",
+      action({
+        conditions: ["Gaping Wounds (condition)"],
+        duration: "until long rest",
+      }),
+      { name: "Gaping Wounds" },
+    ],
+  ])("fills the condition %s", (_, value, expected) => {
+    expect(inflictedConditionFromAction(value)).toEqual({
+      ...EMPTY_CONDITION_DRAFT,
+      ...expected,
+    });
+  });
+
+  it("fills nothing for an action applying no condition", () => {
+    expect(inflictedConditionFromAction(action({}))).toBeNull();
   });
 });
 
