@@ -12,15 +12,24 @@ type PassiveChipProps = {
   passive: CombatPassive;
   /** Shows a remove button in the chip, e.g. in the edit form */
   onRemove?: () => void;
+  /** "small": its name alone */
+  size?: "regular" | "small";
 };
 
 /**
- * A passive: icon and name (in french when translated). Its description and
- * wiki link in a tooltip, under its original name.
+ * A passive: icon and name (in french when translated). Its icon, names,
+ * description and wiki link in a tooltip.
  */
-const PassiveChip = ({ passive, onRemove }: PassiveChipProps) => {
+const PassiveChip = ({ passive, onRemove, size }: PassiveChipProps) => {
   const { iconUrl, wikiLink } = passive;
   const french = getPassiveText(passive, "fr");
+  // Not when it would only repeat the name, e.g. a passive typed by hand
+  const hasTooltip = Boolean(
+    isDisplayableImageUrl(iconUrl) ||
+    passive.name !== french.name ||
+    french.description ||
+    wikiLink,
+  );
 
   return (
     <DetailedChip
@@ -39,9 +48,11 @@ const PassiveChip = ({ passive, onRemove }: PassiveChipProps) => {
       }
       title={french.name}
       tooltip={
-        (french.description || wikiLink) && (
+        hasTooltip && (
           <TranslatedTooltip
-            title={passive.name}
+            name={french.name}
+            originalName={passive.name}
+            iconUrl={iconUrl}
             descriptions={{
               fr: french.description,
               en: getPassiveText(passive, "en").description,
@@ -56,6 +67,7 @@ const PassiveChip = ({ passive, onRemove }: PassiveChipProps) => {
           tooltip: translate("form.remove", "combatTracker"),
         }
       }
+      size={size}
       data-testid="passive-chip"
     />
   );

@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { cx } from "@/app/_lib/class-names";
 import styles from "../../characters-list.module.scss";
+import IconButton from "@/app/_components/_basics/icon-button/IconButton";
+import { ButtonVariant } from "@/app/_lib/enums/button-variant.enum";
 import KebabMenu, {
   KebabMenuItem,
 } from "@/app/_components/_basics/kebab-menu/KebabMenu";
@@ -11,6 +14,7 @@ import { translate } from "@/app/_dictionaries/dictionnary";
 import HpBar from "@/app/combat-tracker/_components/_shared/hp-bar/HpBar";
 import { getMaxAlternativeHp } from "@/app/combat-tracker/_lib/hp.helper";
 import CharacterAvatar from "./_components/character-avatar/CharacterAvatar";
+import CharacterSummary from "./_components/character-summary/CharacterSummary";
 
 export type CharacterListAction = "edit" | "deactivate" | "reactivate";
 
@@ -37,6 +41,8 @@ const CharacterListItem = ({
   onReactivate,
 }: CharacterListItemProps) => {
   const hasAlternativeHp = (character.alternativeHp ?? 0) > 0;
+  // Several can be open at once, e.g. to compare the targets of an attack
+  const [isSummaryOpened, setIsSummaryOpened] = useState(false);
 
   const name = (
     <span className={styles["characters-list__name"]}>
@@ -118,17 +124,13 @@ const CharacterListItem = ({
     </span>
   );
 
-  const stateClasses = [
-    character.isDead && styles["characters-list__item--dead"],
-  ];
-
   if (isIdle) {
     return (
       <li
         className={cx(
           styles["characters-list__item"],
           styles["characters-list__item--idle"],
-          ...stateClasses,
+          character.isDead && styles["characters-list__item--dead"],
         )}
         data-testid={`character-item-${character.id}`}
       >
@@ -144,44 +146,69 @@ const CharacterListItem = ({
       className={cx(
         styles["characters-list__card"],
         isSelected && styles["characters-list__card--current"],
-        ...stateClasses,
+        character.isDead && styles["characters-list__card--dead"],
       )}
       aria-current={isSelected ? "true" : undefined}
       data-testid={`character-item-${character.id}`}
     >
-      <span className={styles["characters-list__initiative"]}>
-        {isSelected && isCombatOngoing ? (
-          <FontAwesomeIcon
-            faIcon="play"
-            faIconStyle={FaIconStyleEnum.SOLID}
-            tooltip={translate("list.currentTurn", "combatTracker")}
-            data-testid="current-turn-icon"
+      <div className={styles["characters-list__card-line"]}>
+        <span className={styles["characters-list__initiative"]}>
+          {isSelected && isCombatOngoing ? (
+            <FontAwesomeIcon
+              faIcon="play"
+              faIconStyle={FaIconStyleEnum.SOLID}
+              tooltip={translate("list.currentTurn", "combatTracker")}
+              data-testid="current-turn-icon"
+            />
+          ) : (
+            character.initiativeScore
+          )}
+        </span>
+        <CharacterAvatar character={character} size={32} />
+        <span className={styles["characters-list__card-body"]}>
+          {name}
+          {/* Like the stats: the alternative hit points first, if any */}
+          <HpBar
+            isCompact
+            label={translate(
+              hasAlternativeHp ? "stats.alternativeHp" : "stats.hp",
+              "combatTracker",
+            )}
+            hp={
+              hasAlternativeHp ? (character.alternativeHp ?? 0) : character.hp
+            }
+            maxHp={
+              hasAlternativeHp
+                ? (getMaxAlternativeHp(character) ?? 0)
+                : character.maxHp
+            }
+            tempHp={character.tempHp}
+            data-testid={`character-hp-${character.id}`}
           />
-        ) : (
-          character.initiativeScore
-        )}
-      </span>
-      <CharacterAvatar character={character} size={32} />
-      <span className={styles["characters-list__card-body"]}>
-        {name}
-        {/* Like the stats: the alternative hit points first, if any */}
-        <HpBar
-          isCompact
-          label={translate(
-            hasAlternativeHp ? "stats.alternativeHp" : "stats.hp",
+        </span>
+        <IconButton
+          variant={ButtonVariant.TERTIARY}
+          size="small"
+          faIcon={isSummaryOpened ? "chevron-up" : "chevron-down"}
+          faIconStyle={FaIconStyleEnum.SOLID}
+          tooltip={translate(
+            isSummaryOpened ? "list.hideSummary" : "list.showSummary",
             "combatTracker",
           )}
-          hp={hasAlternativeHp ? (character.alternativeHp ?? 0) : character.hp}
-          maxHp={
-            hasAlternativeHp
-              ? (getMaxAlternativeHp(character) ?? 0)
-              : character.maxHp
-          }
-          tempHp={character.tempHp}
-          data-testid={`character-hp-${character.id}`}
+          aria-expanded={isSummaryOpened}
+          onClick={() => setIsSummaryOpened(!isSummaryOpened)}
+          data-testid={`summary-toggle-${character.id}`}
         />
-      </span>
-      {menu}
+        {menu}
+      </div>
+      {isSummaryOpened && (
+        <div className={styles["characters-list__card-summary"]}>
+          <CharacterSummary
+            character={character}
+            data-testid={`character-summary-${character.id}`}
+          />
+        </div>
+      )}
     </li>
   );
 };

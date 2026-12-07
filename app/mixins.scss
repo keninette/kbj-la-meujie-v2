@@ -266,3 +266,33 @@
   letter-spacing: var(--letter-spacing--section-subtitle);
   text-transform: uppercase;
 }
+
+/* A list of chips, wrapping */
+@mixin chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-padding--button);
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+/* Dark like in the game, behind the icons with a transparent background */
+@mixin game-icon {
+  display: flex;
+  flex-shrink: 0;
+  overflow: hidden;
+
+  background-color: var(--color-surface--icon);
+  border-radius: var(--radius--spell-level);
+}
+
+/* An ability's abbreviation (FOR, DEX…) above its value */
+@mixin ability-name {
+  color: var(--color-text--muted);
+  font-size: var(--font-size--caption-small);
+  font-weight: bold;
+  letter-spacing: var(--letter-spacing--section-subtitle);
+  text-decoration: none;
+}

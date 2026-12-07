@@ -17,22 +17,43 @@ type ConditionChipProps = {
   condition: CombatCondition;
   /** Shows a remove button in the chip, e.g. in the edit form */
   onRemove?: () => void;
+  /** "small": its name alone, its duration and save move to the tooltip */
+  size?: "regular" | "small";
   "data-testid"?: string;
 };
 
 /**
  * A condition: its icon, its name, and under it its duration and saving
  * throw, e.g. "3 tours (depuis le tour 2) · 🛡 CON DD 13". A Baldur's Gate 3
- * condition also has its description and wiki link in a tooltip.
+ * condition also has its icon, names, description and wiki link in a tooltip.
  */
 const ConditionChip = ({
   condition,
   onRemove,
+  size,
   "data-testid": dataTestId,
 }: ConditionChipProps) => {
   const bg3Condition = findBg3Condition(condition.bg3ConditionId);
+  const name = getConditionName(condition);
   const duration = describeConditionDuration(condition);
   const save = describeConditionSave(condition);
+  const details = (duration || save) && (
+    <>
+      {duration}
+      {duration && save && " · "}
+      {save && (
+        <>
+          <FontAwesomeIcon
+            faIcon="shield-halved"
+            faIconStyle={FaIconStyleEnum.SOLID}
+            aria-hidden
+          />{" "}
+          {save}
+        </>
+      )}
+    </>
+  );
+  const tooltipDetails = size === "small" ? details : undefined;
 
   return (
     <DetailedChip
@@ -46,34 +67,25 @@ const ConditionChip = ({
           />
         )
       }
-      title={getConditionName(condition)}
-      subtitle={
-        (duration || save) && (
-          <>
-            {duration}
-            {duration && save && " · "}
-            {save && (
-              <>
-                <FontAwesomeIcon
-                  faIcon="shield-halved"
-                  faIconStyle={FaIconStyleEnum.SOLID}
-                  aria-hidden
-                />{" "}
-                {save}
-              </>
-            )}
-          </>
-        )
-      }
+      title={name}
+      subtitle={details}
       tooltip={
-        bg3Condition && (
+        bg3Condition ? (
           <TranslatedTooltip
+            name={name}
+            originalName={getConditionText(bg3Condition, "en").name}
+            iconUrl={bg3Condition.iconUrl}
+            details={tooltipDetails}
             descriptions={{
               fr: getConditionText(bg3Condition, "fr").description,
               en: getConditionText(bg3Condition, "en").description,
             }}
             wikiLink={bg3Condition.wikiLink}
           />
+        ) : (
+          tooltipDetails && (
+            <TranslatedTooltip name={name} details={tooltipDetails} />
+          )
         )
       }
       deleteAction={
@@ -82,6 +94,7 @@ const ConditionChip = ({
           tooltip: translate("form.remove", "combatTracker"),
         }
       }
+      size={size}
       data-testid={dataTestId}
     />
   );

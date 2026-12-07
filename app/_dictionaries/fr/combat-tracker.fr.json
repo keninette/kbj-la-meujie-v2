@@ -252,5 +252,7 @@
   "list.deactivate": "Désactiver",
   "list.reactivate": "Réactiver",
   "list.currentTurn": "Son tour",
+  "list.showSummary": "Afficher le résumé",
+  "list.hideSummary": "Masquer le résumé",
   "list.actions": "Actions de {{character}}"
 }

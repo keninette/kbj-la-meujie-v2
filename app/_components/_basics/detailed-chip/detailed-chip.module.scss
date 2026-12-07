@@ -1,3 +1,5 @@
+@use "app/mixins";
+
 .detailed-chip {
   display: inline-flex;
   align-items: center;
@@ -31,22 +33,23 @@
     opacity: var(--opacity--disabled);
   }
 
+  /* The title alone, as high as a plain chip */
+  &--small {
+    height: var(--height--chip);
+    padding: 0 var(--spacing-padding--text);
+  }
+
   &:focus-visible {
     outline: 2px solid var(--color-border--dark);
   }
 
   &__icon {
-    display: flex;
+    @include mixins.game-icon;
+
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
     width: 32px;
     height: 32px;
-    overflow: hidden;
-
-    /* Dark like in the game, behind the icons with a transparent background */
-    background-color: var(--color-surface--icon);
-    border-radius: var(--radius--spell-level);
   }
 
   &__text {
@@ -68,6 +71,10 @@
     font-weight: bold;
     text-overflow: ellipsis;
     white-space: nowrap;
+
+    &--small {
+      font-size: var(--font-size--caption-small);
+    }
   }
 
   &__subtitle {

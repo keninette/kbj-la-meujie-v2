@@ -1,4 +1,5 @@
 @use "../../../variables.sys.scss";
+@use "app/mixins";
 
 .character-stats {
   display: flex;
@@ -111,13 +112,7 @@
   }
 
   &__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-padding--button);
-    margin: 0;
-    padding: 0;
-
-    list-style: none;
+    @include mixins.chip-list;
   }
 
   &__action-groups {
@@ -195,11 +190,8 @@
   }
 
   &__ability-name {
-    color: var(--color-text--muted);
-    font-size: var(--font-size--caption-small);
-    font-weight: bold;
-    letter-spacing: var(--letter-spacing--section-subtitle);
-    text-decoration: none;
+    @include mixins.ability-name;
+
     cursor: help;
   }
 

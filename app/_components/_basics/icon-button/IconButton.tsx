@@ -17,6 +17,8 @@ type IconButtonProps = {
   /** Names the button for screen readers, and is shown in its tooltip */
   tooltip: string;
   showTooltip?: boolean;
+  /** For a button that shows or hides something */
+  "aria-expanded"?: boolean;
   "data-testid"?: string;
 };
 
@@ -30,6 +32,7 @@ const IconButton = ({
   className,
   tooltip,
   showTooltip = true,
+  "aria-expanded": ariaExpanded,
   "data-testid": dataTestId,
 }: IconButtonProps) => (
   <Tooltip content={showTooltip && tooltip}>
@@ -43,6 +46,7 @@ const IconButton = ({
       onClick={onClick}
       type={type}
       aria-label={tooltip}
+      aria-expanded={ariaExpanded}
       data-testid={dataTestId}
     >
       <FontAwesomeIcon faIcon={faIcon} faIconStyle={faIconStyle} />

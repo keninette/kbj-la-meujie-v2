@@ -21,6 +21,8 @@ type DetailedChipProps = {
   isDisabled?: boolean;
   /** Makes the chip a button; not with a delete button, nor when disabled */
   onClick?: () => void;
+  /** "small": the title alone, e.g. in a summary */
+  size?: "regular" | "small";
   "data-testid"?: string;
 };
 
@@ -37,8 +39,10 @@ const DetailedChip = ({
   deleteAction,
   isDisabled,
   onClick,
+  size = "regular",
   "data-testid": dataTestId,
 }: DetailedChipProps) => {
+  const isSmall = size === "small";
   // A button can't hold the delete button
   const isClickable = Boolean(onClick) && !isDisabled && !deleteAction;
   const Root = isClickable ? "button" : "span";
@@ -49,21 +53,31 @@ const DetailedChip = ({
         Boolean(tooltip) && styles["detailed-chip--with-tooltip"],
         isClickable && styles["detailed-chip--clickable"],
         isDisabled && styles["detailed-chip--disabled"],
+        isSmall && styles["detailed-chip--small"],
       )}
       {...(isClickable
         ? { type: "button" as const, onClick }
         : { tabIndex: tooltip ? 0 : undefined })}
       data-testid={dataTestId}
     >
-      <span className={styles["detailed-chip__icon"]} aria-hidden={!icon}>
-        {icon}
-      </span>
+      {!isSmall && (
+        <span className={styles["detailed-chip__icon"]} aria-hidden={!icon}>
+          {icon}
+        </span>
+      )}
       <span className={styles["detailed-chip__text"]}>
         <span className={styles["detailed-chip__title"]}>
-          <span className={styles["detailed-chip__name"]}>{title}</span>
-          {titleAdornment}
+          <span
+            className={cx(
+              styles["detailed-chip__name"],
+              isSmall && styles["detailed-chip__name--small"],
+            )}
+          >
+            {title}
+          </span>
+          {!isSmall && titleAdornment}
         </span>
-        {subtitle && (
+        {!isSmall && subtitle && (
           <span className={styles["detailed-chip__subtitle"]}>{subtitle}</span>
         )}
       </span>
