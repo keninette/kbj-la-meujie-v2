@@ -27,7 +27,7 @@ The setup is in `.claude/`:
 - `skills/`: the project's skills (`/check`, `/mockup`, `/new-component`, `/new-migration`, `/pr`, `/run-worktree`). They give the steps of a task and point to the rules of this file, never copy them.
 - `agents/`: the `rules-reviewer` subagent, which reviews changes against this file.
 - `reports/`: **when a subagent's findings must outlast the conversation, tell it to write them there** (e.g. `reports/adventure-review.md`). Ignored by git and Prettier; delete a report once we're done with it.
-- `settings.json`: the Stop hook (when files changed since the last check, it runs `npm run check` and sends back the failures: fix them if your changes caused them, else report them), and **only the permissions every session needs** (`npm run *`, the type check). One-off permissions (a file, a branch, a scratchpad path) and git writes go in `settings.local.json`, ignored by git. **A permission saved to `settings.json` while I approve a command is not committed with the work**: before a commit, leave it out of the commit and tell me, so I can move it or drop it.
+- `settings.local.json`, ignored by git: the Stop hook (when files changed since the last check, it runs `npm run check` and sends back the failures: fix them if your changes caused them, else report them) and the permissions.
 
 ## Project
 
