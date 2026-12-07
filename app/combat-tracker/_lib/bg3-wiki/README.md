@@ -140,7 +140,7 @@ The wiki is in English only. The French texts are ours, in dictionaries keyed by
 
 1. Download the rows of the 319 pages (`ACTION_FIELDS`, `buildPagesWhere`), or their wikitext for a field read on the page (what upcasting adds), into a JSON file, from a Node script, in batches of 50, 20 s apart, waiting a minute after a 429. A Jest test calling the wiki itself was refused for minutes.
 2. In a temporary Jest test, build each action through the parser (`buildCombatActions` with a box holding only the page), take only the new fields from it, add them to the action of `BG3_ACTIONS`, and write the file back (damage types as `DamageTypeEnum` values), in `CombatAction`'s key order. Check that the diff only adds lines.
-3. Add the field to `BG3_ACTION_NEW_FIELDS` in `local-storage.ts`. A character keeps its own copy of its actions, saved at its import: when the combat is loaded, an action of our list (same wiki link) gets the fields of this list it doesn't have (`normalizeStoredAction`), so characters imported before don't need a re-import. Its own fields win (its costs, its weapon's damage).
+3. Add the field to `BG3_ACTION_NEW_FIELDS` in `local-storage.ts`. A character keeps its own copy of its actions, saved at its import: when the combat is loaded, an action of our list (same wiki link) gets the fields of this list it doesn't have, and its damages the notes of the list's same dice (`normalizeStoredAction`), so characters imported before don't need a re-import. Its own fields win (its costs, its weapon's damage).
 
 Several actions share a name ("Bite", "Claws", "Multiattack"): their French name holds the creature, "Morsure (loup)", to tell them apart in the form's list.
 

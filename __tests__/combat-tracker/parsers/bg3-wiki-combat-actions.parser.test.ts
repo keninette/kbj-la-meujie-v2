@@ -247,6 +247,11 @@ describe("bg3-wiki combat actions parser", () => {
         "| higher levels = * Upcasting: Affects an additional target for each spell slot level above 2nd.",
         "Affects an additional target for each spell slot level above 2nd.",
       ],
+      [
+        "removes the bullet of each line",
+        "| higher levels = * Upcasting: One more target.\n* Damage increases by 1d6.",
+        "One more target. Damage increases by 1d6.",
+      ],
     ])("%s", (_, parameter, expected) => {
       const wikitext = `{{Feature page\n| name = Spell\n${parameter}\n}}`;
       expect(parseHigherLevels(wikitext)).toBe(expected);

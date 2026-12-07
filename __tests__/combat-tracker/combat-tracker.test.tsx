@@ -2351,7 +2351,7 @@ describe("CharacterStats playing an action", () => {
     );
   });
 
-  it("opens the turn form with the condition the action applies, its duration and save", () => {
+  it("opens the turn form with the condition the action applies and its duration, without its save", () => {
     renderStats(
       buildCharacter({
         actions: [
@@ -2370,7 +2370,7 @@ describe("CharacterStats playing an action", () => {
 
     expect(screen.getByTestId("conditionName")).toHaveValue("Gaping Wounds");
     expect(screen.getByTestId("conditionDuration")).toHaveValue(2);
-    expect(screen.getByTestId("conditionSaveThrowStat")).toHaveValue("CON");
+    expect(screen.getByTestId("conditionSaveThrowStat")).toHaveValue("");
   });
 
   it("spends the uses of the action's resource after picking another one and back", async () => {

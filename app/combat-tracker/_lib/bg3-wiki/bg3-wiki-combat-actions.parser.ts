@@ -411,9 +411,11 @@ export const renderDescriptionTemplates = (value: string): string =>
 export const parseHigherLevels = (wikitext: string): string | undefined =>
   cleanDescription(
     renderDescriptionTemplates(
-      parseTemplate(wikitext, ACTION_PAGE_TEMPLATE)?.["higher levels"] ?? "",
+      (parseTemplate(wikitext, ACTION_PAGE_TEMPLATE)?.["higher levels"] ?? "")
+        // The bullet of each line, before they're joined
+        .replace(/^\s*\*\s*/gm, ""),
     ),
-  ).replace(/^\*?\s*(Upcast(ing)?\s*:\s*)?/i, "") || undefined;
+  ).replace(/^Upcast(ing)?\s*:\s*/i, "") || undefined;
 
 /**
  * "Fire" -> fire. A type we don't know ("Weapon", when the weapon isn't

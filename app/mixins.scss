@@ -288,6 +288,13 @@
   border-radius: var(--radius--spell-level);
 }
 
+/* A small icon from the wiki next to its text, in a line of text */
+@mixin icon-text--inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
 /* An ability's abbreviation (FOR, DEX…) above its value */
 @mixin ability-name {
   color: var(--color-text--muted);

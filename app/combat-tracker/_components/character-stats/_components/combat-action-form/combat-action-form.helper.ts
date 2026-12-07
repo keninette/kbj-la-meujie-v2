@@ -206,8 +206,9 @@ export const spellUsedFromAction = (
 /**
  * The conditions fieldset filled from an action played: the first condition
  * it applies that is one of ours, else the first one by its name, for the
- * action's duration (in turns) and with its saving throw. The DC is the
- * caster's, unknown: left to fill. Nothing for an action applying none.
+ * action's duration (in turns). Not its saving throw: the one rolled to
+ * avoid the condition doesn't always end it (Prone). Nothing for an action
+ * applying none.
  */
 export const inflictedConditionFromAction = (
   action: CombatAction,
@@ -223,7 +224,6 @@ export const inflictedConditionFromAction = (
     bg3ConditionId: bg3Condition?.id ?? null,
     name: bg3Condition ? "" : removeConditionSuffix(pages[0]),
     duration: (action.duration && getDurationTurns(action.duration)) ?? "",
-    saveThrowStat: action.save ?? "",
   };
 };
 

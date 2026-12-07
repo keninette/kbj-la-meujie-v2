@@ -207,9 +207,9 @@ const BG3_ACTION_NEW_FIELDS = [
 ] as const;
 
 /**
- * An action of our list (same wiki link) saved before it had these fields:
- * it gets them from the list. Its own fields win, e.g. its costs or its
- * weapon's damage.
+ * An action of our list (same wiki link) saved before it had these fields,
+ * or its damages their note ("Per turn"): it gets them from the list. Its own
+ * fields win, e.g. its costs or its weapon's damage.
  */
 const normalizeStoredAction = (action: unknown): unknown => {
   const bg3Action =
@@ -221,7 +221,22 @@ const normalizeStoredAction = (action: unknown): unknown => {
   const newFields = BG3_ACTION_NEW_FIELDS.filter(
     (field) => bg3Action[field] !== undefined,
   ).map((field) => [field, bg3Action[field]]);
-  return { ...Object.fromEntries(newFields), ...action };
+  // The note of the list's damage at the same place, when it's the same dice
+  const damages =
+    Array.isArray(action.damages) &&
+    action.damages.map((damage, index) => {
+      const bg3Damage = bg3Action.damages?.[index];
+      return isRecord(damage) &&
+        bg3Damage?.info &&
+        damage.dice === bg3Damage.dice
+        ? { info: bg3Damage.info, ...damage }
+        : damage;
+    });
+  return {
+    ...Object.fromEntries(newFields),
+    ...action,
+    ...(damages && { damages }),
+  };
 };
 
 const normalizeStoredCombat = (value: unknown): unknown => {

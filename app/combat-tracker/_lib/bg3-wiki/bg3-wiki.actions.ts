@@ -321,11 +321,12 @@ const fetchWeapons = async (
  * What upcasting adds to each spell, read on its page (not in the actions
  * table), keyed by the row's page. Only the spells of level 1 or more: a
  * cantrip grows with the character, not with a slot.
- * Never throws (queryPagesByTitle doesn't): a spell then has no text.
+ * Never throws (queryPagesByTitle doesn't). Null when some pages couldn't be
+ * read.
  */
 const fetchHigherLevels = async (
   rows: WikiActionRow[],
-): Promise<Map<string, string>> => {
+): Promise<Map<string, string> | null> => {
   // The table escapes the titles: "Melf&#039;s Acid Arrow"
   const rowPages = new Map(
     rows
@@ -337,6 +338,10 @@ const fetchHigherLevels = async (
     rvprop: "content",
     rvslots: "main",
   });
+  // The pages come from the actions table: one left out is a failed request
+  if (pages.size < rowPages.size) {
+    return null;
+  }
   return new Map(
     [...pages].flatMap(([title, page]) => {
       const text = parseHigherLevels(
@@ -349,7 +354,7 @@ const fetchHigherLevels = async (
 
 type FetchedActions = {
   actions: CombatAction[];
-  /** Some actions or weapon damages couldn't be read */
+  /** Some actions, weapon damages or upcasting texts couldn't be read */
   hasMissingData?: boolean;
 };
 
@@ -402,10 +407,12 @@ const fetchBoxActions = async (
           iconUrls,
           weapons: weapons ?? [],
           abilities,
-          higherLevels,
+          higherLevels: higherLevels ?? new Map(),
         });
   });
-  return weapons ? { actions } : { actions, hasMissingData: true };
+  return weapons && higherLevels
+    ? { actions }
+    : { actions, hasMissingData: true };
 };
 
 /**

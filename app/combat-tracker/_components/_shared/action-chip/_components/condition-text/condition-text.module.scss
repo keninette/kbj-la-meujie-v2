@@ -1,7 +1,7 @@
+@use "app/mixins";
+
 .condition-text {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
+  @include mixins.icon-text--inline;
 
   &__icon {
     flex-shrink: 0;

@@ -442,13 +442,13 @@ describe("inflictedConditionFromAction", () => {
 
   it.each([
     [
-      "one of ours, for the action's turns and with its save",
+      "one of ours, for the action's turns, without its save",
       action({
         conditions: ["Prone (condition)"],
         duration: "2 turns",
         save: "DEX",
       }),
-      { bg3ConditionId: "prone", duration: "2", saveThrowStat: "DEX" },
+      { bg3ConditionId: "prone", duration: "2" },
     ],
     [
       "one of ours before one we don't know",

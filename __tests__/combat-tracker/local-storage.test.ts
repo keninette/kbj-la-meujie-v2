@@ -98,6 +98,20 @@ describe("loadCombat", () => {
     ]);
   });
 
+  it("gives the damages of an action of our list saved before their notes existed the note of the same dice", () => {
+    const oldCopy = {
+      name: "Moonbeam",
+      costs: ["action", "2"],
+      damages: [{ dice: "2d10", type: DamageTypeEnum.RADIANT }],
+      wikiLink: "https://bg3.wiki/wiki/Moonbeam",
+    };
+    saveCombat(buildCombat([buildCharacter({ actions: [oldCopy] })]));
+
+    expect(loadCombat()?.characters[0].actions?.[0].damages).toEqual([
+      { dice: "2d10", type: DamageTypeEnum.RADIANT, info: "Per turn" },
+    ]);
+  });
+
   it("round-trips the actions", () => {
     const combat = buildCombat([
       buildCharacter({
