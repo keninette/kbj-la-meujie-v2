@@ -128,39 +128,30 @@ const ActionChip = ({
   // Its costs, then a "0" square for a cantrip, which costs no spell slot
   // (another spell's slot is in its costs). In the chip's tooltip, without
   // their own tooltip.
-  const renderIcons = (showTooltip: boolean) => (
-    <>
-      {costs.map((cost, index) => (
-        <ActionCostIcon
-          key={`${cost.kind}-${index}`}
-          cost={cost}
-          showTooltip={showTooltip}
-        />
-      ))}
-      {isCantrip && (
-        <Tooltip content={showTooltip && cantripLabel}>
-          <span role="img" aria-label={cantripLabel}>
-            <SpellLevelIcon level="0" />
-          </span>
-        </Tooltip>
-      )}
-    </>
-  );
-  const hasIcons = costs.length > 0 || isCantrip;
+  const renderIcons = (showTooltip: boolean) => [
+    ...costs.map((cost, index) => (
+      <ActionCostIcon
+        key={`${cost.kind}-${index}`}
+        cost={cost}
+        showTooltip={showTooltip}
+      />
+    )),
+    isCantrip && (
+      <Tooltip key="cantrip" content={showTooltip && cantripLabel}>
+        <span role="img" aria-label={cantripLabel}>
+          <SpellLevelIcon level="0" />
+        </span>
+      </Tooltip>
+    ),
+  ];
   const originalName = [action.name, action.item].filter(Boolean).join(" · ");
-  // Everything at once, whatever the chip's size: "[icons] · [subtitle]",
-  // then the effects on their own line
-  const firstLine = (hasIcons || subtitle) && (
+  // Everything at once, whatever the chip's size: "[icon] · [icon] ·
+  // [details]", then the effects on their own line
+  const firstLine = [...renderIcons(false), ...details].filter(Boolean);
+  const tooltipDetails = (firstLine.length > 0 || effects.length > 0) && (
     <>
-      {renderIcons(false)}
-      {hasIcons && subtitle && " · "}
-      {subtitle}
-    </>
-  );
-  const tooltipDetails = (firstLine || effects.length > 0) && (
-    <>
-      {firstLine}
-      {firstLine && effects.length > 0 && <br />}
+      {joinWithDots(firstLine)}
+      {firstLine.length > 0 && effects.length > 0 && <br />}
       {joinWithDots(effects)}
     </>
   );

@@ -136,7 +136,7 @@
   "actions.damageInfo.triggeredOnDeath": "si déclenché à la mort",
   "actions.damageInfo.againstToughObjects": "contre les objets résistants",
   "actions.damageInfo.necroticAgainstPlants": "64 Nécrotique contre les plantes",
-  "actions.weaponDamage": "dégâts de l'arme",
+  "actions.weaponDamage": "Dégâts de l'arme",
   "actions.group.action": "Actions",
   "actions.group.bonus": "Actions bonus",
   "actions.group.reaction": "Réactions",
