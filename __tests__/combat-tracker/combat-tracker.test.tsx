@@ -242,7 +242,9 @@ describe("EditCharacterForm import from wiki", () => {
 
   /** override: true = every field, false = none, or a list of field ids */
   const runImport = async (override: boolean | string[]) => {
-    openImport();
+    fireEvent.change(openImport(), {
+      target: { value: "https://bg3.wiki/wiki/Kagha" },
+    });
     if (override === true) {
       fireEvent.click(screen.getByTestId("wiki-override-all"));
     } else if (Array.isArray(override)) {
@@ -256,33 +258,18 @@ describe("EditCharacterForm import from wiki", () => {
     );
   };
 
-  it("pre-fills the URL from the character's name, editable", () => {
-    render(
-      <EditCharacterForm
-        initialCharacter={buildCharacter({ name: "Kagha" })}
-      />,
-    );
-
-    const urlInput = openImport();
-    expect(urlInput).toHaveValue("https://bg3.wiki/wiki/Kagha");
-
-    fireEvent.change(urlInput, {
-      target: { value: "https://bg3.wiki/wiki/Halsin" },
-    });
-    expect(urlInput).toHaveValue("https://bg3.wiki/wiki/Halsin");
-  });
-
-  it("pre-fills the URL with the wiki link when there is one", () => {
+  it("opens with an empty URL, even for a named character with a wiki link", () => {
     render(
       <EditCharacterForm
         initialCharacter={buildCharacter({
-          name: "Archdruid",
+          name: "Kagha",
           wikiLink: "https://bg3.wiki/wiki/Kagha",
         })}
       />,
     );
 
-    expect(openImport()).toHaveValue("https://bg3.wiki/wiki/Kagha");
+    expect(openImport()).toHaveValue("");
+    expect(screen.getByRole("button", { name: "wiki.import" })).toBeDisabled();
   });
 
   it("only fills empty fields by default, without saving", async () => {
@@ -297,7 +284,7 @@ describe("EditCharacterForm import from wiki", () => {
     await runImport(false);
 
     expect(mockedCreateFromWiki).toHaveBeenCalledWith(
-      "https://bg3.wiki/wiki/My_Kagha",
+      "https://bg3.wiki/wiki/Kagha",
     );
     expect(screen.getByTestId("name")).toHaveValue("My Kagha");
     expect(screen.getByLabelText("form.ac")).toHaveValue(16);

@@ -12,11 +12,7 @@ import {
   getDeathState,
   getMaxAlternativeHp,
 } from "@/app/combat-tracker/_lib/hp.helper";
-import {
-  BG3_WIKI_HOST,
-  buildWikiLink,
-  WikiCharacter,
-} from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki.parser";
+import { WikiCharacter } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki.parser";
 import {
   listUpdatedFields,
   mergeWikiCharacter,
@@ -78,13 +74,6 @@ const EditCharacterForm = ({
   const [formKey, setFormKey] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
   const imageUrl = character?.imageUrl?.trim();
-
-  // The character's wiki page, or a guess from its name
-  const wikiUrlGuess =
-    character?.wikiLink?.trim() ||
-    (character?.name?.trim()
-      ? buildWikiLink(character.name.trim())
-      : `https://${BG3_WIKI_HOST}/wiki/`);
 
   // Fields changed by the last wiki import: listed in the summary, and
   // highlighted until they are edited by hand. null = no import yet.
@@ -254,7 +243,6 @@ const EditCharacterForm = ({
       />
       {isWikiDialogOpened && (
         <WikiCharacterDialog
-          initialUrl={wikiUrlGuess}
           onClose={() => setIsWikiDialogOpened(false)}
           onImport={importFromWiki}
           displayOverrideFields={initialCharacter !== null}

@@ -15,12 +15,10 @@ import styles from "./wiki-character-dialog.module.scss";
 
 /**
  * Open while mounted: render it only when needed, so that every opening
- * starts from a blank state with the URL pre-filled.
+ * starts from a blank state.
  */
 type WikiCharacterDialogProps = {
   onClose: () => void;
-  /** Pre-fills the URL field */
-  initialUrl?: string;
   /**
    * Called with the character read from the wiki, the fields whose
    * existing values should be replaced (the others are only filled if empty),
@@ -36,7 +34,6 @@ type WikiCharacterDialogProps = {
 
 const WikiCharacterDialog = ({
   onClose,
-  initialUrl,
   onImport,
   displayOverrideFields,
 }: WikiCharacterDialogProps) => {
@@ -66,7 +63,6 @@ const WikiCharacterDialog = ({
   return (
     <WikiImportDialog
       onClose={onClose}
-      initialUrl={initialUrl}
       placeholder="https://bg3.wiki/wiki/Halsin"
       importFromUrl={importFromUrl}
     >
