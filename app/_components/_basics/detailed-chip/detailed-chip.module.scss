@@ -34,7 +34,7 @@
   }
 
   /* The title alone, as high as a plain chip */
-  &--small {
+  &--s {
     height: var(--height--chip);
     padding: 0 var(--spacing-padding--text);
   }
@@ -72,7 +72,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 
-    &--small {
+    &--s {
       font-size: var(--font-size--caption-small);
     }
   }

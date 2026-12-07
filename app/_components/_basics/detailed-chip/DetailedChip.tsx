@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SizeEnum } from "@/app/_lib/enums/size.enum";
 import { cx } from "@/app/_lib/class-names";
 import { ButtonVariant } from "@/app/_lib/enums/button-variant.enum";
 import { FaIconStyleEnum } from "@/app/_lib/enums/fa-icon.style.enum";
@@ -24,8 +25,8 @@ type DetailedChipProps = {
   /** Makes the chip a button; not with actions or a delete button, nor when
    * disabled */
   onClick?: () => void;
-  /** "small": the title alone, e.g. in a summary */
-  size?: "regular" | "small";
+  /** SizeEnum.S: the title alone, e.g. in a summary */
+  size?: SizeEnum.M | SizeEnum.S;
   "data-testid"?: string;
 };
 
@@ -43,10 +44,10 @@ const DetailedChip = ({
   deleteAction,
   isDisabled,
   onClick,
-  size = "regular",
+  size = SizeEnum.M,
   "data-testid": dataTestId,
 }: DetailedChipProps) => {
-  const isSmall = size === "small";
+  const isSmall = size === SizeEnum.S;
   // A button can't hold other buttons
   const isClickable =
     Boolean(onClick) && !isDisabled && !deleteAction && !actions;
@@ -58,7 +59,7 @@ const DetailedChip = ({
         Boolean(tooltip) && styles["detailed-chip--with-tooltip"],
         isClickable && styles["detailed-chip--clickable"],
         isDisabled && styles["detailed-chip--disabled"],
-        isSmall && styles["detailed-chip--small"],
+        isSmall && styles["detailed-chip--s"],
       )}
       {...(isClickable
         ? { type: "button" as const, onClick }
@@ -75,7 +76,7 @@ const DetailedChip = ({
           <span
             className={cx(
               styles["detailed-chip__name"],
-              isSmall && styles["detailed-chip__name--small"],
+              isSmall && styles["detailed-chip__name--s"],
             )}
           >
             {title}
@@ -96,7 +97,7 @@ const DetailedChip = ({
               tooltip={deleteAction.tooltip}
               faIcon="xmark"
               faIconStyle={FaIconStyleEnum.SOLID}
-              size="x-small"
+              size={SizeEnum.XS}
               onClick={deleteAction.onClick}
               className={styles["detailed-chip__delete"]}
             />

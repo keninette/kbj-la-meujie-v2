@@ -24,13 +24,13 @@
     color: var(--color-button-text--secondary);
   }
 
-  &--small,
-  &--x-small {
+  &--s,
+  &--xs {
     height: auto;
     line-height: 1;
   }
 
-  &--x-small {
+  &--xs {
     padding: 2px;
     font-size: 0.7rem;
   }

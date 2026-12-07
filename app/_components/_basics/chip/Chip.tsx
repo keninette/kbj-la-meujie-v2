@@ -1,4 +1,5 @@
 import { cx } from "@/app/_lib/class-names";
+import { SizeEnum } from "@/app/_lib/enums/size.enum";
 import { ButtonVariant } from "@/app/_lib/enums/button-variant.enum";
 import { FaIconStyleEnum } from "@/app/_lib/enums/fa-icon.style.enum";
 import IconButton from "../icon-button/IconButton";
@@ -44,7 +45,7 @@ const Chip = ({
           tooltip={deleteAction.tooltip}
           faIcon="xmark"
           faIconStyle={FaIconStyleEnum.SOLID}
-          size="x-small"
+          size={SizeEnum.XS}
           onClick={deleteAction.onClick}
           className={styles["chip__delete"]}
         />

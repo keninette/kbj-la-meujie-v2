@@ -1,4 +1,5 @@
 import { CombatPassive } from "@/app/_lib/types/combat-passive.type";
+import { SizeEnum } from "@/app/_lib/enums/size.enum";
 import DetailedChip from "@/app/_components/_basics/detailed-chip/DetailedChip";
 import FontAwesomeIcon from "@/app/_components/_basics/font-awesome-icon/FontAwesomeIcon";
 import CharacterPortrait from "@/app/combat-tracker/_components/_shared/character-portrait/CharacterPortrait";
@@ -12,8 +13,8 @@ type PassiveChipProps = {
   passive: CombatPassive;
   /** Shows a remove button in the chip, e.g. in the edit form */
   onRemove?: () => void;
-  /** "small": its name alone */
-  size?: "regular" | "small";
+  /** SizeEnum.S: its name alone */
+  size?: SizeEnum.M | SizeEnum.S;
 };
 
 /**

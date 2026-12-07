@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SizeEnum } from "@/app/_lib/enums/size.enum";
 import FontAwesomeIcon from "@/app/_components/_basics/font-awesome-icon/FontAwesomeIcon";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { ABILITIES } from "@/app/_lib/enums/ability.enum";
@@ -51,7 +52,7 @@ const CharacterSummary = ({
               isDisabled={
                 !hasEnoughResources(action, character.actionResourcesLeft)
               }
-              size="small"
+              size={SizeEnum.S}
             />
           ),
         })),
@@ -61,7 +62,7 @@ const CharacterSummary = ({
       title: translate("form.conditions", "combatTracker"),
       chips: (character.conditions ?? []).map((condition) => ({
         key: condition.id,
-        chip: <ConditionChip condition={condition} size="small" />,
+        chip: <ConditionChip condition={condition} size={SizeEnum.S} />,
       })),
     },
     {
@@ -69,7 +70,7 @@ const CharacterSummary = ({
       title: translate("stats.passives", "combatTracker"),
       chips: (character.passives ?? []).map((passive, index) => ({
         key: `${passive.name}-${index}`,
-        chip: <PassiveChip passive={passive} size="small" />,
+        chip: <PassiveChip passive={passive} size={SizeEnum.S} />,
       })),
     },
   ];

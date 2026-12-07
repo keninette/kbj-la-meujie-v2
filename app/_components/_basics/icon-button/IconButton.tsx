@@ -1,4 +1,5 @@
 import { cx } from "@/app/_lib/class-names";
+import { SizeEnum } from "@/app/_lib/enums/size.enum";
 import { ButtonVariant } from "@/app/_lib/enums/button-variant.enum";
 import { FaIconStyleEnum } from "@/app/_lib/enums/fa-icon.style.enum";
 import FontAwesomeIcon from "../font-awesome-icon/FontAwesomeIcon";
@@ -9,9 +10,9 @@ type IconButtonProps = {
   faIcon: string;
   faIconStyle?: FaIconStyleEnum;
   variant?: ButtonVariant;
-  /** "small": as high as the text around it, e.g. in a line of text;
-   * "x-small": with a smaller icon too, e.g. in a chip */
-  size?: "regular" | "small" | "x-small";
+  /** SizeEnum.S: as high as the text around it, e.g. in a line of text;
+   * SizeEnum.XS: with a smaller icon too, e.g. in a chip */
+  size?: SizeEnum;
   onClick?: () => void;
   isDisabled?: boolean;
   type?: "button" | "submit" | "reset";
@@ -28,7 +29,7 @@ const IconButton = ({
   faIcon,
   faIconStyle = FaIconStyleEnum.REGULAR,
   variant = ButtonVariant.FAB,
-  size = "regular",
+  size = SizeEnum.M,
   onClick,
   isDisabled,
   type = "button",
@@ -43,7 +44,7 @@ const IconButton = ({
       className={cx(
         styles["icon-button"],
         styles[`icon-button--${variant}`],
-        size !== "regular" && styles[`icon-button--${size}`],
+        size !== SizeEnum.M && styles[`icon-button--${size}`],
         className,
       )}
       onClick={onClick}

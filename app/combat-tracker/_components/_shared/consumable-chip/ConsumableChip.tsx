@@ -1,4 +1,5 @@
 import { CombatConsumable } from "@/app/_lib/types/combat-consumable.type";
+import { SizeEnum } from "@/app/_lib/enums/size.enum";
 import { ConsumableTypeEnum } from "@/app/_lib/enums/consumable-type.enum";
 import { ButtonVariant } from "@/app/_lib/enums/button-variant.enum";
 import { FaIconStyleEnum } from "@/app/_lib/enums/fa-icon.style.enum";
@@ -64,7 +65,7 @@ const ConsumableChip = ({
               tooltip={getText("consumable.increase")}
               faIcon="plus"
               faIconStyle={FaIconStyleEnum.SOLID}
-              size="x-small"
+              size={SizeEnum.XS}
               onClick={() => onQuantityChange(quantity + 1)}
               data-testid="consumable-increase"
             />
@@ -73,7 +74,7 @@ const ConsumableChip = ({
               tooltip={getText("consumable.decrease")}
               faIcon="minus"
               faIconStyle={FaIconStyleEnum.SOLID}
-              size="x-small"
+              size={SizeEnum.XS}
               onClick={() => onQuantityChange(quantity - 1)}
               isDisabled={quantity === 0}
               data-testid="consumable-decrease"

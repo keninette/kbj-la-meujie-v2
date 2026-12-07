@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import { SizeEnum } from "@/app/_lib/enums/size.enum";
 import { CombatAction } from "@/app/_lib/types/combat-action.type";
 import DetailedChip from "@/app/_components/_basics/detailed-chip/DetailedChip";
 import IconText from "@/app/_components/_basics/icon-text/IconText";
@@ -36,8 +37,8 @@ type ActionChipProps = {
   isDisabled?: boolean;
   /** Makes the chip a button, e.g. to play the action */
   onClick?: () => void;
-  /** "small": its name alone, its details only in the tooltip */
-  size?: "regular" | "small";
+  /** SizeEnum.S: its name alone, its details only in the tooltip */
+  size?: SizeEnum.M | SizeEnum.S;
 };
 
 /** "a · b · c" */
