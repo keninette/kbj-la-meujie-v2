@@ -10,6 +10,8 @@ export type CombatActionDamage = {
    * the best of the two and the scores are unknown (a finesse weapon) */
   abilities?: AbilityEnum[];
   type?: DamageTypeEnum;
+  /** When or how it applies, from the wiki: "Per turn", "Non-lethal" */
+  info?: string;
 };
 
 export type CombatAction = {
@@ -28,6 +30,19 @@ export type CombatAction = {
   isConcentration?: boolean;
   /** "Short rest", "Per turn"... */
   recharge?: string;
+  /** As written on the wiki: meters ("18", "1.5"), or "melee", "ranged",
+   * "self", "weapon" */
+  range?: string;
+  /** Area of effect: "radius", "cone", "line"... */
+  area?: string;
+  areaMeters?: number;
+  /** Turns ("10"), or "until long rest", "permanent"... */
+  duration?: string;
+  /** Meters it pushes the target ("2"), pulls it when negative ("-3"), or
+   * "shove" */
+  push?: string;
+  /** The wiki pages of the conditions it applies: "Prone (condition)" */
+  conditions?: string[];
   /** Weapon or item used, e.g. "Dagger" for a Main Hand Attack */
   item?: string;
   description?: string;

@@ -87,9 +87,21 @@ describe("loadCombat", () => {
             type: "spell",
             costs: ["action", "2"],
             spellLevel: 2,
-            damages: [{ dice: "2d10", type: DamageTypeEnum.RADIANT }],
+            damages: [
+              {
+                dice: "2d10",
+                type: DamageTypeEnum.RADIANT,
+                info: "Per turn",
+              },
+            ],
             save: "CON",
             isConcentration: true,
+            range: "ranged",
+            area: "Radius",
+            areaMeters: 1,
+            duration: "10",
+            push: "-3",
+            conditions: ["Prone (condition)"],
             description: "Call down a beam of light.",
             iconUrl: "https://bg3.wiki/w/images/a/ab/Moonbeam.webp",
             wikiLink: "https://bg3.wiki/wiki/Moonbeam",
@@ -175,6 +187,18 @@ describe("loadCombat", () => {
       }),
     ],
     ["an action without name", withCharacter({ actions: [{ costs: [] }] })],
+    [
+      "an action whose area size is not a number",
+      withCharacter({
+        actions: [{ name: "Fireball", costs: [], areaMeters: "4" }],
+      }),
+    ],
+    [
+      "an action whose conditions are not strings",
+      withCharacter({
+        actions: [{ name: "Shove", costs: [], conditions: [{ id: "prone" }] }],
+      }),
+    ],
   ])("returns null when the stored data has %s", (_, stored) => {
     localStorage.setItem("scratchie-combat-tracker", JSON.stringify(stored));
 

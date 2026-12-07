@@ -1,15 +1,21 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { CombatAction } from "@/app/_lib/types/combat-action.type";
 import DetailedChip from "@/app/_components/_basics/detailed-chip/DetailedChip";
+import IconText from "@/app/_components/_basics/icon-text/IconText";
 import CharacterPortrait from "@/app/combat-tracker/_components/_shared/character-portrait/CharacterPortrait";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { isDisplayableImageUrl } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-wiki.images";
 import {
   ActionGroup,
+  describeArea,
+  describeDuration,
+  describePush,
+  describeRange,
+  describeRecharge,
   parseActionCost,
 } from "@/app/combat-tracker/_lib/combat-action.helper";
 import DamageText from "./_components/damage-text/DamageText";
-import RechargeText from "./_components/recharge-text/RechargeText";
+import ConditionText from "./_components/condition-text/ConditionText";
 import { splitResourceVariant } from "@/app/combat-tracker/_lib/action-resource.helper";
 import {
   getWikiText,
@@ -17,7 +23,6 @@ import {
 } from "@/app/combat-tracker/_lib/wiki-text.helper";
 import TranslatedTooltip from "@/app/combat-tracker/_components/_shared/translated-tooltip/TranslatedTooltip";
 import ActionCostIcon from "@/app/combat-tracker/_components/_shared/action-cost-icon/ActionCostIcon";
-import SaveText from "@/app/combat-tracker/_components/_shared/save-text/SaveText";
 import SpellLevelIcon from "@/app/combat-tracker/_components/_shared/spell-level-icon/SpellLevelIcon";
 import Tooltip from "@/app/_components/_basics/tooltip/Tooltip";
 
@@ -34,6 +39,15 @@ type ActionChipProps = {
   /** "small": its name alone, its details only in the tooltip */
   size?: "regular" | "small";
 };
+
+/** "a · b · c" */
+const joinWithDots = (items: ReactNode[]) =>
+  items.map((item, index) => (
+    <Fragment key={index}>
+      {index > 0 && " · "}
+      {item}
+    </Fragment>
+  ));
 
 /**
  * An action: icon, name (in french when translated), costs and details. Its
@@ -67,21 +81,47 @@ const ActionChip = ({
     ...(action.damages ?? []).map((damage, index) => (
       <DamageText key={`damage-${index}`} damage={damage} />
     )),
-    action.save && <SaveText key="save" save={action.save} />,
+    action.save && (
+      <IconText key="save" faIcon="shield-halved">
+        {action.save}
+      </IconText>
+    ),
     action.isConcentration &&
       translate("actions.concentration", "combatTracker"),
     action.recharge && (
-      <RechargeText key="recharge" recharge={action.recharge} />
+      <IconText key="recharge" faIcon="arrows-rotate">
+        {describeRecharge(action.recharge)}
+      </IconText>
     ),
   ].filter(Boolean);
-  const subtitle =
-    details.length > 0 &&
-    details.map((detail, index) => (
-      <Fragment key={index}>
-        {index > 0 && " · "}
-        {detail}
-      </Fragment>
-    ));
+  const subtitle = details.length > 0 && joinWithDots(details);
+  // Only in the tooltip: "↔ 18 m · ◎ Rayon 4 m · ⌛ 10 tours · ✋ Repousse de
+  // 2 m · [icon] À terre"
+  const effects = [
+    action.range && (
+      <IconText key="range" faIcon="arrows-left-right">
+        {describeRange(action.range)}
+      </IconText>
+    ),
+    action.area && (
+      <IconText key="area" faIcon="circle-dot">
+        {describeArea(action.area, action.areaMeters)}
+      </IconText>
+    ),
+    action.duration && (
+      <IconText key="duration" faIcon="hourglass-half">
+        {describeDuration(action.duration)}
+      </IconText>
+    ),
+    action.push && (
+      <IconText key="push" faIcon="hand">
+        {describePush(action.push)}
+      </IconText>
+    ),
+    ...(action.conditions ?? []).map((page) => (
+      <ConditionText key={page} page={page} />
+    )),
+  ].filter(Boolean);
   const isCantrip = action.spellLevel === 0;
   const cantripLabel = translate("actions.cantrip", "combatTracker");
   // Its costs, then a "0" square for a cantrip, which costs no spell slot
@@ -107,12 +147,20 @@ const ActionChip = ({
   );
   const hasIcons = costs.length > 0 || isCantrip;
   const originalName = [action.name, action.item].filter(Boolean).join(" · ");
-  // Everything at once, whatever the chip's size: "[icons] · [subtitle]"
-  const tooltipDetails = (hasIcons || subtitle) && (
+  // Everything at once, whatever the chip's size: "[icons] · [subtitle]",
+  // then the effects on their own line
+  const firstLine = (hasIcons || subtitle) && (
     <>
       {renderIcons(false)}
       {hasIcons && subtitle && " · "}
       {subtitle}
+    </>
+  );
+  const tooltipDetails = (firstLine || effects.length > 0) && (
+    <>
+      {firstLine}
+      {firstLine && effects.length > 0 && <br />}
+      {joinWithDots(effects)}
     </>
   );
   // Not when it would only repeat the name, e.g. an action typed by hand

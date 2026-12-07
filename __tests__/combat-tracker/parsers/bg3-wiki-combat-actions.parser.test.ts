@@ -264,6 +264,59 @@ describe("bg3-wiki combat actions parser", () => {
       expect(action.wikiLink).toBe("https://bg3.wiki/wiki/Hunter's_Mark");
     });
 
+    it("reads the range, duration, applied conditions and damage notes, as written", () => {
+      const [action] = buildCombatActions(
+        [{ page: "Hunter's Mark" }],
+        [
+          row({
+            page: "Hunter&#039;s Mark",
+            "damage 1": "1d6",
+            "damage 1 info": "Per weapon attack",
+            "feature range": "ranged",
+            duration: "until long rest",
+            conditions: [
+              "Hunter&#039;s Mark Quarry (condition) ",
+              " Hunt Completed (condition)",
+            ],
+          }),
+        ],
+      );
+
+      expect(action).toMatchObject({
+        damages: [{ dice: "1d6", info: "Per weapon attack" }],
+        range: "ranged",
+        duration: "until long rest",
+        conditions: [
+          "Hunter's Mark Quarry (condition)",
+          "Hunt Completed (condition)",
+        ],
+      });
+    });
+
+    it("reads the numbers the table gives as numbers, and no condition from an empty list", () => {
+      const [fireball, shove] = buildCombatActions(
+        [{ page: "Fireball" }, { page: "Shove" }],
+        [
+          row({
+            page: "Fireball",
+            "feature range": 18,
+            aoe: "radius",
+            "aoe m": 4,
+            conditions: [""],
+          }),
+          row({ page: "Shove", "feature range": 1.5, "force m": 1.5 }),
+        ],
+      );
+
+      expect(fireball).toMatchObject({
+        range: "18",
+        area: "radius",
+        areaMeters: 4,
+      });
+      expect(fireball.conditions).toBeUndefined();
+      expect(shove).toMatchObject({ range: "1.5", push: "1.5" });
+    });
+
     it("builds one action per box, in order, with the page's own row", () => {
       const rows = [
         row({

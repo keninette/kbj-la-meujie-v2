@@ -9,7 +9,7 @@ import {
 } from "@/app/combat-tracker/_lib/combat-condition.helper";
 import CharacterPortrait from "@/app/combat-tracker/_components/_shared/character-portrait/CharacterPortrait";
 import TranslatedTooltip from "@/app/combat-tracker/_components/_shared/translated-tooltip/TranslatedTooltip";
-import SaveText from "@/app/combat-tracker/_components/_shared/save-text/SaveText";
+import IconText from "@/app/_components/_basics/icon-text/IconText";
 import { getConditionText } from "@/app/combat-tracker/_lib/condition-text.helper";
 
 type ConditionChipProps = {
@@ -41,7 +41,7 @@ const ConditionChip = ({
     <>
       {duration}
       {duration && save && " · "}
-      {save && <SaveText save={save} />}
+      {save && <IconText faIcon="shield-halved">{save}</IconText>}
     </>
   );
   return (

@@ -1,0 +1,9 @@
+.condition-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+
+  &__icon {
+    flex-shrink: 0;
+  }
+}

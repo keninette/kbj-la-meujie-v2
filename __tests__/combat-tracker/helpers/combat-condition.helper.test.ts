@@ -1,6 +1,7 @@
 import {
   describeConditionDuration,
   describeConditionSave,
+  findBg3ConditionByPage,
 } from "@/app/combat-tracker/_lib/combat-condition.helper";
 
 // dictionnary.ts uses top-level await, unsupported by Jest's CJS environment.
@@ -17,6 +18,18 @@ jest.mock("../../../app/_dictionaries/dictionnary", () => ({
         : "DD",
   hasTranslation: () => false,
 }));
+
+describe("findBg3ConditionByPage", () => {
+  it.each([
+    ["Prone (condition)", "prone"],
+    ["prone (condition)", "prone"],
+    // Our "Poisoned" page has no "(condition)"
+    ["Poisoned (condition)", "poisoned"],
+    ["Rage Impeded (condition)", undefined],
+  ])("finds the condition of %s", (page, id) => {
+    expect(findBg3ConditionByPage(page)?.id).toBe(id);
+  });
+});
 
 describe("describeConditionDuration", () => {
   it.each([

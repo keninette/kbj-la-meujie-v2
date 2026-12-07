@@ -61,7 +61,8 @@ const isCombatActionDamage = (value: unknown): value is CombatActionDamage =>
     (Array.isArray(value.abilities) &&
       value.abilities.every((ability) => ABILITIES.includes(ability)))) &&
   (value.type === undefined ||
-    DAMAGE_TYPES.includes(value.type as DamageTypeEnum));
+    DAMAGE_TYPES.includes(value.type as DamageTypeEnum)) &&
+  isOptional(value.info, "string");
 
 export const isCombatAction = (value: unknown): value is CombatAction =>
   isRecord(value) &&
@@ -76,6 +77,14 @@ export const isCombatAction = (value: unknown): value is CombatAction =>
   isOptional(value.save, "string") &&
   isOptional(value.isConcentration, "boolean") &&
   isOptional(value.recharge, "string") &&
+  isOptional(value.range, "string") &&
+  isOptional(value.area, "string") &&
+  isOptional(value.areaMeters, "number") &&
+  isOptional(value.duration, "string") &&
+  isOptional(value.push, "string") &&
+  (value.conditions === undefined ||
+    (Array.isArray(value.conditions) &&
+      value.conditions.every((condition) => typeof condition === "string"))) &&
   isOptional(value.item, "string") &&
   isOptional(value.description, "string") &&
   isOptional(value.iconUrl, "string") &&

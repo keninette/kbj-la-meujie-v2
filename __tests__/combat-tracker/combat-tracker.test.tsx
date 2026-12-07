@@ -1268,6 +1268,42 @@ describe("CharacterStats action tooltip and short description", () => {
     },
   );
 
+  it("shows the range, area, duration, push and applied conditions of an action in its tooltip only", async () => {
+    renderStats(
+      buildCharacter({
+        actions: [
+          {
+            name: "Thunderwave",
+            costs: ["action"],
+            range: "melee",
+            area: "cube",
+            areaMeters: 5,
+            duration: "2",
+            push: "8",
+            conditions: ["Prone (condition)", "Rage Impeded (condition)"],
+          },
+        ],
+      }),
+    );
+
+    const chip = screen.getByTestId("action-chip");
+    expect(chip).not.toHaveTextContent("actions.range.melee");
+
+    fireEvent.mouseOver(chip);
+
+    const tooltip = await screen.findByRole("tooltip");
+    [
+      "actions.range.melee",
+      "actions.area.cube",
+      "actions.duration.turns",
+      "actions.push.push",
+      // Ours, with its name from the list, and one we don't know
+      "Prone",
+      "Rage Impeded",
+    ].forEach((text) => expect(tooltip).toHaveTextContent(text));
+    expect(tooltip).not.toHaveTextContent("(condition)");
+  });
+
   it("shows the cost icons in the action's tooltip without their own tooltip", async () => {
     renderStats(
       buildCharacter({

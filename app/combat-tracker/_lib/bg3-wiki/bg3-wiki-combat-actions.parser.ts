@@ -34,6 +34,9 @@ export type FeatureBox = {
 /** Dice, or a flat amount the export gives as a number: "1d8", 5 */
 type WikiDice = string | number | null;
 
+/** Text, or a plain number the export gives as a number: "melee", 18 */
+type WikiTextOrNumber = string | number | null;
+
 /** A row of the wiki's "actions" Cargo table, as exported in JSON */
 export type WikiActionRow = {
   page: string;
@@ -43,15 +46,26 @@ export type WikiActionRow = {
   "spell level"?: number | string | null;
   "damage 1"?: WikiDice;
   "damage 1 type"?: string | null;
+  "damage 1 info"?: string | null;
   "damage 2"?: WikiDice;
   "damage 2 type"?: string | null;
+  "damage 2 info"?: string | null;
   "damage 3"?: WikiDice;
   "damage 3 type"?: string | null;
+  "damage 3 info"?: string | null;
   "damage 4"?: WikiDice;
   "damage 4 type"?: string | null;
+  "damage 4 info"?: string | null;
   save?: string | null;
   "is concentration"?: number | boolean | null;
   recharge?: string | null;
+  "feature range"?: WikiTextOrNumber;
+  aoe?: string | null;
+  "aoe m"?: WikiTextOrNumber;
+  duration?: WikiTextOrNumber;
+  "force m"?: WikiTextOrNumber;
+  /** A list field: [""] when there's none */
+  conditions?: string[] | string | null;
   brief?: string | null;
   description?: string | null;
   "hotbar icon"?: string | null;
@@ -66,15 +80,25 @@ export const ACTION_FIELDS = [
   "spell_level",
   "damage_1",
   "damage_1_type",
+  "damage_1_info",
   "damage_2",
   "damage_2_type",
+  "damage_2_info",
   "damage_3",
   "damage_3_type",
+  "damage_3_info",
   "damage_4",
   "damage_4_type",
+  "damage_4_info",
   "save",
   "is_concentration",
   "recharge",
+  "feature_range",
+  "aoe",
+  "aoe_m",
+  "duration",
+  "force_m",
+  "conditions",
   "brief",
   "description",
   "hotbar_icon",
@@ -375,9 +399,42 @@ const toDice = (value: WikiDice | undefined): string | undefined =>
 const parseDamages = (row: WikiActionRow): CombatActionDamage[] =>
   ([1, 2, 3, 4] as const).flatMap((index) => {
     const dice = toDice(row[`damage ${index}`]);
-    const type = parseDamageType(row[`damage ${index} type`]);
-    return dice ? [type ? { dice, type } : { dice }] : [];
+    return dice
+      ? [
+          definedOnly({
+            dice,
+            type: parseDamageType(row[`damage ${index} type`]),
+            info: cleanDescription(row[`damage ${index} info`]) || undefined,
+          }),
+        ]
+      : [];
   });
+
+/** 18 -> "18", "melee" -> "melee"; nothing when empty */
+const toText = (value: WikiTextOrNumber | undefined): string | undefined =>
+  value === null || value === undefined
+    ? undefined
+    : decodeHtmlEntities(String(value)).trim() || undefined;
+
+/** 4 or "4" -> 4; nothing when it isn't a number */
+const toNumber = (value: WikiTextOrNumber | undefined): number | undefined => {
+  const text = toText(value);
+  const number = Number(text);
+  return text === undefined || Number.isNaN(number) ? undefined : number;
+};
+
+/**
+ * ["Prone (condition) ", " Hunter&#039;s Mark Quarry (condition)"] ->
+ * ["Prone (condition)", "Hunter's Mark Quarry (condition)"]; [""] -> none
+ */
+const parseConditions = (
+  value: WikiActionRow["conditions"],
+): string[] | undefined => {
+  const conditions = (Array.isArray(value) ? value : [value])
+    .map((condition) => toText(condition))
+    .filter((condition): condition is string => !!condition);
+  return conditions.length ? conditions : undefined;
+};
 
 /**
  * The ability added to a weapon's damage: DEX for a ranged weapon, FOR for a
@@ -485,6 +542,12 @@ export const buildCombatAction = (
     save: row.save || undefined,
     isConcentration: !!row["is concentration"],
     recharge: box.recharge ?? (row.recharge || undefined),
+    range: toText(row["feature range"]),
+    area: toText(row.aoe),
+    areaMeters: toNumber(row["aoe m"]),
+    duration: toText(row.duration),
+    push: toText(row["force m"]),
+    conditions: parseConditions(row.conditions),
     item: box.item ? capitalize(box.item) : undefined,
     description:
       cleanDescription(row.description) ||
