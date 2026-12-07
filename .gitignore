@@ -49,7 +49,8 @@ next-env.d.ts
 .history/*
 *.code-workspace
 
-# Claude Code personal settings
+# Claude Code settings: all personal, none committed
+.claude/settings.json
 .claude/settings.local.json
 
 # Claude Code subagents' reports
