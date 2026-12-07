@@ -64,12 +64,11 @@ export const describeDamage = (damage: CombatActionDamage): string => {
 };
 
 /**
- * What the action does besides its damages (DamageText shows them), costs
- * and item (in its tooltip): "CON · concentration · Short rest"
+ * What the action does besides its damages (DamageText shows them), save
+ * (SaveText), costs and item (in its tooltip): "concentration · Short rest"
  */
 export const describeActionDetails = (action: CombatAction): string =>
   [
-    action.save,
     action.isConcentration
       ? translate("actions.concentration", "combatTracker")
       : undefined,

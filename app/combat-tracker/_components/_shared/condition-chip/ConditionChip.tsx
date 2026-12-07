@@ -1,7 +1,5 @@
 import DetailedChip from "@/app/_components/_basics/detailed-chip/DetailedChip";
-import FontAwesomeIcon from "@/app/_components/_basics/font-awesome-icon/FontAwesomeIcon";
 import { translate } from "@/app/_dictionaries/dictionnary";
-import { FaIconStyleEnum } from "@/app/_lib/enums/fa-icon.style.enum";
 import { CombatCondition } from "@/app/_lib/types/combat-condition.type";
 import { findBg3Condition } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-conditions";
 import {
@@ -11,6 +9,7 @@ import {
 } from "@/app/combat-tracker/_lib/combat-condition.helper";
 import CharacterPortrait from "@/app/combat-tracker/_components/_shared/character-portrait/CharacterPortrait";
 import TranslatedTooltip from "@/app/combat-tracker/_components/_shared/translated-tooltip/TranslatedTooltip";
+import SaveText from "@/app/combat-tracker/_components/_shared/save-text/SaveText";
 import { getConditionText } from "@/app/combat-tracker/_lib/condition-text.helper";
 
 type ConditionChipProps = {
@@ -41,16 +40,7 @@ const ConditionChip = ({
     <>
       {duration}
       {duration && save && " · "}
-      {save && (
-        <>
-          <FontAwesomeIcon
-            faIcon="shield-halved"
-            faIconStyle={FaIconStyleEnum.SOLID}
-            aria-hidden
-          />{" "}
-          {save}
-        </>
-      )}
+      {save && <SaveText save={save} />}
     </>
   );
   const tooltipDetails = size === "small" ? details : undefined;

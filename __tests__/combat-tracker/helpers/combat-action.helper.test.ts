@@ -135,7 +135,7 @@ describe("describeActionDetails", () => {
     isConcentration: true,
   };
 
-  it("describes the action without its costs, item nor damages", () => {
-    expect(describeActionDetails(moonbeam)).toBe("CON · actions.concentration");
+  it("describes the action without its costs, item, damages nor save", () => {
+    expect(describeActionDetails(moonbeam)).toBe("actions.concentration");
   });
 });

@@ -17,6 +17,7 @@ import {
 } from "@/app/combat-tracker/_lib/wiki-text.helper";
 import TranslatedTooltip from "@/app/combat-tracker/_components/_shared/translated-tooltip/TranslatedTooltip";
 import ActionCostIcon from "@/app/combat-tracker/_components/_shared/action-cost-icon/ActionCostIcon";
+import SaveText from "@/app/combat-tracker/_components/_shared/save-text/SaveText";
 
 type ActionChipProps = {
   action: CombatAction;
@@ -57,12 +58,13 @@ const ActionChip = ({
     : splitResourceVariant(action);
   const title = resourceVariant?.resourceName ?? french.name;
   const variant = resourceVariant?.variant;
-  // "Bear · 2d6+FOR [icon] Tranchant · 1d4 [icon] Feu · CON · concentration"
+  // "Bear · 2d6+FOR [icon] Tranchant · 1d4 [icon] Feu · 🛡 CON · concentration"
   const details = [
     variant,
     ...(action.damages ?? []).map((damage, index) => (
       <DamageText key={`damage-${index}`} damage={damage} />
     )),
+    action.save && <SaveText key="save" save={action.save} />,
     describeActionDetails(action),
   ].filter(Boolean);
   const subtitle =
