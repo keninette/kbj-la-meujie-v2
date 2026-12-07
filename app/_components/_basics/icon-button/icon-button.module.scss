@@ -5,6 +5,11 @@
   @include mixins.button--reset-style;
   padding: var(--spacing-padding--button);
 
+  &:disabled {
+    cursor: not-allowed;
+    opacity: var(--opacity--disabled);
+  }
+
   &--fab {
     @include mixins.button--fab;
   }
@@ -19,8 +24,14 @@
     color: var(--color-button-text--secondary);
   }
 
-  &--small {
+  &--small,
+  &--x-small {
     height: auto;
     line-height: 1;
+  }
+
+  &--x-small {
+    padding: 2px;
+    font-size: 0.7rem;
   }
 }

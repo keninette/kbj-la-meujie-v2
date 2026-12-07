@@ -9,7 +9,7 @@ import { translate } from "@/app/_dictionaries/dictionnary";
 import ContainerBox from "@/app/_components/_basics/container-box/ContainerBox";
 import IdentitySection from "./_components/identity-section/IdentitySection";
 import StatsSection from "./_components/stats-section/StatsSection";
-import ChipListSection from "./_components/chip-list-section/ChipListSection";
+import ConsumablesSection from "./_components/consumables-section/ConsumablesSection";
 import PassivesSection from "./_components/passives-section/PassivesSection";
 import ActionsSection from "./_components/actions-section/ActionsSection";
 import ConditionsSection from "./_components/conditions-section/ConditionsSection";
@@ -137,10 +137,11 @@ const CharacterStats = ({
             conditions={selectedCharacter.conditions}
             onRemoveCondition={onRemoveCondition}
           />
-          <ChipListSection
-            title={translate("stats.usableObjects", "combatTracker")}
-            items={selectedCharacter.usableObjects}
-            data-testid="character-consumables"
+          <ConsumablesSection
+            consumables={selectedCharacter.consumables}
+            onChange={(consumables) =>
+              updateCharacter({ ...selectedCharacter, consumables })
+            }
           />
         </div>
       </ContainerBox>

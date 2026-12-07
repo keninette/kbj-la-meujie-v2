@@ -7,6 +7,8 @@ import {
 } from "@/app/combat-tracker/_lib/local-storage";
 import { CombatCharacter } from "@lib/types/combat-character.type";
 import { NpcAttitudeEnum } from "@/app/_lib/enums/npc-attitude.enum";
+import { ConsumableTypeEnum } from "@/app/_lib/enums/consumable-type.enum";
+import { ConsumableRechargeEnum } from "@/app/_lib/enums/consumable-recharge.enum";
 import { PASSIVE_FEATURE } from "@/app/combat-tracker/_lib/passive-feature.config";
 import { findBg3Passive } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-passives";
 import {
@@ -33,13 +35,38 @@ describe("loadCombat", () => {
     const combat = buildCombat([
       buildCharacter({
         passives: [{ name: "Rage" }, { name: "Vision dans le noir" }],
-        usableObjects: ["Potion de soin"],
+        consumables: [
+          {
+            label: "Potion de soin",
+            quantity: 0,
+            type: ConsumableTypeEnum.POTION,
+            recharge: ConsumableRechargeEnum.LONG_REST,
+          },
+        ],
       }),
     ]);
 
     saveCombat(combat);
 
     expect(loadCombat()).toEqual(combat);
+  });
+
+  it("turns the consumables saved as names into one of each", () => {
+    // As saved before the consumables had a quantity and a type
+    saveCombat(
+      buildCombat([
+        buildCharacter({
+          usableObjects: ["Potion de soin", "Corde"],
+        } as unknown as Partial<CombatCharacter>),
+      ]),
+    );
+
+    const character = loadCombat()?.characters[0];
+    expect(character?.consumables).toEqual([
+      { label: "Potion de soin", quantity: 1, type: ConsumableTypeEnum.OBJECT },
+      { label: "Corde", quantity: 1, type: ConsumableTypeEnum.OBJECT },
+    ]);
+    expect(character).not.toHaveProperty("usableObjects");
   });
 
   it("uses the initiative as roll for characters saved without roll", () => {
@@ -195,8 +222,18 @@ describe("loadCombat", () => {
       withCharacter({ savingThrows: { wis: "6" } }),
     ],
     [
-      "usable objects that are not strings",
+      "old consumables that are not names",
       withCharacter({ usableObjects: [42] }),
+    ],
+    [
+      "a consumable of an unknown type",
+      withCharacter({
+        consumables: [{ label: "Potion", quantity: 1, type: "drink" }],
+      }),
+    ],
+    [
+      "a consumable without quantity",
+      withCharacter({ consumables: [{ label: "Potion", type: "potion" }] }),
     ],
     ["passives without a name", withCharacter({ passives: [{ name: 42 }] })],
     [

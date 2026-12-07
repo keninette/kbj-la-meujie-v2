@@ -13,6 +13,12 @@ import {
   CombatActionDamage,
 } from "../../_lib/types/combat-action.type";
 import { CombatPassive } from "../../_lib/types/combat-passive.type";
+import { CombatConsumable } from "../../_lib/types/combat-consumable.type";
+import {
+  ConsumableTypeEnum,
+  isConsumableType,
+} from "../../_lib/enums/consumable-type.enum";
+import { isConsumableRecharge } from "../../_lib/enums/consumable-recharge.enum";
 import { CombatStatusEnum } from "../../_lib/enums/combat-status.enum";
 import type { Feature, FeatureKind } from "./feature.type";
 import { findBg3Passive } from "./bg3-wiki/bg3-passives";
@@ -99,6 +105,13 @@ export const isCombatPassive = (value: unknown): value is CombatPassive =>
   isOptional(value.iconUrl, "string") &&
   isOptional(value.wikiLink, "string");
 
+const isCombatConsumable = (value: unknown): value is CombatConsumable =>
+  isRecord(value) &&
+  typeof value.label === "string" &&
+  typeof value.quantity === "number" &&
+  isConsumableType(value.type) &&
+  (value.recharge === undefined || isConsumableRecharge(value.recharge));
+
 const isCombatCharacter = (value: unknown): value is CombatCharacter => {
   if (!isRecord(value)) {
     return false;
@@ -114,10 +127,10 @@ const isCombatCharacter = (value: unknown): value is CombatCharacter => {
   const actionsAreValid =
     value.actions === undefined ||
     (Array.isArray(value.actions) && value.actions.every(isCombatAction));
-  const usableObjectsAreValid =
-    value.usableObjects === undefined ||
-    (Array.isArray(value.usableObjects) &&
-      value.usableObjects.every((object) => typeof object === "string"));
+  const consumablesAreValid =
+    value.consumables === undefined ||
+    (Array.isArray(value.consumables) &&
+      value.consumables.every(isCombatConsumable));
 
   return (
     typeof value.id === "string" &&
@@ -149,7 +162,7 @@ const isCombatCharacter = (value: unknown): value is CombatCharacter => {
     conditionsAreValid &&
     passivesAreValid &&
     actionsAreValid &&
-    usableObjectsAreValid
+    consumablesAreValid
   );
 };
 
@@ -239,6 +252,25 @@ const normalizeStoredAction = (action: unknown): unknown => {
   };
 };
 
+/**
+ * Consumables saved as names ("usableObjects"), before they had a quantity
+ * and a type: one object each
+ */
+const normalizeStoredConsumables = ({
+  usableObjects,
+  ...character
+}: Record<string, unknown>) =>
+  Array.isArray(usableObjects)
+    ? {
+        ...character,
+        consumables: usableObjects.map((label) => ({
+          label,
+          quantity: 1,
+          type: ConsumableTypeEnum.OBJECT,
+        })),
+      }
+    : character;
+
 const normalizeStoredCombat = (value: unknown): unknown => {
   if (!isRecord(value)) {
     return value;
@@ -250,7 +282,7 @@ const normalizeStoredCombat = (value: unknown): unknown => {
     list.map((character) =>
       isRecord(character)
         ? {
-            ...character,
+            ...normalizeStoredConsumables(character),
             id: character.id || createId(),
             ...(character.initiativeRoll === undefined && {
               initiativeRoll: character.initiativeScore,

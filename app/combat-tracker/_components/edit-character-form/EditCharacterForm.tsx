@@ -23,7 +23,7 @@ import IdentityFieldset from "./_components/identity-fieldset/IdentityFieldset";
 import CombatFieldset from "./_components/combat-fieldset/CombatFieldset";
 import AbilitiesFieldset from "./_components/abilities-fieldset/AbilitiesFieldset";
 import ActionResourcesFieldset from "./_components/action-resources-fieldset/ActionResourcesFieldset";
-import TextListFieldset from "./_components/text-list-fieldset/TextListFieldset";
+import ConsumablesFieldset from "./_components/consumables-fieldset/ConsumablesFieldset";
 import FeaturesFieldset from "./_components/features-fieldset/FeaturesFieldset";
 import PassiveChip from "@/app/combat-tracker/_components/_shared/passive-chip/PassiveChip";
 import { PASSIVE_FEATURE } from "@/app/combat-tracker/_lib/passive-feature.config";
@@ -343,15 +343,10 @@ const EditCharacterForm = ({
             titleIcon="hand-fist"
             isHighlighted={highlightedFields.includes("actions")}
           />
-          <TextListFieldset
-            title={translate("form.usableObjects", "combatTracker")}
-            titleIcon="flask"
-            inputId="usableObjectName"
-            inputLabel={translate("form.usableObjectName", "combatTracker")}
-            items={character?.usableObjects ?? []}
-            onChange={(usableObjects) => updateCharacter({ usableObjects })}
-            suggestionsTitle={translate("form.wikiLoot", "combatTracker")}
-            suggestions={loot}
+          <ConsumablesFieldset
+            consumables={character?.consumables ?? []}
+            onChange={(consumables) => updateCharacter({ consumables })}
+            loot={loot}
           />
           <ConditionsFieldset
             conditions={character?.conditions ?? []}

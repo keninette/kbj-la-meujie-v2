@@ -9,9 +9,11 @@ type IconButtonProps = {
   faIcon: string;
   faIconStyle?: FaIconStyleEnum;
   variant?: ButtonVariant;
-  /** "small": as high as the text around it, e.g. in a line of text */
-  size?: "regular" | "small";
+  /** "small": as high as the text around it, e.g. in a line of text;
+   * "x-small": with a smaller icon too, e.g. in a chip */
+  size?: "regular" | "small" | "x-small";
   onClick?: () => void;
+  isDisabled?: boolean;
   type?: "button" | "submit" | "reset";
   className?: string;
   /** Names the button for screen readers, and is shown in its tooltip */
@@ -28,6 +30,7 @@ const IconButton = ({
   variant = ButtonVariant.FAB,
   size = "regular",
   onClick,
+  isDisabled,
   type = "button",
   className,
   tooltip,
@@ -40,10 +43,11 @@ const IconButton = ({
       className={cx(
         styles["icon-button"],
         styles[`icon-button--${variant}`],
-        size === "small" && styles["icon-button--small"],
+        size !== "regular" && styles[`icon-button--${size}`],
         className,
       )}
       onClick={onClick}
+      disabled={isDisabled}
       type={type}
       aria-label={tooltip}
       aria-expanded={ariaExpanded}

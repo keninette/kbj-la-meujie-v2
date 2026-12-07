@@ -2,6 +2,7 @@ import { AbilityEnum } from "../enums/ability.enum";
 import { NpcAttitudeEnum } from "../enums/npc-attitude.enum";
 import { CombatAction } from "./combat-action.type";
 import { CombatCondition } from "./combat-condition.type";
+import { CombatConsumable } from "./combat-consumable.type";
 import { CombatPassive } from "./combat-passive.type";
 
 export type CombatCharacter = {
@@ -36,5 +37,5 @@ export type CombatCharacter = {
   conditions?: CombatCondition[];
   passives?: CombatPassive[];
   actions?: CombatAction[];
-  usableObjects?: string[];
+  consumables?: CombatConsumable[];
 };

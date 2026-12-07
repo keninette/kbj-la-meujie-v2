@@ -44,7 +44,7 @@ const Chip = ({
           tooltip={deleteAction.tooltip}
           faIcon="xmark"
           faIconStyle={FaIconStyleEnum.SOLID}
-          size="small"
+          size="x-small"
           onClick={deleteAction.onClick}
           className={styles["chip__delete"]}
         />

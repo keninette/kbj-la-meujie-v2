@@ -11,6 +11,8 @@ import {
 import { CombatCharacter } from "@lib/types/combat-character.type";
 import { NpcAttitudeEnum } from "@/app/_lib/enums/npc-attitude.enum";
 import { DamageTypeEnum } from "@/app/_lib/enums/damage-type.enum";
+import { ConsumableTypeEnum } from "@/app/_lib/enums/consumable-type.enum";
+import { ConsumableRechargeEnum } from "@/app/_lib/enums/consumable-recharge.enum";
 import EditCharacterForm from "@/app/combat-tracker/_components/edit-character-form/EditCharacterForm";
 import CombatActionForm from "@/app/combat-tracker/_components/character-stats/_components/combat-action-form/CombatActionForm";
 import {
@@ -147,7 +149,7 @@ describe("EditCharacterForm fields", () => {
     type("imageUrl", "https://example.com/custom.png");
     addItem("passiveName", "   ");
     addItem("passiveName", "  Rage  ");
-    addItem("usableObjectName", "  Potion  ");
+    addItem("consumableName", "  Potion  ");
     type("movement", "7.5");
     // A decimal movement, e.g. of a dwarf, is a valid value
     expect(screen.getByTestId("movement")).toBeValid();
@@ -162,7 +164,9 @@ describe("EditCharacterForm fields", () => {
         wikiLink: "https://bg3.wiki/wiki/Halsin",
         imageUrl: "https://example.com/custom.png",
         passives: [{ name: "Rage" }],
-        usableObjects: ["Potion"],
+        consumables: [
+          { label: "Potion", quantity: 1, type: ConsumableTypeEnum.OBJECT },
+        ],
         movement: 7.5,
         proficiencyBonus: 3,
         abilities: { dex: 16 },
@@ -546,29 +550,36 @@ describe("EditCharacterForm import from wiki", () => {
       loot: ["Dagger", "Scroll of Grease"],
     });
     const onSubmit = jest.fn();
+    const potion = {
+      label: "Potion",
+      quantity: 2,
+      type: ConsumableTypeEnum.POTION,
+    };
     render(
       <EditCharacterForm
-        initialCharacter={buildCharacter({ usableObjects: ["Potion"] })}
+        initialCharacter={buildCharacter({ consumables: [potion] })}
         onSubmit={onSubmit}
       />,
     );
     expect(lootGroup()).not.toBeInTheDocument();
 
     await runImport(false);
-    const dagger = screen.getByTestId("usableObjectName-suggestion-0");
+    const dagger = screen.getByTestId("consumable-loot-0");
     fireEvent.click(dagger);
-    fireEvent.click(screen.getByTestId("usableObjectName-suggestion-1"));
-    expect(screen.getByTestId("usableObjectName-item-2")).toHaveTextContent(
-      "Scroll of Grease",
-    );
+    fireEvent.click(screen.getByTestId("consumable-loot-1"));
+    expect(screen.getAllByTestId("consumable-chip")).toHaveLength(3);
     // Unticked: removed from the consumables
     fireEvent.click(dagger);
     expect(dagger).not.toBeChecked();
     fireEvent.submit(screen.getByTestId("edit-character-form"));
 
-    expect(onSubmit.mock.calls[0][0].usableObjects).toEqual([
-      "Potion",
-      "Scroll of Grease",
+    expect(onSubmit.mock.calls[0][0].consumables).toEqual([
+      potion,
+      {
+        label: "Scroll of Grease",
+        quantity: 1,
+        type: ConsumableTypeEnum.SCROLL,
+      },
     ]);
   });
 
@@ -578,6 +589,114 @@ describe("EditCharacterForm import from wiki", () => {
     await runImport(false);
 
     expect(lootGroup()).not.toBeInTheDocument();
+  });
+});
+
+describe("consumables", () => {
+  const potion = {
+    label: "Potion de soin",
+    quantity: 1,
+    type: ConsumableTypeEnum.POTION,
+  };
+  const decrease = () => screen.getByTestId("consumable-decrease");
+  const increase = () => screen.getByTestId("consumable-increase");
+
+  it("are added in the form with their quantity (1 by default), type and recharge", () => {
+    const onSubmit = jest.fn();
+    render(
+      <EditCharacterForm
+        initialCharacter={buildCharacter()}
+        onSubmit={onSubmit}
+      />,
+    );
+    expect(screen.getByTestId("consumableQuantity")).toHaveValue(1);
+
+    fireEvent.change(screen.getByTestId("consumableName"), {
+      target: { value: "Baguette de feu" },
+    });
+    fireEvent.change(screen.getByTestId("consumableQuantity"), {
+      target: { value: "3" },
+    });
+    fireEvent.change(screen.getByTestId("consumableType"), {
+      target: { value: ConsumableTypeEnum.OBJECT },
+    });
+    fireEvent.change(screen.getByTestId("consumableRecharge"), {
+      target: { value: ConsumableRechargeEnum.LONG_REST },
+    });
+    fireEvent.click(screen.getByTestId("consumableName-add-button"));
+    fireEvent.submit(screen.getByTestId("edit-character-form"));
+
+    expect(onSubmit.mock.calls[0][0].consumables).toEqual([
+      {
+        label: "Baguette de feu",
+        quantity: 3,
+        type: ConsumableTypeEnum.OBJECT,
+        recharge: ConsumableRechargeEnum.LONG_REST,
+      },
+    ]);
+  });
+
+  it("keep a quantity of 0 in the form, greyed out, until removed", () => {
+    const onSubmit = jest.fn();
+    render(
+      <EditCharacterForm
+        initialCharacter={buildCharacter({ consumables: [potion] })}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    fireEvent.click(increase());
+    fireEvent.click(decrease());
+    fireEvent.click(decrease());
+
+    expect(decrease()).toBeDisabled();
+    expect(screen.getByTestId("consumable-chip")).toHaveClass(
+      "detailed-chip--disabled",
+    );
+    fireEvent.submit(screen.getByTestId("edit-character-form"));
+    expect(onSubmit.mock.calls[0][0].consumables).toEqual([
+      { ...potion, quantity: 0 },
+    ]);
+
+    fireEvent.click(
+      within(screen.getByTestId("consumable-chip")).getByRole("button", {
+        name: "form.remove",
+      }),
+    );
+    fireEvent.submit(screen.getByTestId("edit-character-form"));
+    expect(onSubmit.mock.calls[1][0].consumables).toEqual([]);
+  });
+
+  it("change their quantity in the stats panel, or are removed there", () => {
+    const character = buildCharacter({ consumables: [potion] });
+    const onCharacterChange = jest.fn();
+    render(
+      <CharacterStats
+        selectedCharacter={character}
+        characters={[character]}
+        onCharacterChange={onCharacterChange}
+        onCharactersChange={jest.fn()}
+        onHistoryEdited={jest.fn()}
+        isCombatOngoing
+      />,
+    );
+
+    fireEvent.click(decrease());
+
+    expect(onCharacterChange).toHaveBeenCalledWith({
+      ...character,
+      consumables: [{ ...potion, quantity: 0 }],
+    });
+
+    fireEvent.click(
+      within(screen.getByTestId("consumable-chip")).getByRole("button", {
+        name: "form.remove",
+      }),
+    );
+    expect(onCharacterChange).toHaveBeenLastCalledWith({
+      ...character,
+      consumables: [],
+    });
   });
 });
 

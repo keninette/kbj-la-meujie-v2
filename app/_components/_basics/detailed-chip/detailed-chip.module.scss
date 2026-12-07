@@ -87,8 +87,13 @@
     white-space: nowrap;
   }
 
-  &__delete {
+  &__actions {
+    display: flex;
+    align-items: center;
     flex-shrink: 0;
+  }
+
+  &__delete {
     margin-right: calc(-1 * var(--spacing-padding--text));
   }
 }

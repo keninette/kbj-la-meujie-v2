@@ -1,13 +1,13 @@
 @use "app/mixins";
 
-.text-list-fieldset {
-  &__suggestions {
+.consumables-fieldset {
+  &__loot {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-padding--button);
   }
 
-  &__suggestions-title {
+  &__loot-title {
     @include mixins.form-label;
   }
 }

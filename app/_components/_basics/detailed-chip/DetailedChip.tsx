@@ -16,10 +16,13 @@ type DetailedChipProps = {
   subtitle?: ReactNode;
   /** Shown on hover and focus */
   tooltip?: ReactNode;
+  /** Buttons shown before the delete button, e.g. to change a quantity */
+  actions?: ReactNode;
   deleteAction?: { onClick: () => void; tooltip: string };
   /** Greyed out, e.g. an action whose resource has no use left */
   isDisabled?: boolean;
-  /** Makes the chip a button; not with a delete button, nor when disabled */
+  /** Makes the chip a button; not with actions or a delete button, nor when
+   * disabled */
   onClick?: () => void;
   /** "small": the title alone, e.g. in a summary */
   size?: "regular" | "small";
@@ -36,6 +39,7 @@ const DetailedChip = ({
   titleAdornment,
   subtitle,
   tooltip,
+  actions,
   deleteAction,
   isDisabled,
   onClick,
@@ -43,8 +47,9 @@ const DetailedChip = ({
   "data-testid": dataTestId,
 }: DetailedChipProps) => {
   const isSmall = size === "small";
-  // A button can't hold the delete button
-  const isClickable = Boolean(onClick) && !isDisabled && !deleteAction;
+  // A button can't hold other buttons
+  const isClickable =
+    Boolean(onClick) && !isDisabled && !deleteAction && !actions;
   const Root = isClickable ? "button" : "span";
   const chip = (
     <Root
@@ -81,16 +86,22 @@ const DetailedChip = ({
           <span className={styles["detailed-chip__subtitle"]}>{subtitle}</span>
         )}
       </span>
-      {deleteAction && (
-        <IconButton
-          variant={ButtonVariant.TERTIARY}
-          tooltip={deleteAction.tooltip}
-          faIcon="xmark"
-          faIconStyle={FaIconStyleEnum.SOLID}
-          size="small"
-          onClick={deleteAction.onClick}
-          className={styles["detailed-chip__delete"]}
-        />
+      {/* Together, closer than the text, centered */}
+      {(actions || deleteAction) && (
+        <span className={styles["detailed-chip__actions"]}>
+          {actions}
+          {deleteAction && (
+            <IconButton
+              variant={ButtonVariant.TERTIARY}
+              tooltip={deleteAction.tooltip}
+              faIcon="xmark"
+              faIconStyle={FaIconStyleEnum.SOLID}
+              size="x-small"
+              onClick={deleteAction.onClick}
+              className={styles["detailed-chip__delete"]}
+            />
+          )}
+        </span>
       )}
     </Root>
   );
