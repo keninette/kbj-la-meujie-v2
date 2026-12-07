@@ -102,6 +102,7 @@ describe("loadCombat", () => {
             duration: "10",
             push: "-3",
             conditions: ["Prone (condition)"],
+            higherLevels: "Damage increases by 1d10 Radiant per level.",
             description: "Call down a beam of light.",
             iconUrl: "https://bg3.wiki/w/images/a/ab/Moonbeam.webp",
             wikiLink: "https://bg3.wiki/wiki/Moonbeam",

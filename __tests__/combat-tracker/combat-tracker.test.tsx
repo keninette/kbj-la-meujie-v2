@@ -1342,6 +1342,7 @@ describe("CharacterStats action tooltip and short description", () => {
             name: "Fire Bolt",
             costs: ["action"],
             description: "Hurl a mote of fire.",
+            higherLevels: "Hurl another mote.",
             wikiLink: "https://bg3.wiki/wiki/Fire_Bolt",
           },
         ],
@@ -1358,10 +1359,16 @@ describe("CharacterStats action tooltip and short description", () => {
       within(tooltip).getByTestId("tooltip-original-name"),
     ).toHaveTextContent("Fire Bolt");
     expect(tooltip).toHaveTextContent("fire-bolt.description");
+    expect(
+      within(tooltip).getByTestId("tooltip-higher-levels"),
+    ).toHaveTextContent("stats.higherLevels fire-bolt.higherLevels");
 
     fireEvent.click(within(tooltip).getByTestId("language-switch"));
 
     expect(tooltip).toHaveTextContent("Hurl a mote of fire.");
+    expect(
+      within(tooltip).getByTestId("tooltip-higher-levels"),
+    ).toHaveTextContent("Hurl another mote.");
   });
 
   it("shows one of our passives in french with its icon, and its english description on demand", async () => {

@@ -36,6 +36,11 @@
     margin-bottom: var(--spacing-padding--button);
   }
 
+  &__higher-levels {
+    display: block;
+    margin-top: var(--spacing-padding--button);
+  }
+
   &__wiki-link {
     display: block;
     width: fit-content;

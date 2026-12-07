@@ -43,6 +43,9 @@ export type CombatAction = {
   push?: string;
   /** The wiki pages of the conditions it applies: "Prone (condition)" */
   conditions?: string[];
+  /** What casting the spell with a higher slot adds, in english: "Creates
+   * one additional dart per level" */
+  higherLevels?: string;
   /** Weapon or item used, e.g. "Dagger" for a Main Hand Attack */
   item?: string;
   description?: string;

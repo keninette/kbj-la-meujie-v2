@@ -10,6 +10,7 @@ import {
   getWeaponDamages,
   parseCosts,
   parseDamageType,
+  parseHigherLevels,
   uniqueFeatureBoxes,
   WikiActionRow,
   WikiWeaponRow,
@@ -223,6 +224,45 @@ describe("bg3-wiki combat actions parser", () => {
       ["nothing of a missing description", null, ""],
     ])("cleans %s", (_, description, expected) => {
       expect(cleanDescription(description)).toBe(expected);
+    });
+  });
+
+  describe("parseHigherLevels", () => {
+    it.each([
+      [
+        // Trimmed from the Magic Missile page
+        "renders the damage templates",
+        "| higher levels = Creates one additional dart per level also dealing {{DamageText|1d4 + 1|Force}}.",
+        "Creates one additional dart per level also dealing 1d4 + 1 Force.",
+      ],
+      [
+        // Trimmed from the Counterspell page
+        "removes an 'Upcast:' prefix",
+        "| higher levels = Upcast: Counters spells of higher levels without a check.",
+        "Counters spells of higher levels without a check.",
+      ],
+      [
+        // Trimmed from the Hold Person page
+        "removes a list bullet and an 'Upcasting:' prefix",
+        "| higher levels = * Upcasting: Affects an additional target for each spell slot level above 2nd.",
+        "Affects an additional target for each spell slot level above 2nd.",
+      ],
+    ])("%s", (_, parameter, expected) => {
+      const wikitext = `{{Feature page\n| name = Spell\n${parameter}\n}}`;
+      expect(parseHigherLevels(wikitext)).toBe(expected);
+    });
+
+    it.each([
+      [
+        "a spell page without the parameter",
+        "{{Feature page\n| name = Spell\n}}",
+      ],
+      [
+        "a page that isn't an action",
+        "{{Passive feature page\n| higher levels = More\n}}",
+      ],
+    ])("reads nothing of %s", (_, wikitext) => {
+      expect(parseHigherLevels(wikitext)).toBeUndefined();
     });
   });
 

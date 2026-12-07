@@ -19,7 +19,7 @@ This folder holds everything that reads the wiki. The rest of the app only knows
 
 Our Baldur's Gate 3 data, read from the wiki once:
 
-- `bg3-actions.ts`: the 319 actions most used by the wiki's creatures, with their costs, damages, range, area, duration, push, applied conditions, description, icon and link (see "Which actions are in the list" below).
+- `bg3-actions.ts`: the 319 actions most used by the wiki's creatures, with their costs, damages, range, area, duration, push, applied conditions, description, what upcasting adds, icon and link (see "Which actions are in the list" below).
 - `bg3-action-resources.ts`: spell slots and class resources (rage, wild shape…), with the wiki's aliases and icons.
 - `bg3-conditions.ts`: the game's conditions.
 - `bg3-passives.ts`: the 200 passives most used by the wiki's creatures, with their description, icon and link (see "Passives" below).
@@ -37,7 +37,7 @@ Translations are in `app/_dictionaries/fr/`: `dnd-conditions.fr.json`, `dnd-acti
    1. **Feature boxes.** We list the `{{Feature box|…}}` and `{{Reaction box|…}}` of the "Attacks and actions" section (or of the whole page if it has none), with their `item=`, `cost=` and `recharge=` overrides.
    2. **Redirects.** We resolve each box's page title (`Firebolt` → `Fire Bolt`), since the Cargo tables only know the real titles.
    3. **The `actions` table.** A box of our list (`findBg3Action`, without case) that doesn't change its action (no `item=`, `cost=` or `recharge=`) is our copy from `bg3-actions.ts`, with no request. For the other boxes, we read the rows through `Special:CargoExport` (see below): costs, damages, save, concentration, range, area, duration, push, applied conditions, description, icon. The actions keep the page's order.
-   4. **Icons and weapons, in parallel.** We find the URLs of the action icons. For an attack dealing "weapon" damage with an `item=`, we read the `weapons` table for that weapon's damage (see below).
+   4. **Icons, weapons and upcasting, in parallel.** We find the URLs of the action icons. For an attack dealing "weapon" damage with an `item=`, we read the `weapons` table for that weapon's damage (see below). For a spell of level 1 or more, we read what upcasting adds on its page (see below).
 5. **The passives,** without any request: their names are looked up in `bg3-passives.ts` (see below).
 6. **The resistances.** We find the URLs of their icons.
 7. **The portrait.** We try several image file names from the infobox, best first, and keep the first one that exists.
@@ -95,7 +95,8 @@ We read them with `index.php?title=Special:CargoExport&format=json&tables=…&fi
 - **Damage notes** (`damage_N_info`: "Per turn", "Non-lethal") go through `cleanDescription`, since some hold markup (a saving throw icon), and are stored on their damage (`info`). They're free text (about 50 on the whole wiki): only the 18 of our list are translated (`describeDamageInfo`), the others stay in English.
 - **Range, area, duration, push and applied conditions** (`feature_range`, `aoe` and `aoe_m`, `duration`, `force_m`, `conditions`) are stored **as written on the wiki**, trimmed and decoded, and translated when shown (`describeRange`, `describeArea`, `describeDuration`, `describePush` in `combat-action.helper.ts`). A value we don't know stays as written. The wiki isn't consistent: `"radius"` and `"Radius"`, `"until combat end"` and `"until end of combat"`, numbers given as JSON numbers (`18`, `1.5`), a negative push for a pull (`-3`), `"shove"` for Shove (its distance depends on Strength).
 - **Applied conditions** are a list of pages (`"Prone (condition)"`), `[""]` when there's none, sometimes with spaces around. One of our conditions shows its French name and icon (`findBg3ConditionByPage`, without case and with or without "(condition)"); another one its page name without "(condition)".
-- **Not read:** the attack roll and the spell properties (school, ritual, upcast), which the combat tracker doesn't need.
+- **What upcasting adds** isn't in the `actions` table, which only has `can_upcast`. It's the `higher levels` parameter of the spell page's `{{Feature page}}`: `fetchHigherLevels` reads the wikitext of the spells of level 1 or more with the API (`prop=revisions`, 50 pages a request, no rate limit), and `parseHigherLevels` renders its `{{DamageText}}`, cleans it like a description and drops the wiki's "Upcast:" / "\* Upcasting:" prefixes. Most spells have none (60 of the 123 of our list have one). It's shown under the description, in French when translated (`<page id>.higherLevels`).
+- **Not read:** the attack roll and the spell properties (school, ritual), which the combat tracker doesn't need.
 - **Descriptions.** They come as escaped HTML mixed with wiki markup (icons, links, damage colour spans). `cleanDescription` turns them into plain text.
 
 ### Passives and resistances
@@ -133,11 +134,11 @@ The wiki is in English only. The French texts are ours, in dictionaries keyed by
 3. Count the feature boxes, once per page, by page id (`toWikiPageId`), and keep the actions used at least 3 times, most used first.
 4. Read their rows in the `actions` table (`ACTION_FIELDS`, `buildPagesWhere`), in batches of 50, slowly (see the rate limits), and the URLs of their icons (`prop=imageinfo`).
 5. Build them through the parser itself, in a temporary Jest test: `buildCombatActions`, with boxes holding only the page, so an attack keeps its `"weapon"` damage.
-6. Write `bg3-actions.ts` (damage types as `DamageTypeEnum` values), and add the French `<page id>.name` and `<page id>.description` of the new ones to `dnd-actions.fr.json`. `bg3-actions.test.ts` checks that none is missing.
+6. Write `bg3-actions.ts` (damage types as `DamageTypeEnum` values), and add the French `<page id>.name`, `<page id>.description` and `<page id>.higherLevels` (when it has one) of the new ones to `dnd-actions.fr.json`. `bg3-actions.test.ts` checks that none is missing.
 
-**Adding a field to the list without regenerating it.** A full regeneration would also bring every change made on the wiki since, descriptions included, while our French texts were written for the old ones. To add only a new field (as done for the range, area, duration, push, conditions and damage notes):
+**Adding a field to the list without regenerating it.** A full regeneration would also bring every change made on the wiki since, descriptions included, while our French texts were written for the old ones. To add only a new field (as done for the range, area, duration, push, conditions, damage notes and what upcasting adds):
 
-1. Download the rows of the 319 pages (`ACTION_FIELDS`, `buildPagesWhere`) into a JSON file, from a Node script, in batches of 50, 20 s apart, waiting a minute after a 429. A Jest test calling the wiki itself was refused for minutes.
+1. Download the rows of the 319 pages (`ACTION_FIELDS`, `buildPagesWhere`), or their wikitext for a field read on the page (what upcasting adds), into a JSON file, from a Node script, in batches of 50, 20 s apart, waiting a minute after a 429. A Jest test calling the wiki itself was refused for minutes.
 2. In a temporary Jest test, build each action through the parser (`buildCombatActions` with a box holding only the page), take only the new fields from it, add them to the action of `BG3_ACTIONS`, and write the file back (damage types as `DamageTypeEnum` values), in `CombatAction`'s key order. Check that the diff only adds lines.
 
 Several actions share a name ("Bite", "Claws", "Multiattack"): their French name holds the creature, "Morsure (loup)", to tell them apart in the form's list.

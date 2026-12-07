@@ -16,6 +16,13 @@ describe("BG3_ACTIONS", () => {
     expect(untranslated).toEqual([]);
   });
 
+  it("has a french text of what upcasting adds for every spell having one", () => {
+    const untranslated = BG3_ACTIONS.filter((action) => action.higherLevels)
+      .map((action) => `${getWikiTextId(action)}.higherLevels`)
+      .filter((key) => !(key in dndActions));
+    expect(untranslated).toEqual([]);
+  });
+
   it("lists each wiki page once", () => {
     const pages = BG3_ACTIONS.map((action) => action.wikiLink);
     expect(new Set(pages).size).toBe(pages.length);

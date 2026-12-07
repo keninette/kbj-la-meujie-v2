@@ -11,6 +11,7 @@ import { BG3_ACTIONS } from "./bg3-actions";
 import {
   buildWikiLink,
   extractPageTitleFromUrl,
+  parseTemplate,
   splitTopLevelParams,
   stripWikiMarkup,
   toFileTitle,
@@ -382,6 +383,39 @@ export const cleanDescription = (value: string | null | undefined): string => {
 };
 
 /**
+ * Renders the templates that the pages' texts (passive descriptions, a
+ * spell's higher levels) use as words, which the generic cleaning would drop
+ * or cut: "{{Advantage}}" -> "Advantage", "{{SavingThrow}}s" -> "Saving
+ * Throws", "{{dist|m=3}}" -> "3 m", "{{DamageText|1|Healing}}" or
+ * "{{damage text|1|Healing}}" -> "1 Healing".
+ */
+export const renderDescriptionTemplates = (value: string): string =>
+  value
+    .replace(/\{\{\s*dist\s*\|\s*m\s*=\s*([^|}]+?)\s*\}\}/gi, "$1 m")
+    .replace(
+      /\{\{\s*Damage\s*Text\s*\|([^|}]+)\|([^|}]+)\}\}/gi,
+      (_match, amount: string, type: string) =>
+        `${amount.trim()} ${type.trim()}`,
+    )
+    .replace(/\{\{\s*([^|{}]+?)\s*\}\}/g, (_match, name: string) =>
+      name.replace(/([a-z])([A-Z])/g, "$1 $2"),
+    );
+
+/**
+ * What casting the spell with a higher slot adds, from the {{Feature page}} of
+ * its page: "[[Upcasting]]: Creates one additional dart per level also dealing
+ * {{damage text|1d4 + 1|Force}}." -> "Creates one additional dart per level
+ * also dealing 1d4 + 1 Force." Without the list bullet and the "Upcast:" or
+ * "Upcasting:" some pages start with.
+ */
+export const parseHigherLevels = (wikitext: string): string | undefined =>
+  cleanDescription(
+    renderDescriptionTemplates(
+      parseTemplate(wikitext, ACTION_PAGE_TEMPLATE)?.["higher levels"] ?? "",
+    ),
+  ).replace(/^\*?\s*(Upcast(ing)?\s*:\s*)?/i, "") || undefined;
+
+/**
  * "Fire" -> fire. A type we don't know ("Weapon", when the weapon isn't
  * found) is left out.
  */
@@ -526,6 +560,8 @@ export const buildCombatAction = (
   iconUrl?: string,
   /** The damages of the box's item, which replace a "weapon" damage */
   weaponDamages: CombatActionDamage[] = [],
+  /** What upcasting adds, read on the spell's page (parseHigherLevels) */
+  higherLevels?: string,
 ): CombatAction => {
   const damages = parseDamages(row).flatMap((damage) =>
     damage.dice.toLowerCase() === WEAPON_DAMAGE && weaponDamages.length
@@ -548,6 +584,7 @@ export const buildCombatAction = (
     duration: toText(row.duration),
     push: toText(row["force m"]),
     conditions: parseConditions(row.conditions),
+    higherLevels,
     item: box.item ? capitalize(box.item) : undefined,
     description:
       cleanDescription(row.description) ||
@@ -575,10 +612,13 @@ export const buildCombatActions = (
     iconUrls = new Map(),
     weapons = [],
     abilities = {},
+    higherLevels = new Map(),
   }: {
     iconUrls?: Map<string, string>;
     weapons?: WikiWeaponRow[];
     abilities?: Partial<Record<AbilityEnum, number>>;
+    /** What upcasting adds, by the row's page */
+    higherLevels?: Map<string, string>;
   } = {},
 ): CombatAction[] =>
   boxes.flatMap((box) => {
@@ -596,6 +636,7 @@ export const buildCombatActions = (
         row,
         iconFile ? iconUrls.get(iconFile) : undefined,
         weapon ? getWeaponDamages(weapon, abilities) : [],
+        higherLevels.get(row.page),
       ),
     ];
   });

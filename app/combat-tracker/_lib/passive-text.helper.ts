@@ -29,7 +29,7 @@ export const getPassiveText = (
 ): { name: string; description: string } => {
   const text = getWikiText(passive, language, "dndPassives");
   return {
-    ...text,
     name: (language === "fr" && translateResistance(passive.name)) || text.name,
+    description: text.description,
   };
 };

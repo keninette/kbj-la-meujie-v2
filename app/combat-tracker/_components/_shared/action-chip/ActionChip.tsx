@@ -66,6 +66,7 @@ const ActionChip = ({
     .map(parseActionCost)
     .filter((cost) => cost.kind !== group);
   const french = getWikiText(action, "fr");
+  const english = getWikiText(action, "en");
   // Not translated and named after its class resource: "Forme sauvage" for
   // "Wild Shape: Bear", whose name moves to the tooltip, and its variant
   // ("Bear") to the subtitle, to tell the forms apart
@@ -169,6 +170,7 @@ const ActionChip = ({
     originalName !== title ||
     tooltipDetails ||
     french.description ||
+    french.higherLevels ||
     action.wikiLink,
   );
 
@@ -196,7 +198,11 @@ const ActionChip = ({
             details={tooltipDetails || undefined}
             descriptions={{
               fr: french.description,
-              en: getWikiText(action, "en").description,
+              en: english.description,
+            }}
+            higherLevels={{
+              fr: french.higherLevels,
+              en: english.higherLevels,
             }}
             wikiLink={action.wikiLink}
           />

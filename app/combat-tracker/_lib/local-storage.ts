@@ -85,6 +85,7 @@ export const isCombatAction = (value: unknown): value is CombatAction =>
   (value.conditions === undefined ||
     (Array.isArray(value.conditions) &&
       value.conditions.every((condition) => typeof condition === "string"))) &&
+  isOptional(value.higherLevels, "string") &&
   isOptional(value.item, "string") &&
   isOptional(value.description, "string") &&
   isOptional(value.iconUrl, "string") &&

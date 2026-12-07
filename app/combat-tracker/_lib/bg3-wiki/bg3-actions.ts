@@ -86,6 +86,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "ranged",
     duration: "10",
     conditions: ["Ensnared (Ensnaring Strike) (condition)"],
+    higherLevels:
+      "Ensnared (Ensnaring Strike) condition deals an extra 1d6 Piercing damage per level.",
     description:
       "Your attack summons thorny vines that possibly Ensnare your target.",
     iconUrl:
@@ -226,6 +228,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
       },
     ],
     range: "melee",
+    higherLevels:
+      "Heals an additional 1d8 Healing for each spell slot level above 1st.",
     description: "Heal a creature you can touch.",
     iconUrl: "https://bg3.wiki/w/images/8/85/Cure_Wounds_Unfaded_Icon.webp",
     wikiLink: "https://bg3.wiki/wiki/Cure_Wounds",
@@ -271,6 +275,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     area: "radius",
     areaMeters: 2,
     duration: "2",
+    higherLevels:
+      "Casting this spell at a higher level deals an extra 1d6 Cold damage for each Spell Slot Level above 1st.",
     description:
       "Throw a shard of ice that deals 1d10 Piercing damage. It explodes and deals 2d6 Cold damage to anyone nearby. It leaves an Ice surface. On miss, the shard of ice still explodes.",
     iconUrl: "https://bg3.wiki/w/images/c/c0/Ice_Knife_Unfaded_Icon.webp",
@@ -315,6 +321,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     area: "cube",
     areaMeters: 5,
     push: "8",
+    higherLevels:
+      "Casting this spell at a higher level deals an extra 1d8 Thunder damage for each spell slot level above 1st.",
     description:
       "Release a wave of thunderous force that pushes away all creatures and objects in an area, while also dealing Thunder damage.",
     iconUrl: "https://bg3.wiki/w/images/2/2b/Thunderwave_Unfaded_Icon.webp",
@@ -350,6 +358,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     ],
     save: "CON",
     range: "9",
+    higherLevels:
+      "Casting this spell at a higher level deals an extra 1d8 Necrotic damage for each spell slot level above 4th.",
     description:
       "Deals 8d8 Necrotic damage to a target. Plants take maximum damage from this spell, and have Disadvantage on the Saving Throw against it.",
     iconUrl: "https://bg3.wiki/w/images/d/dc/Blight_Unfaded_Icon.webp",
@@ -527,6 +537,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     type: "spell",
     costs: ["reaction", "3"],
     spellLevel: 3,
+    higherLevels:
+      "Counterspell can be upcast to counter spells of higher levels without requiring a check.",
     description: "Try to stop a spell being cast.",
     iconUrl: "https://bg3.wiki/w/images/3/35/Counterspell_Unfaded_Icon.webp",
     wikiLink: "https://bg3.wiki/wiki/Counterspell",
@@ -565,6 +577,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "ranged",
     duration: "1",
     conditions: ["Melf's Acid Arrow (condition)"],
+    higherLevels:
+      "Casting this spell at a higher level deals an extra 2d4 Acid damage (1d4 Acid on impact and at the end of target's turn) for each spell slot level above 2nd.",
     description:
       "Shoot a green arrow that bursts in a spray of acid. Deals 4d4 Acid damage immediately and 2d4 Acid damage at the end of the target's next turn. If the spell misses, the target still takes half the initial damage, but no damage at the end of its next turn.",
     iconUrl:
@@ -610,6 +624,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "ranged",
     duration: "2",
     conditions: ["Poisoned (condition)"],
+    higherLevels:
+      "Casting this spell at a higher level deals an extra 1d8 Poison damage for each spell slot level above 1st.",
     description: "Possibly Poisons the target.",
     iconUrl: "https://bg3.wiki/w/images/e/ec/Ray_of_Sickness_Unfaded_Icon.webp",
     wikiLink: "https://bg3.wiki/wiki/Ray_of_Sickness",
@@ -643,6 +659,7 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "18",
     duration: "2",
     conditions: ["Guiding Bolt (condition)"],
+    higherLevels: "Deals an additional 1d6 Radiant damage per level.",
     description: "The next attack roll against this target has Advantage.",
     iconUrl: "https://bg3.wiki/w/images/8/82/Guiding_Bolt_Unfaded_Icon.webp",
     wikiLink: "https://bg3.wiki/wiki/Guiding_Bolt",
@@ -684,6 +701,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "ranged",
     duration: "10",
     conditions: ["Hold Person (condition)"],
+    higherLevels:
+      "Affects an additional target for each spell slot level above 2nd.",
     description:
       "Hold a humanoid enemy still. They can't move, act, or react. Attacks from within 3 m (10 ft) are always Critical Hits. At the end of each turn, the affected creature can make a Wisdom Saving Throw to end this condition.",
     iconUrl: "https://bg3.wiki/w/images/7/7e/Hold_Person_Unfaded_Icon.webp",
@@ -725,6 +744,7 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
       },
     ],
     range: "melee",
+    higherLevels: "Deals an additional 1d10 Necrotic damage per level.",
     description: "Putrefy a creature with Necrotic energy filling your hands.",
     iconUrl: "https://bg3.wiki/w/images/f/f4/Inflict_Wounds_Unfaded_Icon.webp",
     wikiLink: "https://bg3.wiki/wiki/Inflict_Wounds",
@@ -738,6 +758,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "ranged",
     duration: "10",
     conditions: ["Blindness (condition)"],
+    higherLevels:
+      "Affects an additional target for each spell slot level above 2nd.",
     description:
       "Blind a creature. Attack Rolls against it have Advantage and the foe attacks with Disadvantage.",
     iconUrl: "https://bg3.wiki/w/images/1/13/Blindness_Unfaded_Icon.webp",
@@ -829,6 +851,7 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "Self",
     area: "Cone",
     areaMeters: 5,
+    higherLevels: "Deals an additional 1d6 Fire per level.",
     description: "Each flammable target is hit with 3d6 Fire damage.",
     iconUrl: "https://bg3.wiki/w/images/3/37/Burning_Hands_Unfaded_Icon.webp",
     wikiLink: "https://bg3.wiki/wiki/Burning_Hands",
@@ -882,6 +905,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "ranged",
     duration: "1",
     conditions: ["Command: Grovel (condition)"],
+    higherLevels:
+      "Affects an additional target for each spell slot level above 1st.",
     description:
       "Command a creature to fall Prone immediately and do nothing else.",
     iconUrl: "https://bg3.wiki/w/images/0/09/Command_Grovel_Unfaded_Icon.webp",
@@ -905,6 +930,7 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "weapon",
     duration: "10",
     conditions: ["Branding Smite (condition)"],
+    higherLevels: "Deals an additional 1d6 Radiant damage per level.",
     description:
       "Your weapon gleams with astral radiance as you strike and possibly mark your targets with light, preventing it from turning Invisible.",
     iconUrl:
@@ -989,6 +1015,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     areaMeters: 9,
     duration: "until long rest",
     conditions: ["Aid (condition)"],
+    higherLevels:
+      "Casting this spell at a higher level increases the target's maximum health by an additional 5 Healing for each spell slot level above 2nd.",
     description:
       "Bolster your allies with toughness and resolve to heal and increase their Hit Points maximum.",
     iconUrl: "https://bg3.wiki/w/images/a/a1/Aid_Unfaded_Icon.webp",
@@ -1068,6 +1096,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "9",
     duration: "10",
     conditions: ["Bless (condition)"],
+    higherLevels:
+      "Affects an additional target for each spell slot level above 1st.",
     description:
       "Bless up to 3 creatures. They gain a +1d4 bonus to Attack Rolls and Saving Throws.",
     iconUrl: "https://bg3.wiki/w/images/e/e5/Bless_Unfaded_Icon.webp",
@@ -1111,6 +1141,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
       },
     ],
     range: "18",
+    higherLevels:
+      "Creates one additional dart per level also dealing 1d4 + 1 Force.",
     description:
       "Shoot 3 magical darts, each dealing 1d4 + 1 Force damage. They always hit their target.",
     iconUrl: "https://bg3.wiki/w/images/c/c4/Magic_Missile_Unfaded_Icon.webp",
@@ -1162,6 +1194,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     areaMeters: 3,
     duration: "10",
     conditions: ["Spirit Guardians Aura (condition)"],
+    higherLevels:
+      "When the spell is cast using a 4th Level spell slot or higher, damage increases by 1d8 Necrotic damage for each spell slot level above 3rd.",
     description: "Call forth spirits to protect the area around you.",
     iconUrl:
       "https://bg3.wiki/w/images/b/b4/Spirit_Guardians_Unfaded_Icon.webp",
@@ -1204,6 +1238,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
       },
     ],
     range: "ranged",
+    higherLevels:
+      "Casting this spell at a higher level heals an extra 1d8 Healing for each spell slot level above 5th.",
     description:
       "Unleash a soothing hum of energy that heals you and nearby allies.",
     iconUrl:
@@ -1312,6 +1348,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "ranged",
     duration: "2",
     conditions: ["Sleeping (condition)"],
+    higherLevels:
+      "Affect creatures with more hit points at higher levels. The total hit points of creatures this spell can affect is increased by 8 hit points per level.",
     description:
       "Put creatures into a magical slumber. Select targets up to a combined 24 Hit Points.",
     iconUrl: "https://bg3.wiki/w/images/9/9b/Sleep_Unfaded_Icon.webp",
@@ -1332,6 +1370,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "18",
     area: "radius",
     areaMeters: 4,
+    higherLevels:
+      "When the spell is cast using a 4th level slot or higher, damage increases by 1d6 Fire for each spell slot level above 3rd.",
     description:
       "Shoot a bright flame from your fingers that explodes upon contact, torching everything in the vicinity for 8d6 Fire damage.",
     iconUrl: "https://bg3.wiki/w/images/2/29/Fireball_Unfaded_Icon.webp",
@@ -1354,6 +1394,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "ranged",
     duration: "10",
     conditions: ["Phantasmal Killer (condition)"],
+    higherLevels:
+      "When this spell is cast at 5th level or higher, it deals an additional 1d10 Psychic damage per level per turn.",
     description:
       "Haunt a creature with illusions of its greatest fears. It takes 4d10 Psychic damage per turn, cannot move, has Disadvantage on Ability Checks and Attack Rolls.",
     iconUrl:
@@ -1614,6 +1656,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
       },
     ],
     range: "18",
+    higherLevels:
+      "Heals an additional 1d4 Healing for each spell slot level above 1st.",
     description: "Heal a creature you can see.",
     iconUrl: "https://bg3.wiki/w/images/1/15/Healing_Word_Unfaded_Icon.webp",
     wikiLink: "https://bg3.wiki/wiki/Healing_Word",
@@ -1644,6 +1688,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "ranged",
     duration: "1",
     conditions: ["Command: Flee (condition)"],
+    higherLevels:
+      "Affects an additional target for each spell slot level above 1st.",
     description:
       "Command a creature to flee from you on its turn and do nothing else.",
     iconUrl: "https://bg3.wiki/w/images/e/ea/Command_Flee_Unfaded_Icon.webp",
@@ -1731,6 +1777,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "self",
     area: "line",
     areaMeters: 30,
+    higherLevels:
+      "Casting this spell at a higher level deals an extra 1d6 Lightning for each spell slot level above 3rd.",
     description:
       "Call forth a blast of lightning that hits all creatures in the line of the eruption.",
     iconUrl: "https://bg3.wiki/w/images/e/ee/Lightning_Bolt_Unfaded_Icon.webp",
@@ -1749,6 +1797,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     ],
     range: "ranged",
     duration: "2",
+    higherLevels:
+      "Casting this spell at a higher level deals an extra 1d8 Cold damage for each spell slot level above 1st.",
     description:
       "Hurl a sphere of energy that deals 2d8 Cold damage and creates an Ice surface.",
     iconUrl:
@@ -1841,6 +1891,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
       },
     ],
     range: "ranged",
+    higherLevels:
+      "Casting this spell at a higher level hurls an additional ray for each spell slot level above 2nd.",
     description: "Hurl 3 rays of fire. Each ray deals 2d6 Fire damage.",
     iconUrl: "https://bg3.wiki/w/images/1/14/Scorching_Ray_Unfaded_Icon.webp",
     wikiLink: "https://bg3.wiki/wiki/Scorching_Ray",
@@ -1959,6 +2011,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
       "Heat Metal: Disadvantage (condition)",
       "Heat Metal (condition)",
     ],
+    higherLevels:
+      "Casting this spell at a higher level deals an extra 1d8 Fire damage for each spell slot level above 2nd.",
     description:
       "Cause a metal weapon or armour to glow red-hot and force the wearer to let go or receive Disadvantage on Attack Rolls and Ability Checks.",
     iconUrl: "https://bg3.wiki/w/images/8/87/Heat_Metal_Unfaded_Icon.webp",
@@ -2075,6 +2129,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "ranged",
     area: "radius",
     areaMeters: 2,
+    higherLevels:
+      "When the spell is cast at 2nd Level or higher, the addition AoE damage increases by 1d10 Piercing for each spell slot level above 1st.",
     description:
       "Shoot a volley of thorns. The thorns deal weapon damage to the target and then explode. The explosion deals an additional 1d10 Piercing damage to the target and surrounding creatures. On miss, the thorns still explode. On save, targets still take half damage from the explosion.",
     iconUrl: "https://bg3.wiki/w/images/7/72/Hail_of_Thorns_Unfaded_Icon.webp",
@@ -2135,6 +2191,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     isConcentration: true,
     range: "ranged",
     duration: "10",
+    higherLevels:
+      "Casting this spell at a higher level deals an extra 2d4 Slashing damage for each spell slot level above 2nd.",
     description:
       "Conjure a cloud of spinning daggers that attack anyone inside.",
     iconUrl:
@@ -2239,6 +2297,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "9",
     duration: "10",
     conditions: ["Bane (condition)"],
+    higherLevels:
+      "Affects an additional target for each spell slot level above 1st.",
     description:
       "Up to 3 creatures receive a -1d4 penalty to Attack Rolls and Saving Throws.",
     iconUrl: "https://bg3.wiki/w/images/d/de/Bane_spell_Unfaded_Icon.webp",
@@ -2387,6 +2447,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "self",
     duration: "until long rest",
     conditions: ["Armour of Agathys (condition)"],
+    higherLevels:
+      "Gain an additional 5 and deal an additional 5 Cold damage per level.",
     description:
       "Gain 5 temporary hit points and deal 5 Cold damage to any creature that hits you with a melee attack.",
     iconUrl:
@@ -2423,6 +2485,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     isConcentration: true,
     range: "ranged",
     duration: "10",
+    higherLevels:
+      "Casting this spell at a higher level deals an extra 2d4 Piercing damage for each spell slot level above 2nd.",
     description:
       "Conjure a cloud of spinning daggers that attack anyone inside.",
     iconUrl:
@@ -2584,6 +2648,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     areaMeters: 6,
     duration: "3",
     conditions: ["Confused (condition)"],
+    higherLevels:
+      "Increases the radius of the affected area by 2 m per additional spell slot level.",
     description:
       "Confuse a group of creatures, causing them to attack at random, wander around aimlessly, and occasionally skip turns in the stupor.",
     iconUrl: "https://bg3.wiki/w/images/9/9e/Confusion_Unfaded_Icon.webp",
@@ -2604,6 +2670,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "self",
     area: "cone",
     areaMeters: 9,
+    higherLevels:
+      "The damage is increased by 1d8 Cold for each spell slot level above 5th.",
     description:
       "Make a flurry of frost, crisp air, and condensed snow crystals erupt from your hands.",
     iconUrl: "https://bg3.wiki/w/images/e/ee/Cone_of_Cold_Unfaded_Icon.webp",
@@ -2629,6 +2697,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     area: "radius",
     areaMeters: 6,
     duration: "2",
+    higherLevels:
+      "Casting this spell at a higher level deals an extra 1d8 Bludgeoning damage for each spell slot level above 4th.",
     description:
       "Impel a storm of hail and ice to crash from the sky, covering the ground and striking all objects and creatures within range, dealing Bludgeoning and Cold damage. It also creates an Ice surface that lasts 2 turns.",
     iconUrl: "https://bg3.wiki/w/images/5/52/Ice_Storm_Unfaded_Icon.webp",
@@ -2719,6 +2789,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     areaMeters: 4,
     duration: "3",
     conditions: ["Wet (condition)"],
+    higherLevels:
+      "When the spell is cast a 2nd Level or higher, the area that you can create water increases by 2 m for each spell slot level above 1st.",
     description:
       "Call forth rain. It extinguishes exposed flames and forms a Water surface.",
     iconUrl: "https://bg3.wiki/w/images/7/7f/Create_Water_Unfaded_Icon.webp",
@@ -2818,6 +2890,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     isConcentration: true,
     duration: "10",
     conditions: ["Ensnared (Ensnaring Strike) (condition)"],
+    higherLevels:
+      "Ensnared condition deals an extra 1d6 Piercing damage per level.",
     description:
       "Your attack summons thorny vines that possibly Ensnare your target.",
     iconUrl:
@@ -2839,6 +2913,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "ranged",
     area: "Radius",
     areaMeters: 3,
+    higherLevels:
+      "Casting this spell at a higher level deals an extra 1d8 Thunder damage for each spell slot level above 2nd.",
     description: "Damages all nearby creatures and objects.",
     iconUrl: "https://bg3.wiki/w/images/0/0b/Shatter_Unfaded_Icon.webp",
     wikiLink: "https://bg3.wiki/wiki/Shatter",
@@ -2905,6 +2981,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     isConcentration: true,
     range: "18",
     duration: "10",
+    higherLevels:
+      "Casting this spell at a higher level deals an extra 1d8 Poison damage for each spell slot level above 5th.",
     description:
       "Craft a large cloud that inflicts 5d8 Poison damage per turn. You can reposition the cloud every turn.",
     iconUrl: "https://bg3.wiki/w/images/0/03/Cloudkill_Unfaded_Icon.webp",
@@ -2974,6 +3052,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "self",
     area: "radius",
     areaMeters: 18,
+    higherLevels:
+      "When this spell is cast using a 4th level slot or higher, targets heal an extra 1d4 Healing for each spell slot level above 3rd.",
     description: "Heal your nearby allies.",
     iconUrl:
       "https://bg3.wiki/w/images/d/de/Mass_Healing_Word_Unfaded_Icon.webp",
@@ -3137,6 +3217,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "weapon",
     duration: "10",
     conditions: ["Searing Smite (condition)"],
+    higherLevels:
+      "Casting this spell at a higher level deals an extra 1d6 Fire initial damage for each spell slot level above 1st.",
     description:
       "Your weapon flares with white-hot intensity. It deals, on top of weapon damage, an extra 1d6 Fire damage and marks the target with Searing Smite.",
     iconUrl: "https://bg3.wiki/w/images/4/46/Searing_Smite_Unfaded_Icon.webp",
@@ -3163,6 +3245,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     areaMeters: 5,
     duration: "1",
     conditions: ["Colour Spray (condition)"],
+    higherLevels:
+      "Casting this spell at a higher level increases the combined Hit Point total by 11 for each spell slot level above 1st.",
     description: "Blind creatures up to a combined 33 Hit Points.",
     iconUrl: "https://bg3.wiki/w/images/2/2f/Colour_Spray_Unfaded_Icon.webp",
     wikiLink: "https://bg3.wiki/wiki/Colour_Spray",
@@ -3206,6 +3290,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "melee",
     duration: "10",
     conditions: ["Invisible (condition)"],
+    higherLevels:
+      "Affects an additional target for each spell slot level above 2nd.",
     description:
       "Touch a creature to turn it Invisible. Attacks against it have Disadvantage. It attacks with Advantage.",
     iconUrl:
@@ -3222,6 +3308,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     area: "radius",
     areaMeters: 4.5,
     duration: "10",
+    higherLevels:
+      "When this spell is cast at 2nd level or higher, its area of effect increases by 2 m for each spell slot level above 1st.",
     description:
       "Create a cloud of dense fog to Heavily Obscure and Blind creatures within.",
     iconUrl: "https://bg3.wiki/w/images/f/fc/Fog_Cloud_Unfaded_Icon.webp",
@@ -3383,6 +3471,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "melee",
     duration: "10",
     conditions: ["Cursed: Attack Disadvantage (condition)"],
+    higherLevels:
+      "The duration is increased to 20 turns when cast at level 4, to 50 turns at level 5, and to 100 turns at level 6.",
     description:
       "Curse a creature with your touch. It has Disadvantage on Attack Rolls against you.",
     iconUrl:
@@ -3949,6 +4039,7 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "ranged",
     duration: "2",
     conditions: ["Frightened (condition)"],
+    higherLevels: "Deal an additional 1d6 Psychic damage per level.",
     description:
       "Frighten a creature: they'll have Disadvantage on Ability Checks and Attack Rolls and they cannot move.",
     iconUrl:
@@ -4133,6 +4224,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "ranged",
     duration: "10",
     conditions: ["Witch Bolt (condition)"],
+    higherLevels:
+      "The initial damage increases by 1d12 Lightning per level; damage on subsequent turns is always 1d12 Lightning.",
     description:
       "Link yourself to a target with a bolt of lightning. Deal an additional 1d12 Lightning damage each turn by activating it.",
     iconUrl: "https://bg3.wiki/w/images/b/ba/Witch_Bolt_Unfaded_Icon.webp",
@@ -4145,6 +4238,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     spellLevel: 1,
     save: "WIS",
     range: "ranged",
+    higherLevels:
+      "Affects an additional target for each spell slot level above 1st.",
     description:
       "Command a creature to flee, move closer, freeze, drop to the ground or drop its weapon. The target must succeed on a Wisdom Saving Throw in order to resist the effects.",
     iconUrl: "https://bg3.wiki/w/images/b/b1/Command_Halt_Unfaded_Icon.webp",
@@ -4367,6 +4462,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "ranged",
     duration: "1",
     conditions: ["Command: Halt (condition)"],
+    higherLevels:
+      "Affects an additional target for each spell slot level above 1st.",
     description:
       "Command a creature to halt, preventing it from moving or taking any type of action.",
     iconUrl: "https://bg3.wiki/w/images/b/b1/Command_Halt_Unfaded_Icon.webp",
@@ -4432,6 +4529,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     costs: ["action", "5"],
     spellLevel: 5,
     range: "ranged",
+    higherLevels:
+      "At level 6, the spellcaster can summon an Air Myrmidon, Earth Myrmidon, Fire Myrmidon, or Water Myrmidon.",
     description:
       "Bend the barrier between the Planes until they disgorge an elemental ally to follow and fight for you.",
     iconUrl:
@@ -4890,6 +4989,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     area: "Radius",
     areaMeters: 1,
     duration: "10",
+    higherLevels:
+      "When the spell is cast at 3rd level or higher, damage increases by 1d10 Radiant for each spell slot level above 2nd.",
     description:
       "Call down a beam of light that damages any creatures that enters the beam or starts its turn in the light. You can use an Action to move the beam 18 m (60 ft).",
     iconUrl: "https://bg3.wiki/w/images/7/74/Moonbeam_Unfaded_Icon.webp",
@@ -4928,6 +5029,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "melee",
     duration: "10",
     conditions: ["Heroism (condition)"],
+    higherLevels:
+      "Affects an additional target for each spell slot level above 1st.",
     description:
       "Make yourself or a target immune to Frightened and gain 5 Temporary Hit Points each turn.",
     iconUrl: "https://bg3.wiki/w/images/2/25/Heroism_Unfaded_Icon.webp",
@@ -5004,6 +5107,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     costs: ["action", "1"],
     spellLevel: 1,
     range: "ranged",
+    higherLevels:
+      "Casting this spell at a higher level deals an extra Physical 1d8 damage of the chosen type for each spell slot level above 1st.",
     description:
       "Hurl a sphere of energy. It deals 3d8 Thunder damage, or 2d8 Acid, Cold, Fire, Lightning or Poison damage and creates a surface.",
     iconUrl: "https://bg3.wiki/w/images/f/f2/Chromatic_Orb_Unfaded_Icon.webp",
@@ -5075,6 +5180,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     range: "melee",
     duration: "10",
     conditions: ["Vampiric Touch (condition)"],
+    higherLevels:
+      "Casting this spell at a higher level deals an extra 1d6 Necrotic damage for each spell slot level above 3rd.",
     description:
       "Touch an enemy to siphon their life force and regain half as many Hit Points.",
     iconUrl: "https://bg3.wiki/w/images/b/b5/Vampiric_Touch_Unfaded_Icon.webp",
@@ -5160,6 +5267,7 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     areaMeters: 3,
     duration: "1",
     conditions: ["Arms of Hadar (condition)"],
+    higherLevels: "Deals an additional 1d6 Necrotic damage per level.",
     description: "Prevent targets from using reactions.",
     iconUrl: "https://bg3.wiki/w/images/5/5c/Arms_of_Hadar_Unfaded_Icon.webp",
     wikiLink: "https://bg3.wiki/wiki/Arms_of_Hadar",
@@ -5263,6 +5371,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     area: "radius",
     areaMeters: 3,
     duration: "10",
+    higherLevels:
+      "When the spell is cast using a 4th Level spell slot or higher, damage increases by 1d8 Radiant or 1d8 Necrotic damage for each spell slot level above 3rd.",
     description: "Call forth spirits to protect you.",
     iconUrl:
       "https://bg3.wiki/w/images/b/b4/Spirit_Guardians_Unfaded_Icon.webp",
@@ -5348,6 +5458,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     spellLevel: 2,
     range: "self",
     duration: "10",
+    higherLevels:
+      "Damage increases by 1d6 Fire for every two spell slot levels above 2nd (e.g., a total of 4d6 at levels 4 and 5, and 5d6 at level 6).",
     description:
       "Conjure a flaming Scimitar in your hand for 10 turns that deals 3d6 Fire damage. It sheds a bright light in a 3 m (10 ft) radius and a dim light in a 6 m (20 ft) radius.",
     iconUrl: "https://bg3.wiki/w/images/9/9f/Flame_Blade_Unfaded_Icon.webp",
@@ -5370,6 +5482,8 @@ export const BG3_ACTIONS: readonly CombatAction[] = [
     area: "radius",
     areaMeters: 6,
     duration: "10",
+    higherLevels:
+      "Casting this spell at a higher level deals an extra 1d10 Piercing damage for each spell slot level above 5th.",
     description:
       "Locusts attack everyone within range, make the area Difficult Terrain, and impose Disadvantage on Perception Checks.",
     iconUrl: "https://bg3.wiki/w/images/1/11/Insect_Plague_Unfaded_Icon.webp",
