@@ -94,6 +94,7 @@
   "stats.passives": "Passifs",
   "stats.actions": "Actions",
   "actions.concentration": "concentration",
+  "actions.cantrip": "Sort mineur",
   "actions.recharge.shortRest": "CR",
   "actions.recharge.longRest": "LR",
   "actions.recharge.turn": "Tour",

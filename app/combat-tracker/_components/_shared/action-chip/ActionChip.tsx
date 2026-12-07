@@ -18,6 +18,8 @@ import {
 import TranslatedTooltip from "@/app/combat-tracker/_components/_shared/translated-tooltip/TranslatedTooltip";
 import ActionCostIcon from "@/app/combat-tracker/_components/_shared/action-cost-icon/ActionCostIcon";
 import SaveText from "@/app/combat-tracker/_components/_shared/save-text/SaveText";
+import SpellLevelIcon from "@/app/combat-tracker/_components/_shared/spell-level-icon/SpellLevelIcon";
+import Tooltip from "@/app/_components/_basics/tooltip/Tooltip";
 
 type ActionChipProps = {
   action: CombatAction;
@@ -29,14 +31,14 @@ type ActionChipProps = {
   isDisabled?: boolean;
   /** Makes the chip a button, e.g. to play the action */
   onClick?: () => void;
-  /** "small": its name alone, its details move to the tooltip */
+  /** "small": its name alone, its details only in the tooltip */
   size?: "regular" | "small";
 };
 
 /**
  * An action: icon, name (in french when translated), costs and details. Its
- * icon, names (the original one with its item), description and wiki link in
- * a tooltip.
+ * icon, names (the original one with its item), every detail, description
+ * and wiki link in a tooltip.
  */
 const ActionChip = ({
   action,
@@ -80,17 +82,39 @@ const ActionChip = ({
         {detail}
       </Fragment>
     ));
-  const costIcons = costs.map((cost, index) => (
-    <ActionCostIcon key={`${cost.kind}-${index}`} cost={cost} />
-  ));
+  const isCantrip = action.spellLevel === 0;
+  const cantripLabel = translate("actions.cantrip", "combatTracker");
+  // Its costs, then a "0" square for a cantrip, which costs no spell slot
+  // (another spell's slot is in its costs). In the chip's tooltip, without
+  // their own tooltip.
+  const renderIcons = (showTooltip: boolean) => (
+    <>
+      {costs.map((cost, index) => (
+        <ActionCostIcon
+          key={`${cost.kind}-${index}`}
+          cost={cost}
+          showTooltip={showTooltip}
+        />
+      ))}
+      {isCantrip && (
+        <Tooltip content={showTooltip && cantripLabel}>
+          <span role="img" aria-label={cantripLabel}>
+            <SpellLevelIcon level="0" />
+          </span>
+        </Tooltip>
+      )}
+    </>
+  );
+  const hasIcons = costs.length > 0 || isCantrip;
   const originalName = [action.name, action.item].filter(Boolean).join(" · ");
-  // What the small chip doesn't show: its costs and its subtitle
-  const tooltipDetails = size === "small" &&
-    (costIcons.length > 0 || subtitle) && (
-      <>
-        {costIcons} {subtitle}
-      </>
-    );
+  // Everything at once, whatever the chip's size: "[icons] · [subtitle]"
+  const tooltipDetails = (hasIcons || subtitle) && (
+    <>
+      {renderIcons(false)}
+      {hasIcons && subtitle && " · "}
+      {subtitle}
+    </>
+  );
   // Not when it would only repeat the name, e.g. an action typed by hand
   const hasTooltip = Boolean(
     isDisplayableImageUrl(action.iconUrl) ||
@@ -113,7 +137,7 @@ const ActionChip = ({
         ) : undefined
       }
       title={title}
-      titleAdornment={costIcons}
+      titleAdornment={renderIcons(true)}
       subtitle={subtitle}
       tooltip={
         hasTooltip && (

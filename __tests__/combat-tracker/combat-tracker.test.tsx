@@ -1230,6 +1230,74 @@ describe("CharacterStats action tooltip and short description", () => {
     );
   });
 
+  it.each([
+    [0, true],
+    [2, false],
+  ])(
+    "shows every detail of a spell of level %i in its tooltip, a cantrip with its 0 square in both: %s",
+    async (spellLevel, hasCantripIcon) => {
+      renderStats(
+        buildCharacter({
+          actions: [
+            {
+              name: "Moonbeam",
+              costs: ["action"],
+              spellLevel,
+              save: "CON",
+              recharge: "Short rest",
+            },
+          ],
+        }),
+      );
+
+      const chip = screen.getByTestId("action-chip");
+      expect(
+        Boolean(within(chip).queryByRole("img", { name: "actions.cantrip" })),
+      ).toBe(hasCantripIcon);
+
+      fireEvent.mouseOver(chip);
+
+      const tooltip = await screen.findByRole("tooltip");
+      expect(
+        Boolean(
+          within(tooltip).queryByRole("img", { name: "actions.cantrip" }),
+        ),
+      ).toBe(hasCantripIcon);
+      expect(tooltip).toHaveTextContent("CON");
+      expect(tooltip).toHaveTextContent("actions.recharge.shortRest");
+    },
+  );
+
+  it("shows the cost icons in the action's tooltip without their own tooltip", async () => {
+    renderStats(
+      buildCharacter({
+        actions: [{ name: "Moonbeam", costs: ["action", "2"] }],
+      }),
+    );
+
+    fireEvent.mouseOver(screen.getByTestId("action-chip"));
+    const tooltip = await screen.findByRole("tooltip");
+    fireEvent.mouseOver(
+      within(tooltip).getByTestId("action-cost-actionResource"),
+    );
+
+    await waitFor(() => expect(screen.getAllByRole("tooltip")).toHaveLength(1));
+  });
+
+  it("shows the duration of a condition in its tooltip", async () => {
+    renderStats(
+      buildCharacter({
+        conditions: [{ id: "blessed", name: "Béni", numberOfTurns: 2 }],
+      }),
+    );
+
+    fireEvent.mouseOver(screen.getByTestId("condition-blessed"));
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "stats.conditionDuration",
+    );
+  });
+
   it("shows a translated action in french, and its english description on demand", async () => {
     renderStats(
       buildCharacter({

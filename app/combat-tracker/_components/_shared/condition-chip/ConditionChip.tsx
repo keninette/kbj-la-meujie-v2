@@ -16,15 +16,16 @@ type ConditionChipProps = {
   condition: CombatCondition;
   /** Shows a remove button in the chip, e.g. in the edit form */
   onRemove?: () => void;
-  /** "small": its name alone, its duration and save move to the tooltip */
+  /** "small": its name alone, its duration and save only in the tooltip */
   size?: "regular" | "small";
   "data-testid"?: string;
 };
 
 /**
  * A condition: its icon, its name, and under it its duration and saving
- * throw, e.g. "3 tours (depuis le tour 2) · 🛡 CON DD 13". A Baldur's Gate 3
- * condition also has its icon, names, description and wiki link in a tooltip.
+ * throw, e.g. "3 tours (depuis le tour 2) · 🛡 CON DD 13", also in its tooltip.
+ * A Baldur's Gate 3 condition also has its icon, names, description and wiki
+ * link there.
  */
 const ConditionChip = ({
   condition,
@@ -43,8 +44,6 @@ const ConditionChip = ({
       {save && <SaveText save={save} />}
     </>
   );
-  const tooltipDetails = size === "small" ? details : undefined;
-
   return (
     <DetailedChip
       icon={
@@ -65,7 +64,7 @@ const ConditionChip = ({
             name={name}
             originalName={getConditionText(bg3Condition, "en").name}
             iconUrl={bg3Condition.iconUrl}
-            details={tooltipDetails}
+            details={details}
             descriptions={{
               fr: getConditionText(bg3Condition, "fr").description,
               en: getConditionText(bg3Condition, "en").description,
@@ -73,9 +72,7 @@ const ConditionChip = ({
             wikiLink={bg3Condition.wikiLink}
           />
         ) : (
-          tooltipDetails && (
-            <TranslatedTooltip name={name} details={tooltipDetails} />
-          )
+          details && <TranslatedTooltip name={name} details={details} />
         )
       }
       deleteAction={

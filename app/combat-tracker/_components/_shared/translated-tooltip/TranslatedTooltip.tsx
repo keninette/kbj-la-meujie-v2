@@ -17,7 +17,8 @@ type TranslatedTooltipProps = {
    * and its item */
   originalName?: string;
   iconUrl?: string;
-  /** What a small chip doesn't show, e.g. the duration of a condition */
+  /** Its details, e.g. the costs and damages of an action, the duration of a
+   * condition */
   details?: ReactNode;
   descriptions?: Record<TextLanguage, string>;
   wikiLink?: string;

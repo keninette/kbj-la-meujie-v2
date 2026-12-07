@@ -31,7 +31,12 @@ const getLabel = ({ kind, resource }: ActionCost): string => {
 const getMovementText = (resource: string | undefined): string | undefined =>
   resource === "half" ? "/2" : resource;
 
-type ActionCostIconProps = { cost: ActionCost };
+type ActionCostIconProps = {
+  cost: ActionCost;
+  /** false inside another tooltip, e.g. the action chip's: it keeps its
+   * aria-label */
+  showTooltip?: boolean;
+};
 
 /**
  * Cost icon, like in the game: green circle for an action, orange triangle
@@ -39,13 +44,15 @@ type ActionCostIconProps = { cost: ActionCost };
  * movement (with its part), and the action resource's icon (a light blue
  * square with its level for a spell slot).
  */
-const ActionCostIcon = ({ cost }: ActionCostIconProps) => {
+const ActionCostIcon = ({ cost, showTooltip = true }: ActionCostIconProps) => {
   const label = getLabel(cost);
   const tooltip = cost.amount > 1 ? `${label} ×${cost.amount}` : label;
 
   return (
     // The movement has no tooltip: it would overlap the action chip's
-    <Tooltip content={cost.kind !== ActionCostKind.MOVEMENT && tooltip}>
+    <Tooltip
+      content={showTooltip && cost.kind !== ActionCostKind.MOVEMENT && tooltip}
+    >
       <span
         className={styles["action-cost-icon"]}
         role="img"

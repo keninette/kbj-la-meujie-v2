@@ -2,6 +2,7 @@ import FontAwesomeIcon from "@/app/_components/_basics/font-awesome-icon/FontAwe
 import { FaIconStyleEnum } from "@/app/_lib/enums/fa-icon.style.enum";
 import { ActionResourceTypeEnum } from "@/app/_lib/enums/action-resource-type.enum";
 import CharacterPortrait from "@/app/combat-tracker/_components/_shared/character-portrait/CharacterPortrait";
+import SpellLevelIcon from "@/app/combat-tracker/_components/_shared/spell-level-icon/SpellLevelIcon";
 import { findBg3ActionResource } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-action-resources";
 import styles from "./action-resource-icon.module.scss";
 
@@ -16,11 +17,7 @@ const ActionResourceIcon = ({ id }: ActionResourceIconProps) => {
   const resource = findBg3ActionResource(id);
 
   if (resource?.type === ActionResourceTypeEnum.SPELL_SLOT) {
-    return (
-      <span className={styles["action-resource-icon__spell-slot"]} aria-hidden>
-        {id}
-      </span>
-    );
+    return <SpellLevelIcon level={id} />;
   }
   if (resource?.iconUrl) {
     return (
