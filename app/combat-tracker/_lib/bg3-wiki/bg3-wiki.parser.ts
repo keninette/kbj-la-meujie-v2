@@ -415,3 +415,32 @@ export const buildCharacterFromInfobox = (
     ...(Object.keys(actionResourcesLeft).length ? { actionResourcesLeft } : {}),
   };
 };
+
+/** "{{MdRarityItem|Dagger}}", "{{SmRarityItem|…}}", "{{RarityItem|…}}": the item's page */
+const ITEM_TEMPLATE = /\{\{\s*(?:Sm|Md)?RarityItem\s*\|([^|}]+)/i;
+
+/**
+ * The items of the page's "Loot" section, without their notes:
+ * "* {{MdRarityItem|Javelin}} - 3x" -> "Javelin", "* [[Gemstones]]" -> "Gemstones".
+ * Only its list is read, not its text ("the same items as her equipment").
+ */
+export const parseLoot = (wikitext: string): string[] => {
+  const lines = wikitext.split("\n");
+  const start = lines.findIndex((line) =>
+    /^(=+)\s*Loot\s*\1$/i.test(line.trim()),
+  );
+  if (start === -1) {
+    return [];
+  }
+  const end = lines.findIndex((line, i) => i > start && line.startsWith("="));
+  const items = lines
+    .slice(start + 1, end === -1 ? undefined : end)
+    .filter((line) => line.startsWith("*"))
+    .map(
+      (line) =>
+        line.match(ITEM_TEMPLATE)?.[1].trim() ??
+        stripWikiMarkup(line.replace(/^\*+/, "")),
+    )
+    .filter(Boolean);
+  return [...new Set(items)];
+};

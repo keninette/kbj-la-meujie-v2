@@ -1,0 +1,11 @@
+.consumable-chip {
+  /* On the dark square of the chip, like the game's icons */
+  &__icon {
+    color: var(--color-text--light);
+  }
+
+  &__quantity-buttons {
+    display: flex;
+    flex-direction: column;
+  }
+}

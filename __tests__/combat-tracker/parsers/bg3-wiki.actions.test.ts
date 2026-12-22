@@ -90,6 +90,46 @@ describe("createCharacterFromWiki errors", () => {
   });
 });
 
+describe("createCharacterFromWiki loot", () => {
+  it.each([
+    [
+      "the combat subpage's when it has some",
+      "== Loot ==\n* {{MdRarityItem|Dagger}}",
+      ["Dagger"],
+    ],
+    ["the page's otherwise", "", ["Spider's Lyre"]],
+  ])("reads %s", async (_case, subpageLoot, loot) => {
+    jest.spyOn(global, "fetch").mockImplementation(async (input) => {
+      const page = new URL(String(input)).searchParams.get("page");
+      const answer = (body: unknown) => new Response(JSON.stringify(body));
+      if (page === "Minthara") {
+        return answer({
+          parse: {
+            title: page,
+            wikitext:
+              "{{Infobox creature\n}}\n{{Main|Minthara/Combat}}\n== Loot ==\n* {{MdRarityItem|Spider's Lyre}}",
+          },
+        });
+      }
+      if (page === "Minthara/Combat") {
+        return answer({
+          parse: {
+            title: page,
+            wikitext: `{{Infobox creature\n}}\n${subpageLoot}`,
+          },
+        });
+      }
+      return answer({ query: { pages: [] } });
+    });
+
+    const result = await createCharacterFromWiki(
+      "https://bg3.wiki/wiki/Minthara",
+    );
+
+    expect(result.loot).toEqual(loot);
+  });
+});
+
 describe("createCharacterFromWiki actions", () => {
   const mistyStep = BG3_ACTIONS.find(
     (action) => action.wikiLink === "https://bg3.wiki/wiki/Misty_Step",

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { SizeEnum } from "@/app/_lib/enums/size.enum";
 import IconButton from "@/app/_components/_basics/icon-button/IconButton";
 import LinkWithIcon from "@/app/_components/_basics/link-with-icon/LinkWithIcon";
 import { translate } from "@/app/_dictionaries/dictionnary";
@@ -76,7 +77,7 @@ const TranslatedTooltip = ({
             variant={ButtonVariant.TERTIARY}
             faIcon="right-left"
             faIconStyle={FaIconStyleEnum.SOLID}
-            size="small"
+            size={SizeEnum.S}
             tooltip={translate(
               language === "fr"
                 ? "stats.showEnglishDescription"

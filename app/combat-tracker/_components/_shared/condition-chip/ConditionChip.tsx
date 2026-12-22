@@ -1,4 +1,5 @@
 import DetailedChip from "@/app/_components/_basics/detailed-chip/DetailedChip";
+import { SizeEnum } from "@/app/_lib/enums/size.enum";
 import { translate } from "@/app/_dictionaries/dictionnary";
 import { CombatCondition } from "@/app/_lib/types/combat-condition.type";
 import { findBg3Condition } from "@/app/combat-tracker/_lib/bg3-wiki/bg3-conditions";
@@ -16,8 +17,8 @@ type ConditionChipProps = {
   condition: CombatCondition;
   /** Shows a remove button in the chip, e.g. in the edit form */
   onRemove?: () => void;
-  /** "small": its name alone, its duration and save only in the tooltip */
-  size?: "regular" | "small";
+  /** SizeEnum.S: its name alone, its duration and save only in the tooltip */
+  size?: SizeEnum.M | SizeEnum.S;
   "data-testid"?: string;
 };
 
@@ -78,7 +79,7 @@ const ConditionChip = ({
       deleteAction={
         onRemove && {
           onClick: onRemove,
-          tooltip: translate("form.remove", "combatTracker"),
+          label: translate("form.remove", "combatTracker"),
         }
       }
       size={size}

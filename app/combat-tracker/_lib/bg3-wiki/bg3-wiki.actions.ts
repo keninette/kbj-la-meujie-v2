@@ -13,6 +13,7 @@ import {
   getInfoboxList,
   mergeCombatInfobox,
   parseInfobox,
+  parseLoot,
   parseTemplate,
   toFileTitle,
   WikiCharacter,
@@ -71,9 +72,16 @@ export type CreateCharacterFromWikiResult =
       /** Some actions or weapon damages couldn't be read (often the rate
        * limit): to import the character again later */
       hasMissingData?: boolean;
+      /** The items of its "Loot" section, to pick its consumables from */
+      loot: string[];
       error?: never;
     }
-  | { character?: never; hasMissingData?: never; error: Bg3WikiErrorEnum };
+  | {
+      character?: never;
+      hasMissingData?: never;
+      loot?: never;
+      error: Bg3WikiErrorEnum;
+    };
 
 export type CreatePassiveFromWikiResult =
   | { passive: CombatPassive; error?: never }
@@ -515,6 +523,11 @@ export const createCharacterFromWiki = async (
         ...(passives.length ? { passives } : {}),
       },
       ...(hasMissingData && { hasMissingData }),
+      // The subpage's first, like the actions
+      loot:
+        [combatWikitext ?? "", wikitext]
+          .map(parseLoot)
+          .find((items) => items.length) ?? [],
     };
   } catch (error) {
     return { error: toErrorCode(error) };

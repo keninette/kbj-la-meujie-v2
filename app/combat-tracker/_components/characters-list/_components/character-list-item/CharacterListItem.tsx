@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SizeEnum } from "@/app/_lib/enums/size.enum";
 import { cx } from "@/app/_lib/class-names";
 import styles from "../../characters-list.module.scss";
 import IconButton from "@/app/_components/_basics/icon-button/IconButton";
@@ -188,7 +189,7 @@ const CharacterListItem = ({
         </span>
         <IconButton
           variant={ButtonVariant.TERTIARY}
-          size="small"
+          size={SizeEnum.S}
           faIcon={isSummaryOpened ? "chevron-up" : "chevron-down"}
           faIconStyle={FaIconStyleEnum.SOLID}
           tooltip={translate(

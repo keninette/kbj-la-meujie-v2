@@ -57,7 +57,7 @@ const TargetsInput = ({ name, characters, children }: TargetsInputProps) => {
               deleteAction={{
                 onClick: () =>
                   field.onChange(targetIds.filter((id) => id !== target.id)),
-                tooltip: translate("form.remove", "combatTracker"),
+                label: translate("form.remove", "combatTracker"),
               }}
               data-testid={`${name}-${target.id}`}
             />

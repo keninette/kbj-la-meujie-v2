@@ -22,12 +22,14 @@ type WikiCharacterDialogProps = {
   /**
    * Called with the character read from the wiki, the fields whose
    * existing values should be replaced (the others are only filled if empty),
-   * and whether some of its actions or weapon damages couldn't be read
+   * whether some of its actions or weapon damages couldn't be read, and the
+   * items of its loot
    */
   onImport: (
     character: WikiCharacter,
     overrideFields: WikiImportedField[],
     hasMissingData: boolean,
+    loot: string[],
   ) => void;
   displayOverrideFields: boolean;
 };
@@ -57,7 +59,12 @@ const WikiCharacterDialog = ({
     if (result.error) {
       return result.error;
     }
-    onImport(result.character, overrideFields, !!result.hasMissingData);
+    onImport(
+      result.character,
+      overrideFields,
+      !!result.hasMissingData,
+      result.loot,
+    );
   };
 
   return (

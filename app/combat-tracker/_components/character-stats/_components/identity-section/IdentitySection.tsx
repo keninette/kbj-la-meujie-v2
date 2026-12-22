@@ -1,4 +1,5 @@
 import ButtonWithIcon from "@/app/_components/_basics/button-with-icon/ButtonWithIcon";
+import { SizeEnum } from "@/app/_lib/enums/size.enum";
 import Chip from "@/app/_components/_basics/chip/Chip";
 import FontAwesomeIcon from "@/app/_components/_basics/font-awesome-icon/FontAwesomeIcon";
 import IconButton from "@/app/_components/_basics/icon-button/IconButton";
@@ -99,7 +100,7 @@ const IdentitySection = ({
               faIconStyle={FaIconStyleEnum.SOLID}
               tooltip={translate("list.edit", "combatTracker")}
               onClick={() => onEdit(character)}
-              size="small"
+              size={SizeEnum.S}
               data-testid="character-stats-edit"
             />
           )}
@@ -110,7 +111,7 @@ const IdentitySection = ({
               faIconStyle={FaIconStyleEnum.SOLID}
               tooltip={translate("list.deactivate", "combatTracker")}
               onClick={() => onDeactivate(character)}
-              size="small"
+              size={SizeEnum.S}
               data-testid="character-stats-deactivate"
             />
           )}

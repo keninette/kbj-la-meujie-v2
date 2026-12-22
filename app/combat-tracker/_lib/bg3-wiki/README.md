@@ -1,6 +1,6 @@
 # bg3.wiki import
 
-The combat tracker can fill a character from its [bg3.wiki](https://bg3.wiki) page: paste the page URL in the edit form, and the import fills its stats, resources, portrait, passives and actions. The game master then reviews the highlighted fields before saving.
+The combat tracker can fill a character from its [bg3.wiki](https://bg3.wiki) page: paste the page URL in the edit form, and the import fills its stats, resources, portrait, passives and actions, and offers its loot as consumables. The game master then reviews the highlighted fields before saving.
 
 A single passive or action can also be imported from its page, in the passives or actions of the edit form (see "How a passive import works" and "How an action import works").
 
@@ -41,6 +41,7 @@ Translations are in `app/_dictionaries/fr/`: `dnd-conditions.fr.json`, `dnd-acti
 5. **The passives,** without any request: their names are looked up in `bg3-passives.ts` (see below).
 6. **The resistances.** We find the URLs of their icons.
 7. **The portrait.** We try several image file names from the infobox, best first, and keep the first one that exists.
+8. **The loot,** without any request: the list of the page's "Loot" section (`parseLoot`), the subpage's first, like the actions. An item is the page of its `{{MdRarityItem|…}}` (or `SmRarityItem`, `RarityItem`), else the line without markup (`* [[Gemstones]]`); the notes after it are dropped (` - 3x`, `(if unused)`, `{{ref|…}}`), and the section's text is ignored (Minthara's says "the same items as her starting equipment"). It's not a character field: the server action returns it next to the character, and the form offers it in the consumables, to tick the ones to keep. It isn't saved. A ticked item is one consumable, its type guessed from its name ("Potion…" and "Elixir…" are potions, "Scroll…" scrolls, the rest objects: `consumableFromLoot`).
 
 **What may fail:** only the first step throws (page not found, no infobox, network). Everything after it never throws. A failed subpage, icon, weapon or actions request is logged, and the character is still imported without that part. The passives never depend on the wiki answering.
 

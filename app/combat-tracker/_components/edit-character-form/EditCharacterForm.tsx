@@ -23,7 +23,7 @@ import IdentityFieldset from "./_components/identity-fieldset/IdentityFieldset";
 import CombatFieldset from "./_components/combat-fieldset/CombatFieldset";
 import AbilitiesFieldset from "./_components/abilities-fieldset/AbilitiesFieldset";
 import ActionResourcesFieldset from "./_components/action-resources-fieldset/ActionResourcesFieldset";
-import TextListFieldset from "./_components/text-list-fieldset/TextListFieldset";
+import ConsumablesFieldset from "./_components/consumables-fieldset/ConsumablesFieldset";
 import FeaturesFieldset from "./_components/features-fieldset/FeaturesFieldset";
 import PassiveChip from "@/app/combat-tracker/_components/_shared/passive-chip/PassiveChip";
 import { PASSIVE_FEATURE } from "@/app/combat-tracker/_lib/passive-feature.config";
@@ -83,6 +83,8 @@ const EditCharacterForm = ({
   // The last import couldn't read some actions or weapon damages: to
   // import it again later
   const [hasMissingData, setHasMissingData] = useState(false);
+  // The items of the last imported page's loot: some may be consumables
+  const [loot, setLoot] = useState<string[]>([]);
   const [highlightedFields, setHighlightedFields] = useState<
     WikiImportedField[]
   >([]);
@@ -98,6 +100,7 @@ const EditCharacterForm = ({
     fetched: WikiCharacter,
     overrideFields: WikiImportedField[],
     hasMissingFetchedData: boolean,
+    fetchedLoot: string[],
   ) => {
     const current = character ?? createEmptyCharacter();
     // Some actions are missing: they only fill the character's if it has none
@@ -116,6 +119,7 @@ const EditCharacterForm = ({
     setImportedFields(updatedFields);
     setHighlightedFields(updatedFields);
     setHasMissingData(hasMissingFetchedData);
+    setLoot(fetchedLoot);
   };
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -202,6 +206,7 @@ const EditCharacterForm = ({
     setCharacter(null);
     setImportedFields(null);
     setHighlightedFields([]);
+    setLoot([]);
     setFormKey((key) => key + 1);
   };
 
@@ -338,13 +343,10 @@ const EditCharacterForm = ({
             titleIcon="hand-fist"
             isHighlighted={highlightedFields.includes("actions")}
           />
-          <TextListFieldset
-            title={translate("form.usableObjects", "combatTracker")}
-            titleIcon="flask"
-            inputId="usableObjectName"
-            inputLabel={translate("form.usableObjectName", "combatTracker")}
-            items={character?.usableObjects ?? []}
-            onChange={(usableObjects) => updateCharacter({ usableObjects })}
+          <ConsumablesFieldset
+            consumables={character?.consumables ?? []}
+            onChange={(consumables) => updateCharacter({ consumables })}
+            loot={loot}
           />
           <ConditionsFieldset
             conditions={character?.conditions ?? []}

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SizeEnum } from "@/app/_lib/enums/size.enum";
 import { cx } from "@/app/_lib/class-names";
 import { ButtonVariant } from "@/app/_lib/enums/button-variant.enum";
 import { FaIconStyleEnum } from "@/app/_lib/enums/fa-icon.style.enum";
@@ -16,13 +17,18 @@ type DetailedChipProps = {
   subtitle?: ReactNode;
   /** Shown on hover and focus */
   tooltip?: ReactNode;
-  deleteAction?: { onClick: () => void; tooltip: string };
+  /** Buttons shown before the delete button, e.g. to change a quantity */
+  actions?: ReactNode;
+  /** Its label names the button for screen readers: no tooltip, which would
+   * be in the way of the click */
+  deleteAction?: { onClick: () => void; label: string };
   /** Greyed out, e.g. an action whose resource has no use left */
   isDisabled?: boolean;
-  /** Makes the chip a button; not with a delete button, nor when disabled */
+  /** Makes the chip a button; not with actions or a delete button, nor when
+   * disabled */
   onClick?: () => void;
-  /** "small": the title alone, e.g. in a summary */
-  size?: "regular" | "small";
+  /** SizeEnum.S: the title alone, e.g. in a summary */
+  size?: SizeEnum.M | SizeEnum.S;
   "data-testid"?: string;
 };
 
@@ -36,15 +42,17 @@ const DetailedChip = ({
   titleAdornment,
   subtitle,
   tooltip,
+  actions,
   deleteAction,
   isDisabled,
   onClick,
-  size = "regular",
+  size = SizeEnum.M,
   "data-testid": dataTestId,
 }: DetailedChipProps) => {
-  const isSmall = size === "small";
-  // A button can't hold the delete button
-  const isClickable = Boolean(onClick) && !isDisabled && !deleteAction;
+  const isSmall = size === SizeEnum.S;
+  // A button can't hold other buttons
+  const isClickable =
+    Boolean(onClick) && !isDisabled && !deleteAction && !actions;
   const Root = isClickable ? "button" : "span";
   const chip = (
     <Root
@@ -53,7 +61,7 @@ const DetailedChip = ({
         Boolean(tooltip) && styles["detailed-chip--with-tooltip"],
         isClickable && styles["detailed-chip--clickable"],
         isDisabled && styles["detailed-chip--disabled"],
-        isSmall && styles["detailed-chip--small"],
+        isSmall && styles["detailed-chip--s"],
       )}
       {...(isClickable
         ? { type: "button" as const, onClick }
@@ -70,7 +78,7 @@ const DetailedChip = ({
           <span
             className={cx(
               styles["detailed-chip__name"],
-              isSmall && styles["detailed-chip__name--small"],
+              isSmall && styles["detailed-chip__name--s"],
             )}
           >
             {title}
@@ -81,16 +89,23 @@ const DetailedChip = ({
           <span className={styles["detailed-chip__subtitle"]}>{subtitle}</span>
         )}
       </span>
-      {deleteAction && (
-        <IconButton
-          variant={ButtonVariant.TERTIARY}
-          tooltip={deleteAction.tooltip}
-          faIcon="xmark"
-          faIconStyle={FaIconStyleEnum.SOLID}
-          size="small"
-          onClick={deleteAction.onClick}
-          className={styles["detailed-chip__delete"]}
-        />
+      {/* Together, closer than the text, centered */}
+      {(actions || deleteAction) && (
+        <span className={styles["detailed-chip__actions"]}>
+          {actions}
+          {deleteAction && (
+            <IconButton
+              variant={ButtonVariant.TERTIARY}
+              tooltip={deleteAction.tooltip}
+              faIcon="xmark"
+              faIconStyle={FaIconStyleEnum.SOLID}
+              size={SizeEnum.XS}
+              showTooltip={false}
+              onClick={deleteAction.onClick}
+              className={styles["detailed-chip__delete"]}
+            />
+          )}
+        </span>
       )}
     </Root>
   );
