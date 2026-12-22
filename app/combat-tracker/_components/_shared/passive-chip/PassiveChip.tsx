@@ -65,7 +65,7 @@ const PassiveChip = ({ passive, onRemove, size }: PassiveChipProps) => {
       deleteAction={
         onRemove && {
           onClick: onRemove,
-          tooltip: translate("form.remove", "combatTracker"),
+          label: translate("form.remove", "combatTracker"),
         }
       }
       size={size}

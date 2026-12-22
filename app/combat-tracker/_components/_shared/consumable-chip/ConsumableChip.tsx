@@ -66,6 +66,7 @@ const ConsumableChip = ({
               faIcon="plus"
               faIconStyle={FaIconStyleEnum.SOLID}
               size={SizeEnum.XS}
+              showTooltip={false}
               onClick={() => onQuantityChange(quantity + 1)}
               data-testid="consumable-increase"
             />
@@ -75,6 +76,7 @@ const ConsumableChip = ({
               faIcon="minus"
               faIconStyle={FaIconStyleEnum.SOLID}
               size={SizeEnum.XS}
+              showTooltip={false}
               onClick={() => onQuantityChange(quantity - 1)}
               isDisabled={quantity === 0}
               data-testid="consumable-decrease"
@@ -85,7 +87,7 @@ const ConsumableChip = ({
       deleteAction={
         onRemove && {
           onClick: onRemove,
-          tooltip: getText("form.remove"),
+          label: getText("form.remove"),
         }
       }
       isDisabled={quantity === 0}

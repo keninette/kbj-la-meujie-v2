@@ -11,7 +11,9 @@ type ChipProps = {
   /** Shown before the label, e.g. a FontAwesomeIcon */
   icon?: React.ReactNode;
   tooltip?: string;
-  deleteAction?: { onClick: () => void; tooltip: string };
+  /** Its label names the button for screen readers: no tooltip, which would
+   * be in the way of the click */
+  deleteAction?: { onClick: () => void; label: string };
   /** Greyed out, e.g. a resource with no use left */
   isDisabled?: boolean;
   className?: string;
@@ -42,10 +44,11 @@ const Chip = ({
       {deleteAction && (
         <IconButton
           variant={ButtonVariant.TERTIARY}
-          tooltip={deleteAction.tooltip}
+          tooltip={deleteAction.label}
           faIcon="xmark"
           faIconStyle={FaIconStyleEnum.SOLID}
           size={SizeEnum.XS}
+          showTooltip={false}
           onClick={deleteAction.onClick}
           className={styles["chip__delete"]}
         />

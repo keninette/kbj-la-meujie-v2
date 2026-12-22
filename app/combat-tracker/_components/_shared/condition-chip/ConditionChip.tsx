@@ -79,7 +79,7 @@ const ConditionChip = ({
       deleteAction={
         onRemove && {
           onClick: onRemove,
-          tooltip: translate("form.remove", "combatTracker"),
+          label: translate("form.remove", "combatTracker"),
         }
       }
       size={size}

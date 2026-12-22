@@ -19,7 +19,9 @@ type DetailedChipProps = {
   tooltip?: ReactNode;
   /** Buttons shown before the delete button, e.g. to change a quantity */
   actions?: ReactNode;
-  deleteAction?: { onClick: () => void; tooltip: string };
+  /** Its label names the button for screen readers: no tooltip, which would
+   * be in the way of the click */
+  deleteAction?: { onClick: () => void; label: string };
   /** Greyed out, e.g. an action whose resource has no use left */
   isDisabled?: boolean;
   /** Makes the chip a button; not with actions or a delete button, nor when
@@ -98,6 +100,7 @@ const DetailedChip = ({
               faIcon="xmark"
               faIconStyle={FaIconStyleEnum.SOLID}
               size={SizeEnum.XS}
+              showTooltip={false}
               onClick={deleteAction.onClick}
               className={styles["detailed-chip__delete"]}
             />

@@ -57,7 +57,7 @@ const ActionResourcesFieldset = ({
               label={`${getActionResourceName(id)} : ${count}`}
               deleteAction={{
                 onClick: () => remove(id),
-                tooltip: translate("form.remove", "combatTracker"),
+                label: translate("form.remove", "combatTracker"),
               }}
             />
           </li>

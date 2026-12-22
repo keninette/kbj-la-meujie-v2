@@ -203,7 +203,7 @@ const ActionChip = ({
       deleteAction={
         onRemove && {
           onClick: onRemove,
-          tooltip: translate("form.remove", "combatTracker"),
+          label: translate("form.remove", "combatTracker"),
         }
       }
       isDisabled={isDisabled}
